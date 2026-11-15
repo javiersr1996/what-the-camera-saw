@@ -443,8 +443,8 @@ def _fig1(rep: _Reports) -> _Drawn:
 
     _text(fig, 0.2, height - 5.1, "Per metric and match, in the metric's own unit", weight="bold")
     for left, head, sub in (
-        (1.7, "c. V1 minus V0", "players seen throughout the window; line = no change"),
-        (4.9, "d. Error of amputation", "mean absolute error, gaps filled by a straight line"),
+        (1.7, "c. Seen whole minus all moments", "all the metric's players seen; line = no change"),
+        (4.9, "d. The fill check's error", "mean absolute error, gaps filled by a straight line"),
     ):
         _text(fig, left, height - 5.5, head, weight="bold")
         _text(fig, left, height - 5.75, sub, fontsize=8, color=GREY)

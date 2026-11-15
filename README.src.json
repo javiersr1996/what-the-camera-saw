@@ -2,199 +2,269 @@
  "about": "Every number of README.md that is not allow-listed, in order of appearance, with the artefact and key it comes from. scripts/readme_check.py pairs them one to one and checks each value at the README's rounding; the note only says where the number sits.",
  "numbers": [
   {
-   "number": "96",
-   "src": "Full build run 39782141426, step README block quick, sum of the `downloaded:` lines = 95,624,493 B",
-   "note": "...One match ( 96 MB of SkillCorner data"
-  },
-  {
-   "number": "9",
-   "src": "same run, step README block quick, `CLEAN CLONE OK in 9 s`",
-   "note": "...SkillCorner data, 9 s on a GitHub runner with packages cached"
-  },
-  {
    "number": "20",
    "src": "protocol/split.json:calibration,heldout",
-   "note": "...In the 20 A-League 2024/25 matches"
+   "note": "the Cup's 20 matches"
   },
   {
    "number": "56",
    "src": "reports/layer2.json:summary.detection.player_detected.median",
-   "note": "...the camera saw 56% of the player-frames (per-match median, calibration half)"
+   "note": "56% of the player positions, per-match median of the ten calibration matches"
   },
   {
    "number": "57",
    "src": "reports/heldout/layer2.json:summary.detection.player_detected.median",
-   "note": "...and 57% (held-out)"
+   "note": "57%, the ten held-out matches"
   },
   {
-   "number": "20",
-   "src": "reports/layer2.json:summary.reacquisition.by_band.gt_20s.closed_jump_median.median",
-   "note": "...after a gap over 20 s"
+   "number": "96",
+   "src": "Full build run 39782141426, step README block quick, sum of the `downloaded:` lines = 95,624,493 B",
+   "note": "96 MB of SkillCorner data"
   },
   {
-   "number": "0.19",
-   "src": "reports/heldout/layer2.json:summary.reacquisition.by_band.gt_20s.closed_jump_median.median",
-   "note": "...a player reappears a median 0.19 (held-out)"
-  },
-  {
-   "number": "0.20",
-   "src": "reports/layer2.json:summary.reacquisition.by_band.gt_20s.closed_jump_median.median",
-   "note": "...0.19 to 0.20 m from its filled position (calibration)"
-  },
-  {
-   "number": "0.20",
-   "src": "reports/layer2.json:summary.steps.detected_to_detected.p50.median",
-   "note": "...a step between two detections ( 0.20 m); the held-out (steps.detected_to_detected.p50.median) rounds to 0.20 too"
-  },
-  {
-   "number": "-0.20",
-   "src": "reports/calibration.json:criteria.D4.values.t_v1",
-   "note": "...In layer 3 the leak changes nothing ( -0.20 sd seen-only; the effect in layer 3's V1, carrier and near rivals detected at the reception (protocol.json variants.V1)"
-  },
-  {
-   "number": "-0.19",
-   "src": "reports/calibration.json:criteria.D3.values.effect",
-   "note": "...(-0.20 sd seen-only against -0.19); the effect on every unit (V0), the one layer 3 states"
+   "number": "9",
+   "src": "same run, step README block quick, `CLEAN CLONE OK in 9 s`",
+   "note": "9 s on a GitHub runner"
   },
   {
    "number": "0.8",
    "src": "reports/figures/fig1_layer2.json:series.65.points.0.of.*(min)",
-   "note": "...errs 0.8; min over both halves: calibration holds it, the held-out (series.67) is 0.90 to 1.20 m"
+   "note": "fill check, line depth, smallest per-match error over both halves (calibration holds it)"
   },
   {
    "number": "1.4",
    "src": "reports/figures/fig1_layer2.json:series.65.points.0.of.*(max)",
-   "note": "...errs 0.8 to 1.4 m per match on line depth; max over both halves: calibration holds it"
+   "note": "fill check, line depth, largest per-match error over both halves (calibration holds it)"
   },
   {
    "number": "6",
    "src": "reports/figures/fig1_layer2.json:series.91.points.0.of.*(max)",
-   "note": "...at most 6 m on block length; max over both halves: the held-out holds it (5.95; calibration, series.89, is 1.17 to 5.06)"
+   "note": "fill check, block length, worst match over both halves (held-out, 5.95)"
   },
   {
    "number": "20",
    "src": "reports/layer2.json:summary.reacquisition.by_band.gt_20s.frame_share.median",
-   "note": "...On gaps over 20 s"
+   "note": "gaps over 20 s, the band's name"
   },
   {
    "number": "36",
    "src": "reports/heldout/layer2.json:summary.reacquisition.by_band.gt_20s.frame_share.median",
-   "note": "...On gaps over 20 s (36% to 39% of filled frames; held-out median of the share of the filled frames in gaps over 20 s (Figure 1b)"
+   "note": "36% of filled frames in gaps over 20 s, held-out median"
   },
   {
    "number": "39",
    "src": "reports/layer2.json:summary.reacquisition.by_band.gt_20s.frame_share.median",
-   "note": "...to 39% of filled frames); calibration median of the same share"
+   "note": "39%, calibration median"
   },
   {
    "number": "1.3",
    "src": "reports/figures/fig1_layer2.json:series.109.points.0.of.*(min)",
-   "note": "...it errs 1.3; amputation error on gaps over 20 s alone (panel d20, band gt_20s: the hollow marks of panel d), line depth; min over both halves: calibration holds it, the held-out (series.111) is 1.44 to 1.83 m"
+   "note": "fill check on gaps over 20 s, line depth, min over both halves"
   },
   {
    "number": "1.9",
    "src": "reports/figures/fig1_layer2.json:series.109.points.0.of.*(max)",
-   "note": "...it errs 1.3 to 1.9 m on line depth; max over both halves: calibration holds it"
+   "note": "fill check on gaps over 20 s, line depth, max over both halves"
   },
   {
    "number": "9",
    "src": "reports/figures/fig1_layer2.json:series.123.points.0.of.*(max)",
-   "note": "...at most 9 m on block length; panel d20 (the hollow marks of panel d), block length; max over both halves: the held-out holds it (8.93; calibration, series.121, is 1.98 to 8.85)"
+   "note": "fill check on gaps over 20 s, block length, worst match (held-out, 8.93)"
+  },
+  {
+   "number": "20",
+   "src": "reports/layer2.json:summary.reacquisition.by_band.gt_20s.closed_jump_median.median",
+   "note": "a gap over 20 s, the band's name"
+  },
+  {
+   "number": "0.19",
+   "src": "reports/heldout/layer2.json:summary.reacquisition.by_band.gt_20s.closed_jump_median.median",
+   "note": "0.19 m, held-out"
+  },
+  {
+   "number": "0.20",
+   "src": "reports/layer2.json:summary.reacquisition.by_band.gt_20s.closed_jump_median.median",
+   "note": "0.20 m, calibration"
+  },
+  {
+   "number": "0.20",
+   "src": "reports/layer2.json:summary.steps.detected_to_detected.p50.median",
+   "note": "a step between two detections, 0.20 m; the held-out rounds to 0.20 too"
   },
   {
    "number": "639",
    "src": "docs/kloppy_issue_draft.md:PySport/kloppy#639",
-   "note": "...[known upstream issue](https://github.com/PySport/kloppy/issues/639; opened by another user, see the draft's first line"
-  },
-  {
-   "number": "7",
-   "src": "reports/figures/fig1_layer2.json:series.63.points.0.of.*(min)",
-   "note": "...the back four sit 7; min over both halves of V1 minus V0 (positive: the line deeper, nearer its own goal): the held-out holds it"
-  },
-  {
-   "number": "14",
-   "src": "reports/figures/fig1_layer2.json:series.61.points.0.of.*(max)",
-   "note": "...sit 7 to 14 m deeper; max over both halves: calibration holds it"
-  },
-  {
-   "number": "17",
-   "src": "reports/figures/fig1_layer2.json:series.87.points.0.of.*(max)",
-   "note": "...block length 17; the smallest shortening over both halves, in the held-out (calibration is -34.5 to -21.8)"
-  },
-  {
-   "number": "37",
-   "src": "reports/figures/fig1_layer2.json:series.87.points.0.of.*(min)",
-   "note": "...block length 17 to 37 m shorter; the largest shortening over both halves, in the held-out"
-  },
-  {
-   "number": "9",
-   "src": "reports/figures/fig1_layer2.json:series.55.points.0.of.*(count below zero)",
-   "note": "...nearest rival in 9; the held-out; calibration (series.53) is 9 of 10 too"
-  },
-  {
-   "number": "10",
-   "src": "reports/figures/fig1_layer2.json:series.53.points.0.of.*(count below zero)",
-   "note": "...nearest rival in 9 of 10"
+   "note": "the upstream issue, opened by another user"
   },
   {
    "number": "2",
    "src": "reports/layer2.json:summary.block.all_detected.median",
-   "note": "...The block was seen whole in 2%; share of phases_of_play phases with every player of the team out of possession detected at frame_start (visibility.block_detection)"
+   "note": "block seen whole in 2% of phases, calibration median"
   },
   {
    "number": "3",
    "src": "reports/heldout/layer2.json:summary.block.all_detected.median",
-   "note": "...in 2% to 3% of phases"
+   "note": "3%, held-out median"
   },
   {
    "number": "33",
    "src": "reports/layer2.json:summary.line.all_detected.median",
-   "note": "...a third of receptions ( 33; share of player_possession starts with the four deepest outfield rivals all detected (visibility.defensive_line_detection, size 4)"
+   "note": "back four seen whole in 33% of receptions, calibration median"
   },
   {
    "number": "36",
    "src": "reports/heldout/layer2.json:summary.line.all_detected.median",
-   "note": "...a third of receptions (33% and 36"
+   "note": "36%, held-out median"
+  },
+  {
+   "number": "20",
+   "src": "protocol/split.json:calibration,heldout",
+   "note": "the 20 matches of the table"
+  },
+  {
+   "number": "0.004",
+   "src": "reports/figures/fig1_layer2.json:series.47.points.0.of.*(max)",
+   "note": "pressure, smallest drop over both halves (held-out)"
+  },
+  {
+   "number": "0.04",
+   "src": "reports/figures/fig1_layer2.json:series.45.points.0.of.*(min)",
+   "note": "pressure, largest drop over both halves (calibration)"
+  },
+  {
+   "number": "0.05",
+   "src": "reports/figures/fig1_layer2.json:series.49.points.0.of.*(max)",
+   "note": "fill check, pressure, worst match (calibration, 0.0495; held-out 0.0462)"
+  },
+  {
+   "number": "0.16",
+   "src": "reports/figures/fig1_layer2.json:series.55.points.0.of.*(min)",
+   "note": "nearest rival, most negative match (held-out)"
+  },
+  {
+   "number": "0.04",
+   "src": "reports/figures/fig1_layer2.json:series.53.points.0.of.*(max)",
+   "note": "nearest rival, most positive match (calibration)"
+  },
+  {
+   "number": "0.5",
+   "src": "reports/figures/fig1_layer2.json:series.59.points.0.of.*(max)",
+   "note": "fill check, nearest rival, worst match (held-out, 0.51)"
+  },
+  {
+   "number": "7",
+   "src": "reports/figures/fig1_layer2.json:series.63.points.0.of.*(min)",
+   "note": "line depth, smallest shift over both halves (held-out)"
+  },
+  {
+   "number": "14",
+   "src": "reports/figures/fig1_layer2.json:series.61.points.0.of.*(max)",
+   "note": "line depth, largest shift (calibration)"
+  },
+  {
+   "number": "1.4",
+   "src": "reports/figures/fig1_layer2.json:series.65.points.0.of.*(max)",
+   "note": "fill check, line depth, worst match"
+  },
+  {
+   "number": "0.6",
+   "src": "reports/figures/fig1_layer2.json:series.69.points.0.of.*(min)",
+   "note": "line reaction, smallest shift (calibration)"
+  },
+  {
+   "number": "1.9",
+   "src": "reports/figures/fig1_layer2.json:series.71.points.0.of.*(max)",
+   "note": "line reaction, largest shift (held-out)"
+  },
+  {
+   "number": "0.5",
+   "src": "reports/figures/fig1_layer2.json:series.75.points.0.of.*(max)",
+   "note": "fill check, line reaction, worst match (held-out, 0.49)"
+  },
+  {
+   "number": "2.6",
+   "src": "reports/figures/fig1_layer2.json:series.77.points.0.of.*(min)",
+   "note": "block width, most negative match (calibration)"
+  },
+  {
+   "number": "0.7",
+   "src": "reports/figures/fig1_layer2.json:series.77.points.0.of.*(max)",
+   "note": "block width, most positive match (calibration)"
+  },
+  {
+   "number": "3.3",
+   "src": "reports/figures/fig1_layer2.json:series.81.points.0.of.*(max)",
+   "note": "fill check, block width, worst match (calibration)"
+  },
+  {
+   "number": "17",
+   "src": "reports/figures/fig1_layer2.json:series.87.points.0.of.*(max)",
+   "note": "block length, smallest shortening (held-out)"
+  },
+  {
+   "number": "37",
+   "src": "reports/figures/fig1_layer2.json:series.87.points.0.of.*(min)",
+   "note": "block length, largest shortening (held-out)"
+  },
+  {
+   "number": "6",
+   "src": "reports/figures/fig1_layer2.json:series.91.points.0.of.*(max)",
+   "note": "fill check, block length, worst match"
+  },
+  {
+   "number": "724",
+   "src": "reports/figures/fig1_layer2.json:series.95.points.0.of.*(max)",
+   "note": "block area, smallest shrink (held-out)"
+  },
+  {
+   "number": "1,554",
+   "src": "reports/figures/fig1_layer2.json:series.95.points.0.of.*(min)",
+   "note": "block area, largest shrink (held-out)"
+  },
+  {
+   "number": "246",
+   "src": "reports/figures/fig1_layer2.json:series.97.points.0.of.*(max)",
+   "note": "fill check, block area, worst match (calibration)"
+  },
+  {
+   "number": "9",
+   "src": "reports/figures/fig1_layer2.json:series.55.points.0.of.*(count below zero)",
+   "note": "nearest rival nearer in 9 of 10, held-out; calibration (series.53) is 9 of 10 too"
+  },
+  {
+   "number": "10",
+   "src": "reports/figures/fig1_layer2.json:series.53.points.0.of.*(count below zero)",
+   "note": "of 10 matches per half"
   },
   {
    "number": "1.3",
    "src": "protocol/protocol.json:window.seconds",
-   "note": "...the ball's advance over the next 1.3"
+   "note": "the window, 1.3 s"
   },
   {
    "number": "-0.19",
    "src": "reports/calibration.json:criteria.D3.values.effect",
-   "note": "...The effect, -0.19 sd, passed its own bar"
+   "note": "the effect, -0.19 sd, on every reception"
   },
   {
    "number": "8",
    "src": "reports/calibration.json:variants.V0.bar.agreeing",
-   "note": "...(same sign in 8; matches whose V0 effect has the pooled sign; the same number is printed in reports/figures/fig2_layer3.json:labels.3.numbers.1.value"
+   "note": "matches whose effect has the pooled sign"
   },
   {
    "number": "10",
    "src": "reports/calibration.json:variants.V0.bar.matches",
-   "note": "...same sign in 8 of 10 matches; also reports/figures/fig2_layer3.json:labels.3.numbers.2.value"
-  },
-  {
-   "number": "0.0005",
-   "src": "reports/calibration.json:variants.V0.bar.p",
-   "note": "...permutation p 0.0005; the permutation p of the pooled V0 effect (the bar's p_ok); also reports/figures/fig2_layer3.json:labels.3.numbers.0.value"
+   "note": "of the 10 calibration matches"
   },
   {
    "number": "0.18",
    "src": "reports/calibration.json:criteria.D3.values.pretrend",
-   "note": "...already differed by 0.18 sd (P, the pooled pre-trend, in sd of the cell)"
-  },
-  {
-   "number": "0.6",
-   "src": "reports/calibration.json:variants.V0.pretrend_m",
-   "note": "...0.18 sd ( 0.6 m) beforehand; the same pooled pre-trend in metres (0.589984): the ball's advance over the 1.3 s before a pressed reception minus that before a free one, w-weighted over the same cells"
+   "note": "the pooled difference beforehand, in sd"
   },
   {
    "number": "95",
    "src": "reports/calibration.json:criteria.D3.values.pretrend / criteria.D3.values.effect",
-   "note": "...0.18 sd, 95% of it; the rule (death_criteria.D3, ratio 0.5) refuses an effect under 2 |P|, the floor criteria.D3.values.floor"
+   "note": "the difference beforehand as a share of the effect"
   },
   {
    "number": "3.13",

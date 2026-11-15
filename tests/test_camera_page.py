@@ -453,22 +453,22 @@ def test_findings_quote_the_readme_verbatim(committed: Any) -> None:
     found = cp.findings(reports, cp.strips(reports), cp.readme_keys(), cp.readme_text())
     quotes = found["readme"]
     assert set(quotes) == {"fill", "layer3", "quick_lead", "use_lead", "quick", "use"}
-    assert quotes["fill"].startswith("**The fill behaves as an interpolation.**")
-    assert quotes["layer3"].startswith("Layer 3's question and kill rule")
+    assert quotes["fill"].startswith("**First, the fill-in can misplace a hidden player.**")
+    assert quotes["layer3"].startswith("I asked one tactical question")
     assert quotes["quick"].startswith("git clone") and "uv run ftbase ingest" in quotes["quick"]
     assert quotes["use"].startswith("from ac2fb") and "sensitivity(" in quotes["use"]
     assert "\n\n" not in quotes["fill"] and not quotes["quick"].endswith("\n")
-    assert found["keep"] == cp.KEEP == "Keep the fill; never report only what was seen."
+    assert found["keep"] == cp.KEEP == "Keep the fill-in; never report only what was seen."
 
 
 @pytest.mark.parametrize(
     ("broken", "named"),
     [
-        ("**The fill behaves as an interpolation.**", "paragraphs start with"),
-        ("Layer 3's question and kill rule", "paragraphs start with"),
+        ("**First, the fill-in can misplace a hidden player.**", "paragraphs start with"),
+        ("I asked one tactical question", "paragraphs start with"),
         ("<!-- clean-clone:quick:end -->", "no fenced code"),
         ("## Use it on your data", "no fenced code"),
-        ("Keep the fill; never report only what was seen.", "README.md does not say"),
+        ("Keep the fill-in; never report only what was seen.", "README.md does not say"),
     ],
 )
 def test_findings_refuse_a_readme_without_what_the_page_quotes(
@@ -483,7 +483,7 @@ def test_findings_refuse_a_readme_without_what_the_page_quotes(
 
 def test_findings_refuse_a_readme_whose_lead_opens_two_paragraphs(committed: Any) -> None:
     _, reports = committed
-    readme = cp.readme_text() + "\n\nLayer 3's question and kill rule, again.\n"
+    readme = cp.readme_text() + "\n\nI asked one tactical question, again.\n"
     with pytest.raises(SystemExit, match="2 paragraphs start with"):
         cp.findings(reports, cp.strips(reports), cp.readme_keys(), readme)
 
@@ -491,10 +491,11 @@ def test_findings_refuse_a_readme_whose_lead_opens_two_paragraphs(committed: Any
 @pytest.mark.parametrize(
     "words",
     [
-        "line depth and reaction follow it",
-        "pressure and nearest rival survive, below the fill's mean absolute error everywhere",
-        "width is mixed",
-        "(report their share seen whole)",
+        "follows the camera",
+        "holds up, sign mixed",
+        "nearest rival nearer in 9 of 10",
+        "mostly the camera",
+        "|Line reaction|0.6 to 1.9 m larger|0.5 m|follows",
     ],
 )
 def test_findings_refuse_a_verdict_the_readme_does_not_say(committed: Any, words: str) -> None:
@@ -603,7 +604,7 @@ def test_the_committed_page_passes_every_static_rule(page: Any) -> None:
             "median of line_height_m",
         ),
         ("context.player_detected", lambda v: v + 0.01, "context.player_detected is"),
-        ("findings.readme.layer3", lambda v: v.replace("0.0005", "0.005"), "readme.layer3 is"),
+        ("findings.readme.layer3", lambda v: v.replace("-0.19", "-0.29"), "readme.layer3 is"),
         ("findings.keep", lambda v: v.replace("never", "do not"), "findings.keep is"),
     ],
 )

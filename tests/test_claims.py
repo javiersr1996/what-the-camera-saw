@@ -1,10 +1,11 @@
 """The README's and the video's comparison of the selection with the fill-in's own error.
 
 Figure 1's sidecar holds, per match of each split, V1 minus V0 (panel c, the selection) and the
-mean absolute amputation error (panel d, the fill-in). The README and the video (row 9 of
+mean absolute amputation error (panel d, the fill-in). The README and the video (row 17 of
 ``docs/video_script.md``) say pressure and nearest rival move less than the fill-in's error, and
-line depth and block length far more; these tests hold both on the committed sidecar, match by
-match, and a mutated copy shows that one match out of line is caught.
+line depth and block length far more; the README's table says of each of the seven metrics on
+which side it is in every match. These tests hold both on the committed sidecar, match by match,
+and a mutated copy shows that one match out of line is caught.
 """
 
 from __future__ import annotations
@@ -45,15 +46,17 @@ def doc() -> dict[str, Any]:
     return json.loads(SIDECAR.read_text(encoding="utf-8"))
 
 
-@pytest.mark.parametrize("metric", ["pressure_index", "nearest_rival_m"])
-def test_pressure_and_nearest_rival_move_less_than_the_fill_ins_error(
+@pytest.mark.parametrize("metric", ["pressure_index", "nearest_rival_m", "block_width_m"])
+def test_pressure_nearest_rival_and_width_move_less_than_the_fill_ins_error(
     doc: dict[str, Any], metric: str
 ) -> None:
     assert out_of_line(doc, metric, smaller=True) == []
 
 
-@pytest.mark.parametrize("metric", ["line_height_m", "block_length_m"])
-def test_line_depth_and_block_length_move_more_than_the_fill_ins_error(
+@pytest.mark.parametrize(
+    "metric", ["line_height_m", "line_reaction_m", "block_length_m", "block_area_m2"]
+)
+def test_lines_and_blocks_move_more_than_the_fill_ins_error(
     doc: dict[str, Any], metric: str
 ) -> None:
     assert out_of_line(doc, metric, smaller=False) == []

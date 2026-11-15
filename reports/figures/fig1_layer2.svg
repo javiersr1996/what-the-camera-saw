@@ -2417,13 +2417,13 @@ L 255.6 21.6
    <text style="font-weight: 700; font-size: 8.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #222222" x="14.4" y="367.2" transform="rotate(-0 14.4 367.2)">Per metric and match, in the metric's own unit</text>
   </g>
   <g id="text_85">
-   <text style="font-weight: 700; font-size: 8.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #222222" x="122.4" y="396" transform="rotate(-0 122.4 396)">c. V1 minus V0</text>
+   <text style="font-weight: 700; font-size: 8.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #222222" x="122.4" y="396" transform="rotate(-0 122.4 396)">c. Seen whole minus all moments</text>
   </g>
   <g id="text_86">
-   <text style="font-size: 8px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #777777" x="122.4" y="414" transform="rotate(-0 122.4 414)">players seen throughout the window; line = no change</text>
+   <text style="font-size: 8px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #777777" x="122.4" y="414" transform="rotate(-0 122.4 414)">all the metric's players seen; line = no change</text>
   </g>
   <g id="text_87">
-   <text style="font-weight: 700; font-size: 8.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #222222" x="352.8" y="396" transform="rotate(-0 352.8 396)">d. Error of amputation</text>
+   <text style="font-weight: 700; font-size: 8.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #222222" x="352.8" y="396" transform="rotate(-0 352.8 396)">d. The fill check's error</text>
   </g>
   <g id="text_88">
    <text style="font-size: 8px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #777777" x="352.8" y="414" transform="rotate(-0 352.8 414)">mean absolute error, gaps filled by a straight line</text>

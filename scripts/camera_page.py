@@ -138,13 +138,15 @@ FINDINGS = (
         "value",
     ),
 )
-#: Where the README says it: its verdict sentence (README.md, "The selection is large").
+#: Where the README says it: its table (README.md, "The verdict per metric").
 README = ROOT / "README.md"
 #: The README's verdict on the seven metrics: a reading of the sign and the size of V1 minus V0,
-#: not a computation. Its groups in its order, each with the README's own words, which the build
-#: finds in README.md (a README that says otherwise fails the check), and what it says of their
-#: signs: line depth, block length, area, reaction and pressure keep theirs in every match of both
-#: splits, width does not, nearest rival in 9 of 10 (by the README's keys, ``nearest_below_*``).
+#: not a computation. Its groups, each with the page's words for it; the build finds each metric's
+#: row of the README's table with its group's verdict (``TABLE``; a README that says otherwise
+#: fails the check), and what the README says of
+#: their signs: line depth, block length, area, reaction and pressure keep theirs in every match
+#: of both halves, width does not, nearest rival in 9 of 10 (by the README's keys,
+#: ``nearest_below_*``).
 VERDICT = (
     (
         "chosen",
@@ -156,23 +158,29 @@ VERDICT = (
     (
         "survive",
         ("pressure_index", "nearest_rival_m"),
-        "pressure and nearest rival survive, below the fill's mean absolute error everywhere",
+        "pressure and nearest rival hold up, inside the fill check's error in every match",
     ),
-    ("mixed", ("block_width_m",), "width is mixed"),
+    ("mixed", ("block_width_m",), "width holds up too, but its sign is mixed"),
 )
+#: The Verdict cell of each group's rows in the README's table.
+TABLE = {
+    "chosen": "mostly the camera",
+    "follow": "follows the camera",
+    "survive": "holds up",
+    "mixed": "holds up, sign mixed",
+}
 README_SAYS = (
-    "in every match of both splits",
-    "area, reaction and pressure keep their sign everywhere",
-    "nearest rival in 9 of 10",
+    "Holds up: inside the fill check's error in every match",
+    "nearest rival nearer in 9 of 10",
 )
 #: The README's closing sentence, printed under the verdict in its words.
-KEEP = "Keep the fill; never report only what was seen."
+KEEP = "Keep the fill-in; never report only what was seen."
 #: The README's paragraphs the folded details quote verbatim (Markdown, rendered by the page),
 #: each the one paragraph that starts with these words, and its fenced code between two markers
 #: (the quick block, the call to ``sensitivity``): a README without them fails the build.
 README_PARAGRAPHS = (
-    ("fill", "**The fill behaves as an interpolation.**"),
-    ("layer3", "Layer 3's question and kill rule"),
+    ("fill", "**First, the fill-in can misplace a hidden player.**"),
+    ("layer3", "I asked one tactical question"),
     ("quick_lead", "One match,"),
     ("use_lead", "A metric is a function of a window of frames"),
 )
@@ -641,9 +649,17 @@ def findings(
     if sorted(m for _, ms, _ in VERDICT for m in ms) != sorted(m for m, _, _ in METRICS):
         raise Refused("the verdict does not group the seven metrics once each")
     folded = " ".join(readme.split())
-    for words in [w for _, _, w in VERDICT] + [*README_SAYS, KEEP]:
+    for words in [*README_SAYS, KEEP]:
         if words not in folded:
             raise Refused(f"README.md does not say {words!r}: the page's verdict would not be its")
+    names = {m: words for m, words, _ in METRICS}
+    for group, metrics, _ in VERDICT:
+        for metric in metrics:
+            row = rf"(?im)^\|{re.escape(names[metric])}\|.*\|{re.escape(TABLE[group])}\|$"
+            if not re.search(row, readme):
+                raise Refused(
+                    f"README.md does not say {TABLE[group]!r} of {names[metric]} in its table"
+                )
     for name, group in (("nearest_below_cal", "calibration"), ("nearest_below_held", "held-out")):
         if numbers[name]["value"] != signs["nearest_rival_m"][group]:
             raise Refused(f"nearest rival's {group} count is not the README's ({name})")
