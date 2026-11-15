@@ -1,28 +1,58 @@
 # Guion para grabar la voz
 
 1. Graba una nota de voz con el móvil en una habitación silenciosa, con el teléfono a unos 20 cm de la boca.
-2. Lee las once frases de abajo seguidas, en orden y a ritmo normal, con una pausa breve entre frases; la grabación puede durar hasta 58 segundos. Si te trabas, empieza de nuevo.
+2. Lee las 26 frases de abajo seguidas, en orden y a ritmo normal, con una pausa breve entre frases. A ritmo normal salen unos 2 minutos y medio; la grabación no puede pasar de 2 minutos y 55 segundos. Si te trabas en una frase, repítela entera y sigue: el corte lo hace Claude.
 3. Los números están escritos en letras, tal como se dicen en inglés: lee exactamente lo que pone, nada más.
 4. Sube el archivo (m4a, mp3, wav, ogg u opus) a Google Drive con un nombre que empiece por `voz-ac2`; el montaje (`scripts/make_video.py --voice`) lo hace Claude.
 
-## Keep only what the camera saw, and your block length describes the camera, not your team.
+## If you keep only what the camera saw, your block length describes the camera, not your team.
 
-## SkillCorner filled in seven of these eleven defenders; the camera saw four.
+## Broadcast tracking comes from the TV picture, and the camera follows the ball.
 
-## This code tags each metric with how many of its players were seen: block length.
+## At this reception SkillCorner filled in seven of these eleven defenders; the camera saw four.
 
-## In twenty matches the camera saw about half the positions; it follows the ball.
+## In twenty matches the camera saw about half the positions; the rest is filled in.
 
-## We tested the fill-in: on average about one metre off on line depth, at most six on block length.
+## Defending happens away from the ball, where the camera sees least.
 
-## The trap is that filter: whole lines are seen mostly near the ball.
+## So for the Cup's theme, defensive positioning, I asked: how much of a defensive metric is the camera?
 
-## Seen whole, the back four sit seven to fourteen metres deeper than overall,
+## I built a reliability tag for seven defensive metrics, from pressure on the receiver to block length.
 
-## the block seventeen to thirty-seven metres shorter, in all twenty matches.
+## It says how much a metric changes when you keep only the moments seen whole.
 
-## Pressure and nearest rival move less than the fill-in's own error.
+## Two things can go wrong. First, the fill-in can put a hidden player in the wrong place.
 
-## Keep the fill-in, don't filter it out, report each metric with its tag.
+## So I ran a fill check: hide players the camera did see, fill them back in, measure the error:
+
+## about one metre on line depth, at most six on block length.
+
+## Second, the selection: whole lines and blocks are seen mostly near the ball.
+
+## The code computes each metric twice, on all moments and on those seen whole.
+
+## Seen whole, the back four sit seven to fourteen metres deeper than on all moments,
+
+## the block is seventeen to thirty-seven metres shorter, in all twenty matches.
+
+## That is far more than the fill check's error. Block length mostly shows what the camera chose.
+
+## Pressure and nearest rival move less than the fill check's error. Those two hold up.
+
+## I also asked one question, with a kill rule written first: does pressure reduce the ball's advance?
+
+## It showed in eight of ten matches, but the ball's advance already differed before the reception.
+
+## My own rule killed the result, and the repository says so.
+
+## What this means for an analyst: keep the fill-in, don't filter it out,
+
+## and report each metric with its tag.
+
+## Here the whole block was seen in two percent to three percent of phases: say so before comparing teams on it.
+
+## It is all open source under MIT, and a script checks the numbers you just heard.
+
+## A metric is just a function: plug in your own and get its tag.
 
 ## Clone it, run one match, tag your metrics.

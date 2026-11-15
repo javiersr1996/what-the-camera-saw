@@ -155,9 +155,9 @@ def with_words(tmp: Path, target: int) -> list[str]:
     return report.failures
 
 
-def test_150_words_pass_and_151_fail(tmp_path: Path) -> None:
-    assert with_words(tmp_path / "a", 150) == []
-    assert with_words(tmp_path / "b", 151) == ["words: 151 > 150"]
+def test_450_words_pass_and_451_fail(tmp_path: Path) -> None:
+    assert with_words(tmp_path / "a", 450) == []
+    assert with_words(tmp_path / "b", 451) == ["words: 451 > 450"]
 
 
 # --- one mutation per extra rule ----------------------------------------------------------------
@@ -260,7 +260,7 @@ def test_command_exit_codes_and_output(tmp_path: Path) -> None:
     build(tmp_path)
     good = run(tmp_path)
     assert good.returncode == 0, good.stdout + good.stderr
-    assert "rows: 5" in good.stdout and "words: 35 (max 150), 14 s at 150" in good.stdout
+    assert "rows: 5" in good.stdout and "words: 35 (max 450), 14 s at 150" in good.stdout
     assert "numbers: 7 checked, 5 equal to their src, 1 covered by a CI citation" in good.stdout
     assert good.stdout.rstrip().endswith("video_script_check: OK")
     with_row(tmp_path, 1, sentence="The camera saw 5 of these 11 defenders.")
@@ -271,8 +271,8 @@ def test_command_exit_codes_and_output(tmp_path: Path) -> None:
 
 
 def test_the_committed_script_passes(tmp_path: Path) -> None:
-    """The real script, against the real artefacts: at most 150 words and every number true."""
+    """The real script, against the real artefacts: at most 450 words and every number true."""
     report = vsc.check(ROOT)
     assert report.failures == []
-    assert report.words <= vsc.MAX_WORDS and report.seconds <= 60
+    assert report.words <= vsc.MAX_WORDS and report.seconds <= 180
     assert report.number_failures == 0 and report.matched > 0

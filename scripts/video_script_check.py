@@ -7,9 +7,9 @@ duration, the numbers checked and each failure. The rules, on ``docs/video_scrip
 
 * One Markdown table with a ``Sentence`` and a ``Sources`` column; the other columns (time, shot)
   are free text. The Sentence cells are the spoken text; nothing else is counted or checked.
-* Spoken words <= 150: whitespace-separated tokens of the Sentence cells. At 150 words per minute
-  that is the minute the rules allow. The duration is printed, and the file must carry the line
-  ``N spoken words, S s at 150 words per minute`` with those two values (S rounded half up), so
+* Spoken words <= 450: whitespace-separated tokens of the Sentence cells. At 150 words per minute
+  that is the three minutes the rules allow. The duration is printed, and the file must carry the
+  line ``N spoken words, S s at 150 words per minute`` with those two values (S rounded half up), so
   the stated duration cannot drift from the text.
 * Every number of a Sentence cell is either allow-listed (the patterns of ``readme_check.ALLOWED``
   that need no artefact: "Layer 3", "Figure 1", a season) or paired with the next backticked
@@ -33,7 +33,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 rc: Any = importlib.import_module("readme_check")
 
 SCRIPT = Path("docs") / "video_script.md"
-MAX_WORDS = 150
+MAX_WORDS = 450
 WORDS_PER_MINUTE = 150
 COLUMNS = ("Sentence", "Sources")
 CITATION = re.compile(r"`([^`]+)`")

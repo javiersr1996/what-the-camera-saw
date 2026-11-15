@@ -158,7 +158,7 @@ def strips(doc: Mapping[str, Any], keys: Sequence[str]) -> Drawn:
     )
     for line, words in enumerate(
         (
-            "in the metric's own unit · grey band: the fill-in's mean absolute error, worst match",
+            "metric's own unit · grey band: the fill check's mean absolute error, worst match",
             "upper strip: calibration, lower strip: held-out, tick: median, line: no change",
         )
     ):

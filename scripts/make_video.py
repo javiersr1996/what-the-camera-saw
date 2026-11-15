@@ -1,4 +1,4 @@
-"""The one-minute video of the entry: the script's shots, the clip, the figures and a voice (J7).
+"""The three-minute video of the entry: the script's shots, the clip, the figures and a voice (J7).
 
     uv run python scripts/make_video.py                                   # preview, no audio
     uv run --with faster-whisper python scripts/make_video.py --voice memo.m4a   # the submission
@@ -6,20 +6,21 @@
 One shot per row of ``docs/video_script.md``, whose Sentence column is the caption burned in (the
 transcript is never shown). The preview plays each shot at the planned window of the table. With
 ``--voice`` (a phone memo: m4a, mp3, wav, ogg or opus) the recording is transcribed with word
-timestamps by an open-source local model (faster-whisper, pulled in with ``--with``), the eleven
+timestamps by an open-source local model (faster-whisper, pulled in with ``--with``), the
 sentences are aligned to the words heard (tolerant to a misread word, a filler and a pause; a
 sentence that is not heard stops the build and is named), every shot is retimed to start when its
 sentence starts, the voice is trimmed to its words, normalised to -16 LUFS (EBU R128, two passes)
-and muxed. The build fails if the video would exceed 60 s; ``--speed-up`` allows up to 5 % of
+and muxed. The build fails if the video would exceed 180 s; ``--speed-up`` allows up to 5 % of
 atempo, off by default. Output: 1920x1080, 30 fps, H.264 + AAC, yuv420p, faststart.
 
 What is on screen comes from the repository and nothing else: ``reports/clip/clip.mp4`` and its
 still, the panels of figure 1 drawn again by ``scripts/video_panels.py`` from the figure's
-sidecar at the stage's size in large type (the committed SVGs are not touched), and six
-typographic cards (rows 1, 3, 5, 6, 10 and 11) whose words are the script's plus the repository
-URL, the licence, the author, the data's name and, on row 3, the README's call to
-``sensitivity`` with the V0 and V1 of the clip's match as ``reports/camera/camera.json`` holds
-them (``match.rows``). The look is a dark theme in two Google
+sidecar at the stage's size in large type (the committed SVGs are not touched), and
+typographic cards whose words are the script's plus the repository URL, the licence, the
+author, the data's name, the seven metrics' names and, on row 13, the README's call to
+``sensitivity`` with the two means of the clip's match as ``reports/camera/camera.json`` holds
+them (``match.rows``: ``V0``, every phase, and ``V1``, both ends seen). The look is a dark
+theme in two Google
 Fonts, Chakra Petch for headings, labels and cards and Roboto for the captions, fetched once into
 ``build/`` from pinned commits and checked by hash; no logo and no image but the repository's own.
 Everything is written under ``build/video``.
@@ -113,7 +114,7 @@ CLIP_FPS, CLIP_FRAMES = 10, 100
 LANCZOS = Image.Resampling.LANCZOS  # sharp at 1.19x for the clip; the figures only shrink
 FADE, MOVE, MARK_IN = 0.25, 0.6, 0.35  # seconds: cross-fade, camera glide, highlight fade-in
 LEAD, PAD, TAIL = 0.3, 0.4, 1.2  # seconds kept before the first word, after the last, then held
-LIMIT = 60.0
+LIMIT = 180.0
 MAX_SPEED_UP = 1.05
 MODEL = "small.en"
 SILENCE = 1.0  # seconds of silence padded around the recording before it is transcribed
@@ -163,16 +164,81 @@ STORYBOARD: dict[int, Scene] = {
     1: Scene(
         "card",
         card=(
-            ("plain", "Keep only what the camera saw, and"),
+            ("plain", "If you keep only what the camera saw,"),
             ("title", "your block length describes"),
             ("title", "the camera, not your team."),
         ),
     ),
     2: Scene("clip", enter="cut", clip_from=0.0, clip_stop=3.0),
-    3: Scene(
+    3: Scene("clip", enter="cut", clip_from=3.0, clip_stop=3.0),
+    4: Scene("panel_a", box=INSET, start=FULL),
+    5: Scene("panel_a", enter="cut", box=INSET),
+    6: Scene(
         "card",
         card=(
-            ("plain", "The tag: block length, match 1874553"),
+            ("plain", "The Cup's theme: defensive positioning"),
+            ("title", "How much of a defensive"),
+            ("title", "metric is the camera?"),
+        ),
+    ),
+    7: Scene(
+        "card",
+        card=(
+            ("plain", "What I built"),
+            ("title", "A reliability tag"),
+            ("title", "for 7 defensive metrics"),
+            ("small", "pressure on the receiver · nearest rival · line depth · line reaction"),
+            ("small", "block width · block length · block area"),
+        ),
+    ),
+    8: Scene(
+        "card",
+        card=(
+            ("plain", "The tag says"),
+            ("title", "how much a metric changes"),
+            ("title", "on the moments seen whole"),
+            ("small", "seen whole: the camera saw every player the metric uses"),
+        ),
+    ),
+    9: Scene(
+        "card",
+        card=(
+            ("plain", "Two things can go wrong"),
+            ("title", "1. The fill-in misplaces"),
+            ("title", "a hidden player"),
+        ),
+    ),
+    10: Scene(
+        "card",
+        card=(
+            ("plain", "The fill check"),
+            ("title", "Hide seen players,"),
+            ("title", "fill them back in,"),
+            ("title", "measure the error"),
+        ),
+    ),
+    11: Scene(
+        "card",
+        card=(
+            ("plain", "The fill check's error"),
+            ("title", "line depth: about 1 metre"),
+            ("title", "block length: 6 at most"),
+            ("small", "mean absolute error per match, on the moments seen whole"),
+        ),
+    ),
+    12: Scene(
+        "card",
+        card=(
+            ("plain", "2. The selection"),
+            ("title", "Whole lines and blocks"),
+            ("title", "are seen mostly"),
+            ("title", "near the ball"),
+        ),
+    ),
+    13: Scene(
+        "card",
+        card=(
+            ("plain", "Each metric twice: block length, match 1874553"),
             ("small", "its 2 players are the two ends of the block"),
             ("codedim", ">>> tagged = sensitivity(metric, long_table(frames), units)[match_id]"),
             ("code", ">>> tagged.v0.n, round(tagged.v0.mean, 2)  # every phase             "),
@@ -181,37 +247,78 @@ STORYBOARD: dict[int, Scene] = {
             ("codehl", "(17, 21.83)                                                          "),
         ),
     ),
-    4: Scene("panel_a", box=INSET, start=FULL),
-    5: Scene(
+    14: Scene("line_height", box=INSET, start=FULL),
+    15: Scene("block_length", box=INSET, start=FULL),
+    16: Scene("block_length", enter="cut", box=INSET),
+    17: Scene("pressure_rival", box=INSET, start=FULL),
+    18: Scene(
         "card",
         card=(
-            ("plain", "Fill check: hide seen players, refill them"),
-            ("title", "line depth: about 1 metre off"),
-            ("title", "block length: 6 metres at most"),
-            ("small", "mean absolute error per match, on the moments seen whole"),
+            ("plain", "One question, its kill rule written first"),
+            ("title", "Does pressure reduce"),
+            ("title", "the ball's advance?"),
         ),
     ),
-    6: Scene(
+    19: Scene(
         "card",
         card=(
-            ("plain", "The trap: keeping only what was seen whole."),
-            ("title", "Whole lines are seen"),
-            ("title", "mostly near the ball."),
+            ("plain", "The effect showed in 8 of 10 matches"),
+            ("title", "but the ball's advance"),
+            ("title", "already differed"),
+            ("title", "before the reception"),
         ),
     ),
-    7: Scene("line_height", box=INSET, start=FULL),
-    8: Scene("block_length", box=INSET, start=FULL),
-    9: Scene("pressure_rival", box=INSET, start=FULL),
-    10: Scene(
+    20: Scene(
         "card",
         card=(
-            ("plain", "Keep the fill-in; don't filter it out."),
+            ("title", "My own rule killed it."),
+            ("plain", "The repository reports the question as dead."),
+        ),
+    ),
+    21: Scene(
+        "card",
+        card=(
+            ("plain", "For an analyst"),
+            ("title", "Keep the fill-in."),
+            ("title", "Don't filter it out."),
+        ),
+    ),
+    22: Scene(
+        "card",
+        card=(
             ("title", "Report each metric"),
-            ("title", "with its tag."),
-            ("small", "Tagged: 7 Defensive Positioning metrics"),
+            ("title", "with its tag"),
+            ("small", "the tag: how much it changes on the moments seen whole"),
         ),
     ),
-    11: Scene(
+    23: Scene(
+        "card",
+        card=(
+            ("plain", "The whole block was seen in"),
+            ("title", "2% to 3% of phases"),
+            ("small", "per-match median, in each half of the 20 matches"),
+            ("plain", "Say so before comparing teams on it."),
+        ),
+    ),
+    24: Scene(
+        "card",
+        card=(
+            ("plain", "Open source under MIT"),
+            ("title", "A script checks"),
+            ("title", "the numbers you heard"),
+            ("small", "scripts/video_script_check.py · scripts/readme_check.py"),
+        ),
+    ),
+    25: Scene(
+        "card",
+        card=(
+            ("plain", "Use it on your data"),
+            ("title", "A metric is a function."),
+            ("title", "Plug in your own."),
+            ("small", "CONTRIBUTING.md: how to propose a metric"),
+        ),
+    ),
+    26: Scene(
         "card",
         card=(
             ("plain", "Clone it, run one match, tag your metrics"),
@@ -373,7 +480,8 @@ def _number_words(token: str) -> list[str]:
 def tokens_of(text: str) -> list[str]:
     """The words compared: lower case, no punctuation, numerals as the words that read them."""
     out: list[str] = []
-    for token in TOKEN.findall(text.lower().replace("'", "").replace("’", "")):
+    plain = text.lower().replace("'", "").replace("’", "").replace("%", " percent ")
+    for token in TOKEN.findall(plain):
         out.extend(_number_words(token) if token[-1].isdigit() else [token])
     return out
 
@@ -461,7 +569,7 @@ class Timing:
 def fit(
     spans: Sequence[Span], sentences: Sequence[str], speed_up: bool = False, limit: float = LIMIT
 ) -> Timing:
-    """Trim the voice to its words and check the minute; ``speed_up`` allows up to 5 % of tempo."""
+    """Trim the voice to its words and check the limit; ``speed_up`` allows up to 5 % of tempo."""
     trim_start, trim_end = max(0.0, spans[0].start - LEAD), spans[-1].end + PAD
     voice = trim_end - trim_start
     factor = 1.0
@@ -900,7 +1008,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--model", default=MODEL, help=f"faster-whisper model (default {MODEL})")
     parser.add_argument(
-        "--speed-up", action="store_true", help="allow up to 5 %% of atempo to fit 60 s"
+        "--speed-up", action="store_true", help="allow up to 5 %% of atempo to fit 180 s"
     )
     parser.add_argument(
         "--out", type=Path, help="the MP4 (default build/video/preview.mp4 or video.mp4)"

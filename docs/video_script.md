@@ -1,29 +1,50 @@
 # Video script
 
-The one-minute video of the entry, in Javier's voice. One row per sentence: the time window at
-150 words per minute, the shot, the sentence as spoken, and for every number in it the artefact
-and key it comes from, in the `src` syntax of `README.src.json`, one backticked citation per
-number, in order. `scripts/video_script_check.py` counts the spoken words (at most 150), keeps
-the line below true and checks every number of the Sentence column against its citation; the
-other columns are not checked.
+The video of the entry, at most three minutes, in Javier's voice. It covers what was done, why
+this problem, how it was solved, and ends on the implications and the open-source potential, as
+the Cup's rules ask. One row per sentence: the time window at 150 words per minute, the shot, the
+sentence as spoken, and for every number in it the artefact and key it comes from, in the `src`
+syntax of `README.src.json`, one backticked citation per number, in order.
+`scripts/video_script_check.py` counts the spoken words (at most 450), keeps the line below true
+and checks every number of the Sentence column against its citation; the other columns are not
+checked.
 
-**145 spoken words, 58 s at 150 words per minute**; the margin is for the pauses over the clip and
-a slower narrator.
+**376 spoken words, 150 s at 150 words per minute**; the margin to three minutes is for the
+pauses between sentences and a slower narrator.
+
+Rows 1 to 5, the problem; 6, why; 7 and 8, what; 9 to 13, how; 14 to 20, the results and the one
+question the entry killed; 21 to 23, the implications; 24 to 26, open source.
 
 Shots: the clip is `reports/clip/clip.mp4` (match 1874553, 10 s at 10 fps; the reception is at
 second 3.0 and `reports/clip/clip_still.png` is that frame) and figure 1 is
-`reports/figures/fig1_layer2.svg` (panels a to d). Numerals are read as words; `37` is "thirty-seven".
+`reports/figures/fig1_layer2.svg` (panels a to d), drawn again for the video by
+`scripts/video_panels.py`. Numerals are read as words; `37` is "thirty-seven".
 
 | # | Time | Shot | Sentence | Sources |
 |---|---|---|---|---|
-| 1 | 0:00 to 0:06 | Typographic card: the claim in large type, aimed at the filter, not at the fill-in | Keep only what the camera saw, and your block length describes the camera, not your team. | |
-| 2 | 0:06 to 0:11 | Clip, seconds 0 to 3, then frozen at second 3.0, the reception (`clip_still.png`): the counter reads 7 of 11 | SkillCorner filled in 7 of these 11 defenders; the camera saw 4. | `reports/clip/clip.json:key.defenders_extrapolated`, `reports/clip/clip.json:n_defenders`, `reports/clip/clip.json:key.defenders_seen` |
-| 3 | 0:11 to 0:17 | Code card: the README's call to `sensitivity` and its V0 and V1 for block length in the clip's match, as `reports/camera/camera.json` holds them (`match.rows`) | This code tags each metric with how many of its players were seen: block length. | |
-| 4 | 0:17 to 0:23 | Figure 1, panel a: detection falls with the distance to the ball | In 20 matches the camera saw about half the positions; it follows the ball. | `protocol/split.json:calibration,heldout` |
-| 5 | 0:23 to 0:29 | Typographic card: the fill check, hide seen players and refill them; its mean absolute error per match, on the moments seen whole, on line depth and on block length | We tested the fill-in: on average about 1 metre off on line depth, at most 6 on block length. | `reports/figures/fig1_layer2.json:series.65.points.0.of.*(max)`, `reports/figures/fig1_layer2.json:series.91.points.0.of.*(max)` |
-| 6 | 0:29 to 0:35 | Typographic card: the trap, keeping only the moments seen whole | The trap is that filter: whole lines are seen mostly near the ball. | |
-| 7 | 0:35 to 0:40 | Figure 1, panel c, the line depth strip; the panel's title says "seen whole minus all moments" and its grey band is the fill-in's error (rows 7 to 9) | Seen whole, the back four sit 7 to 14 metres deeper than overall, | `reports/figures/fig1_layer2.json:series.63.points.0.of.*(min)`, `reports/figures/fig1_layer2.json:series.61.points.0.of.*(max)` |
-| 8 | 0:40 to 0:44 | Figure 1, panel c, the block length strip | the block 17 to 37 metres shorter, in all 20 matches. | `reports/figures/fig1_layer2.json:series.87.points.0.of.*(max)`, `reports/figures/fig1_layer2.json:series.87.points.0.of.*(min)`, `protocol/split.json:calibration,heldout` |
-| 9 | 0:44 to 0:48 | Figure 1, panel c, the pressure and nearest rival strips: every match inside the fill-in's band (`tests/test_claims.py` holds it) | Pressure and nearest rival move less than the fill-in's own error. | |
-| 10 | 0:48 to 0:54 | Typographic card: the recommendation, and the seven metrics tagged | Keep the fill-in, don't filter it out, report each metric with its tag. | |
-| 11 | 0:54 to 0:57 | Card: the call to action, the repo URL, "Code and protocol under MIT", "Presented by" and the author, the data's name | Clone it, run one match, tag your metrics. | |
+| 1 | 0:00 to 0:07 | Typographic card: the claim in large type, aimed at the filter, not at the fill-in | If you keep only what the camera saw, your block length describes the camera, not your team. |  |
+| 2 | 0:07 to 0:12 | Clip, seconds 0 to 3: the camera's frame follows the ball | Broadcast tracking comes from the TV picture, and the camera follows the ball. |  |
+| 3 | 0:12 to 0:18 | Clip frozen at second 3.0, the reception (`clip_still.png`): the counter reads 7 of 11 | At this reception SkillCorner filled in 7 of these 11 defenders; the camera saw 4. | `reports/clip/clip.json:key.defenders_extrapolated`, `reports/clip/clip.json:n_defenders`, `reports/clip/clip.json:key.defenders_seen` |
+| 4 | 0:18 to 0:24 | Figure 1, panel a: detection falls with the distance to the ball | In 20 matches the camera saw about half the positions; the rest is filled in. | `protocol/split.json:calibration,heldout` |
+| 5 | 0:24 to 0:28 | Figure 1, panel a, held | Defending happens away from the ball, where the camera sees least. |  |
+| 6 | 0:28 to 0:36 | Typographic card: why this problem, the Cup's theme and the question | So for the Cup's theme, defensive positioning, I asked: how much of a defensive metric is the camera? |  |
+| 7 | 0:36 to 0:42 | Typographic card: what was built, the seven metrics named | I built a reliability tag for 7 defensive metrics, from pressure on the receiver to block length. | `reports/camera/camera.json:match.rows` |
+| 8 | 0:42 to 0:48 | Typographic card: what the tag says, and what seen whole means | It says how much a metric changes when you keep only the moments seen whole. |  |
+| 9 | 0:48 to 0:55 | Typographic card: the first way to go wrong, the fill-in | Two things can go wrong. First, the fill-in can put a hidden player in the wrong place. |  |
+| 10 | 0:55 to 1:03 | Typographic card: the fill check, hide seen players and refill them | So I ran a fill check: hide players the camera did see, fill them back in, measure the error: |  |
+| 11 | 1:03 to 1:08 | Typographic card: the fill check's mean absolute error per match, on the moments seen whole | about 1 metre on line depth, at most 6 on block length. | `reports/figures/fig1_layer2.json:series.65.points.0.of.*(max)`, `reports/figures/fig1_layer2.json:series.91.points.0.of.*(max)` |
+| 12 | 1:08 to 1:13 | Typographic card: the second way to go wrong, the selection | Second, the selection: whole lines and blocks are seen mostly near the ball. |  |
+| 13 | 1:13 to 1:18 | Code card: the README's call to `sensitivity` and its two means for block length in the clip's match, as `reports/camera/camera.json` holds them (`match.rows`) | The code computes each metric twice, on all moments and on those seen whole. |  |
+| 14 | 1:18 to 1:24 | Figure 1, panel c, the line depth strip; the panel's title says "seen whole minus all moments" and its grey band is the fill check's error | Seen whole, the back four sit 7 to 14 metres deeper than on all moments, | `reports/figures/fig1_layer2.json:series.63.points.0.of.*(min)`, `reports/figures/fig1_layer2.json:series.61.points.0.of.*(max)` |
+| 15 | 1:24 to 1:29 | Figure 1, panel c, the block length strip | the block is 17 to 37 metres shorter, in all 20 matches. | `reports/figures/fig1_layer2.json:series.87.points.0.of.*(max)`, `reports/figures/fig1_layer2.json:series.87.points.0.of.*(min)`, `protocol/split.json:calibration,heldout` |
+| 16 | 1:29 to 1:36 | Figure 1, panel c, the block length strip, held: every match far outside the grey band (`tests/test_claims.py` holds it) | That is far more than the fill check's error. Block length mostly shows what the camera chose. |  |
+| 17 | 1:36 to 1:42 | Figure 1, panel c, the pressure and nearest rival strips: every match inside the fill check's band (`tests/test_claims.py` holds it) | Pressure and nearest rival move less than the fill check's error. Those two hold up. |  |
+| 18 | 1:42 to 1:49 | Typographic card: the one tactical question and its rule, written before the data | I also asked one question, with a kill rule written first: does pressure reduce the ball's advance? |  |
+| 19 | 1:49 to 1:55 | Typographic card: the effect and what killed it | It showed in 8 of 10 matches, but the ball's advance already differed before the reception. | `reports/calibration.json:variants.V0.bar.agreeing`, `reports/calibration.json:variants.V0.bar.matches` |
+| 20 | 1:55 to 2:00 | Typographic card: the question is dead, and reported as such | My own rule killed the result, and the repository says so. |  |
+| 21 | 2:00 to 2:05 | Typographic card: the implication for an analyst | What this means for an analyst: keep the fill-in, don't filter it out, |  |
+| 22 | 2:05 to 2:08 | Typographic card: the recommendation, the tag | and report each metric with its tag. |  |
+| 23 | 2:08 to 2:15 | Typographic card: how rarely the whole block is seen (per-match median of each half) | Here the whole block was seen in 2% to 3% of phases: say so before comparing teams on it. | `reports/layer2.json:summary.block.all_detected.median`, `reports/heldout/layer2.json:summary.block.all_detected.median` |
+| 24 | 2:15 to 2:22 | Typographic card: open source, the licence and the two scripts that check the numbers | It is all open source under MIT, and a script checks the numbers you just heard. |  |
+| 25 | 2:22 to 2:27 | Typographic card: the open-source potential, a metric is a function | A metric is just a function: plug in your own and get its tag. |  |
+| 26 | 2:27 to 2:30 | Card: the call to action, the repo URL, "Code and protocol under MIT", "Presented by" and the author, the data's name | Clone it, run one match, tag your metrics. |  |

@@ -63,14 +63,15 @@ def test_the_script_read_verbatim_is_found_where_it_is_spoken() -> None:
 
 
 def test_a_misread_word_a_filler_and_a_long_pause_do_not_move_the_starts() -> None:
-    # "defenders" read as "defendants" in sentence 2, "metres" as "meters" in 7 and 8.
+    # "defenders" read as "defendants" in sentence 3, "metres" as "meters" in 11, 14, 15.
     spoken = [s.replace("defenders", "defendants").replace("metres", "meters") for s in SENTENCES]
     words, starts = heard(spoken)
     assert starts_of(mv.align(words, SENTENCES)) == starts
-    # Fillers: "um" before sentence 4 and "you know" inside sentence 9.
+    # Fillers: "um" before sentence 4 and "you know" inside sentence 17.
     spoken = list(SENTENCES)
     spoken[3] = "um " + spoken[3]
-    spoken[8] = spoken[8].replace("error:", "error: you know,")
+    assert "error." in spoken[16]
+    spoken[16] = spoken[16].replace("error.", "error, you know.")
     words, starts = heard(spoken)
     expected = list(starts)
     expected[3] += 0.35  # the sentence starts at its own first word, after the filler
@@ -90,6 +91,7 @@ def test_numerals_read_as_words_match_the_script() -> None:
         == "minus zero point one nine and zero point one eight".split()
     )
     assert mv.tokens_of("17 to 37 metres") == "seventeen to thirty seven metres".split()
+    assert mv.tokens_of("in 2% to 3% of") == "in two percent to three percent of".split()
     assert mv.tokens_of("SkillCorner's player-frames") == ["skillcorners", "player", "frames"]
     spoken = [
         s.replace("7 of these 11", "seven of these eleven")
@@ -100,6 +102,9 @@ def test_numerals_read_as_words_match_the_script() -> None:
         .replace("at most 6", "at most six")
         .replace("17 to 37", "seventeen to thirty-seven")
         .replace("7 to 14", "seven to fourteen")
+        .replace("for 7 defensive", "for seven defensive")
+        .replace("8 of 10", "eight of ten")
+        .replace("2% to 3%", "two percent to three percent")
         for s in SENTENCES
     ]
     assert not any(c.isdigit() for s in spoken for c in s)  # every numeral of the script is read
@@ -123,16 +128,17 @@ def test_a_skipped_word_is_tolerated_and_a_missing_sentence_is_named() -> None:
     assert SENTENCES[10] in str(caught.value)
 
 
-# --- the minute ----------------------------------------------------------------------------------
+# --- the three minutes ---------------------------------------------------------------------------
 
 
 def spans_lasting(voice: float) -> list[mv.Span]:
-    """Eleven spans whose trimmed voice (lead, pad included) lasts ``voice`` seconds; the 6th is
-    the longest and the 11th the second longest."""
-    each = (voice - mv.LEAD - mv.PAD - 10 * 0.5) / 11
+    """A span per sentence whose trimmed voice (lead, pad included) lasts ``voice`` seconds; the
+    6th is the longest and the last the second longest."""
+    n = len(SENTENCES)
+    each = (voice - mv.LEAD - mv.PAD - (n - 1) * 0.5) / n
     spans, t = [], 1.0
-    for k in range(1, 12):
-        length = each + (1.0 if k == 6 else 0.5 if k == 11 else -1.5 / 9)
+    for k in range(1, n + 1):
+        length = each + (1.0 if k == 6 else 0.5 if k == n else -1.5 / (n - 2))
         spans.append(mv.Span(t, t + length, 10, 10))
         t += length + 0.5
     return spans
@@ -151,43 +157,44 @@ def test_the_voice_is_trimmed_to_its_words_and_the_hold_added() -> None:
     assert mv.fit(early, SENTENCES).trim_start == 0.0
 
 
-def test_sixty_seconds_pass_and_a_frame_more_fails_naming_the_longest() -> None:
-    assert mv.fit(spans_lasting(60.0 - mv.TAIL), SENTENCES).total == pytest.approx(60.0)
+def test_three_minutes_pass_and_a_frame_more_fails_naming_the_longest() -> None:
+    assert mv.LIMIT == 180.0  # the Cup's rule: a video of at most three minutes
+    assert mv.fit(spans_lasting(180.0 - mv.TAIL), SENTENCES).total == pytest.approx(180.0)
     with pytest.raises(mv.TooLong) as caught:
-        mv.fit(spans_lasting(60.0 - mv.TAIL + 0.1), SENTENCES)
+        mv.fit(spans_lasting(180.0 - mv.TAIL + 0.1), SENTENCES)
     message = str(caught.value)
-    assert "would last 60.1 s, over 60 s" in message and "--speed-up" in message
+    assert "would last 180.1 s, over 180 s" in message and "--speed-up" in message
     lines = message.split("Longest sentences:\n")[1].splitlines()
-    assert lines[0].startswith("  6:") and lines[1].startswith("  11:")
+    assert lines[0].startswith("  6:") and lines[1].startswith(f"  {len(SENTENCES)}:")
     assert SENTENCES[5] in lines[0]
 
 
 def test_speed_up_is_off_by_default_and_gives_five_percent_at_most() -> None:
-    spans = spans_lasting(60.0)  # 1.2 s over with the hold
+    spans = spans_lasting(180.0)  # 1.2 s over with the hold
     with pytest.raises(mv.TooLong):
         mv.fit(spans, SENTENCES)
     timing = mv.fit(spans, SENTENCES, speed_up=True)
     assert 1.0 < timing.factor <= mv.MAX_SPEED_UP
-    assert timing.total == pytest.approx(60.0)
+    assert timing.total == pytest.approx(180.0)
     assert timing.clock(timing.trim_end) == pytest.approx(timing.voice)
     # Under the limit the flag changes nothing; too far over, it is not enough and says so.
     assert mv.fit(spans_lasting(50.0), SENTENCES, speed_up=True).factor == 1.0
     with pytest.raises(mv.TooLong) as caught:
-        mv.fit(spans_lasting(63.0), SENTENCES, speed_up=True)
+        mv.fit(spans_lasting(190.0), SENTENCES, speed_up=True)
     assert "even at 1.050 of tempo" in str(caught.value)
 
 
 # --- the shots -----------------------------------------------------------------------------------
 
 
-def test_the_committed_script_gives_eleven_planned_shots() -> None:
-    assert [r.number for r in ROWS] == list(range(1, 12))
+def test_the_committed_script_gives_a_planned_shot_per_row() -> None:
+    assert [r.number for r in ROWS] == list(range(1, 27))
     shots = mv.planned(ROWS)
-    assert [s.start for s in shots] == [0, 6, 11, 17, 23, 29, 35, 40, 44, 48, 54]
-    assert shots[-1].end == ROWS[-1].end + mv.TAIL <= 60.0
+    assert [s.start for s in shots][:5] == [0, 7, 12, 18, 24]
+    assert shots[-1].end == ROWS[-1].end + mv.TAIL <= mv.LIMIT
     assert all(s.end == t.start for s, t in zip(shots, shots[1:], strict=False))
     assert all(s.scene is mv.STORYBOARD[s.row.number] for s in shots)
-    assert "7 of these 11" in shots[1].row.sentence
+    assert "7 of these 11" in shots[2].row.sentence
 
 
 def test_the_shots_follow_the_voice() -> None:
@@ -201,14 +208,14 @@ def test_the_shots_follow_the_voice() -> None:
 
 def test_a_broken_table_is_refused() -> None:
     text = (ROOT / "docs" / "video_script.md").read_text(encoding="utf-8")
-    with pytest.raises(ValueError, match="row 3: time '0:11 - 0:17'"):
-        mv.rows_of(text.replace("0:11 to 0:17", "0:11 - 0:17"))
-    with pytest.raises(ValueError, match="row 2 ends at 11 s, row 3 starts at 12 s"):
-        mv.rows_of(text.replace("| 0:11 to 0:17 |", "| 0:12 to 0:17 |"))
+    with pytest.raises(ValueError, match="row 3: time '0:12 - 0:18'"):
+        mv.rows_of(text.replace("0:12 to 0:18", "0:12 - 0:18"))
+    with pytest.raises(ValueError, match="row 2 ends at 12 s, row 3 starts at 13 s"):
+        mv.rows_of(text.replace("| 0:12 to 0:18 |", "| 0:13 to 0:18 |"))
     with pytest.raises(ValueError, match="the storyboard"):
         mv.shots_of(ROWS[:-1], [r.start for r in ROWS[:-1]], 50.0)
     with pytest.raises(ValueError, match="increasing"):
-        mv.shots_of(ROWS, [0, 5, 10, 16, 22, 27, 33, 38, 42, 48, 48], 50.0)
+        mv.shots_of(ROWS, [*range(len(ROWS) - 1), len(ROWS) - 2], 50.0)
 
 
 def test_the_storyboard_is_consistent() -> None:
@@ -233,10 +240,10 @@ def test_the_storyboard_is_consistent() -> None:
                 assert isinstance(scene.mark, tuple), number
                 assert left <= scene.mark[0] < scene.mark[2] <= right, number
                 assert top <= scene.mark[1] < scene.mark[3] <= bottom, number
-    # The claim, the problem, the tag and its use are cards; the last one carries the repository
-    # and names the data, in words only.
-    assert all(mv.STORYBOARD[k].source == "card" for k in (1, 3, 5, 6, 10, 11))
-    last = [t for _, t in mv.STORYBOARD[11].card]
+    # The claim, the why, the tag, its code and its use are cards; the last one carries the
+    # repository and names the data, in words only.
+    assert all(mv.STORYBOARD[k].source == "card" for k in (1, 6, 7, 13, 22, 26))
+    last = [t for _, t in mv.STORYBOARD[26].card]
     assert any("github.com/javiersr1996/what-the-camera-saw" in t for t in last)
     assert any(t.startswith("Data: SkillCorner open data") for t in last)
 
@@ -256,7 +263,7 @@ def test_every_caption_fits_in_two_lines_and_every_card_line_in_the_stage() -> N
     body = face("body", mv.CAPTION_SIZE)
     for sentence in SENTENCES:
         assert 1 <= len(mv.wrap(sentence, body)) <= 2, sentence
-    with pytest.raises(ValueError, match="4 lines"):
+    with pytest.raises(ValueError, match=r"needs \d lines"):
         mv.wrap(" ".join(SENTENCES[:3]), body)
     stage = mv.STAGE[2] - mv.STAGE[0]
     for scene in mv.STORYBOARD.values():
