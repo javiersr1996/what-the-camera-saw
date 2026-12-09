@@ -41,6 +41,7 @@ __all__ = [
     "Variant",
     "Window",
     "WindowFrames",
+    "seen_whole",
     "sensitivity",
     "sensitivity_by_size",
     "window_frames",
@@ -220,6 +221,18 @@ def window_frames(table: pa.Table) -> Callable[[Window], WindowFrames | None]:
     return lambda window: _matrices(window, players, starts, ends, cols)
 
 
+def seen_whole(frames: WindowFrames, reading: Reading) -> bool:
+    """Whether a unit is in V1: every player the metric used is listed and detected in every frame.
+
+    ``frames`` are the matrices of the unit's window and ``reading`` what the metric returned
+    on them. A player of the reading with no row in the window means the unit is not seen whole.
+    """
+    index = {int(p): i for i, p in enumerate(frames.player_ids)}
+    mine = [index[p] for p in reading.player_ids if p in index]
+    whole = frames.present[mine].all(axis=1) & frames.detected[mine].all(axis=1)
+    return len(mine) == len(reading.player_ids) and bool(whole.all())
+
+
 def _one_match(
     match_id: int, table: pa.Table, metric: Metric, windows: Sequence[Window] | None
 ) -> tuple[Sensitivity, tuple[SizedStratum, ...]]:
@@ -244,7 +257,7 @@ def _one_match(
         values.append(reading.value)
         by_count.setdefault(int(whole.sum()), []).append(reading.value)
         by_size.setdefault((len(reading.player_ids), int(whole.sum())), []).append(reading.value)
-        if len(mine) == len(reading.player_ids) and whole.all():
+        if seen_whole(data, reading):
             kept.append(reading.value)
         unlisted = (len(reading.player_ids) - len(mine)) * len(data.frames)
         cells += data.present[mine].size + unlisted

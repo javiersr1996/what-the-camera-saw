@@ -27,7 +27,7 @@ from ac2fb.protocol.data import (
     load_split,
     read_heldout,
 )
-from ac2fb.reliability import amputate, cadence, report, table
+from ac2fb.reliability import amputate, cadence, report, situation, table
 from ac2fb.reliability.cadence import write_cadence_report
 from ac2fb.reliability.long import write_long
 from ac2fb.reliability.match import load_match
@@ -123,6 +123,31 @@ def build_parser() -> argparse.ArgumentParser:
         help="where amputation.csv goes, or is read from with --check (default: reports/)",
     )
     amputation.add_argument(
+        "--check", action="store_true", help="compare the file with a recomputation, write nothing"
+    )
+    situation_parser = commands.add_parser(
+        "situation",
+        help="write reports/situation.json: how much of V1 minus V0 is ball cell and set play",
+        description=(
+            "Layer 2, exploratory and not pre-registered, calibration only: per metric and "
+            "match, V1 minus V0 split into the part the mix of the ball's cell explains and "
+            "what remains at the same cell, read against the match's amputation error "
+            "(reports/amputation.csv, read from --reports-dir). Reads through the guarded door, "
+            "so a held-out match is refused. Without --match, the calibration matches. --check "
+            "recomputes the report and compares every value with the file, and says how many it "
+            "verified (exit 1 if any differs); it writes nothing."
+        ),
+    )
+    situation_parser.add_argument(
+        "--match", type=int, action="append", metavar="ID", help="native match id (repeatable)"
+    )
+    situation_parser.add_argument(
+        "--reports-dir",
+        type=Path,
+        default=_REPORTS,
+        help="where situation.json goes, or is read from with --check (default: reports/)",
+    )
+    situation_parser.add_argument(
         "--check", action="store_true", help="compare the file with a recomputation, write nothing"
     )
     figs = commands.add_parser(
@@ -460,13 +485,13 @@ def _protocol(do_check: bool) -> int:
     return 0 if report.ok else 1
 
 
-def _coverage(ids: Sequence[int], *, heldout_artefact: bool) -> str | None:
+def _coverage(ids: Sequence[int], *, heldout_artefact: bool, why: str | None = None) -> str | None:
     """The line that says what share of the 20 matches a ``--check`` verified, if not all."""
     split = load_split()
     total = len(split.calibration) + len(split.heldout)
     if len(ids) >= total:
         return None
-    rest = (
+    rest = why or (
         f"the {len(split.heldout)} held-out ones reproduce only from the reading commit, in a "
         "git worktree (full-build.yml)"
         if heldout_artefact
@@ -476,13 +501,18 @@ def _coverage(ids: Sequence[int], *, heldout_artefact: bool) -> str | None:
 
 
 def _verdict(
-    name: str, result: report.JsonCheck, ids: Sequence[int], *, heldout_artefact: bool = False
+    name: str,
+    result: report.JsonCheck,
+    ids: Sequence[int],
+    *,
+    heldout_artefact: bool = False,
+    why: str | None = None,
 ) -> int:
     """Print what a JSON ``--check`` verified, its problems and its PARTIAL line; the exit code."""
     print(f"verified: {result.values} values, {len(ids)} matches")
     for problem in result.problems:
         print(f"  - {problem}")
-    partial = _coverage(ids, heldout_artefact=heldout_artefact)
+    partial = _coverage(ids, heldout_artefact=heldout_artefact, why=why)
     if partial:
         print(partial)
     print(f"{name}: OK" if result.ok else f"{name}: FAILED")
@@ -656,6 +686,28 @@ def _amputation(match_ids: Sequence[int] | None, reports_dir: Path, do_check: bo
     return 0 if result.ok else 1
 
 
+def _situation(match_ids: Sequence[int] | None, reports_dir: Path, do_check: bool) -> int:
+    ids = list(match_ids) if match_ids else list(load_split().calibration)
+    amputation = _committed(reports_dir / situation.AMPUTATION_NAME)
+    if amputation is None:
+        print(
+            f"refused: {situation.AMPUTATION_NAME} not found in {reports_dir}: no fill error to "
+            "compare with",
+            file=sys.stderr,
+        )
+        return 2
+    try:
+        if not do_check:
+            print(f"wrote {situation.write_report(ids, amputation, reports_dir)}")
+            return 0
+        result = situation.check(ids, _committed(reports_dir / situation.REPORT_NAME), amputation)
+    except HeldOutLocked as exc:
+        print(f"refused: {exc}", file=sys.stderr)
+        return 2
+    why = "calibration only by design: the held-out was read once, for layer 2, and stays shut"
+    return _verdict("situation", result, ids, why=why)
+
+
 def _figures(reports_dir: Path, out_dir: Path, do_check: bool) -> int:
     sources = {name: _committed(reports_dir / name) for name in figures.INPUTS}
     absent = [name for name, content in sources.items() if content is None]
@@ -743,6 +795,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _reliability(args.match, args.reports_dir, args.check)
     if args.command == "amputation":
         return _amputation(args.match, args.reports_dir, args.check)
+    if args.command == "situation":
+        return _situation(args.match, args.reports_dir, args.check)
     if args.command == "figures":
         return _figures(args.reports_dir, args.out_dir or args.reports_dir / "figures", args.check)
     if args.command == "clip":

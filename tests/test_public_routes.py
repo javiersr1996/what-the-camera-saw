@@ -62,6 +62,7 @@ from ac2fb.reliability import (
     metrics,
     report,
     runs,
+    situation,
     table,
     visibility,
 )
@@ -70,6 +71,7 @@ from ac2fb.reliability.sensitivity import (
     Reading,
     Window,
     WindowFrames,
+    seen_whole,
     sensitivity,
     sensitivity_by_size,
     window_frames,
@@ -196,12 +198,13 @@ def check_command(command: str, report_name: str) -> Callable[[int], pa.Table]:
     """``<command> --check`` for one match against an empty report: a refusal is exit 2.
 
     The file must exist: without one the check stops before it reads any match. ``power`` reads
-    the probe verdicts beside the file, so the three committed probe reports are copied there.
+    the probe verdicts beside the file, so the three committed probe reports are copied there;
+    ``situation`` refuses without the fill check's errors, so ``amputation.csv`` is copied too.
     """
 
     def route(m: int) -> pa.Table:
         where = Path(tempfile.mkdtemp(prefix=f"ac2fb-{command}-check-"))
-        for name in cli._PROBE_REPORTS:
+        for name in (*cli._PROBE_REPORTS, "amputation.csv"):
             (where / name).write_bytes((REPORTS / name).read_bytes())
         (where / report_name).write_bytes(b"{}\n")
         err = io.StringIO()
@@ -240,6 +243,31 @@ def first_window(m: int) -> pa.Table:
     long = long_of(m)
     first = int(np.min(long["frame"].to_numpy()))
     return served(m, window_frames(long)(Window(m, first, first + 99)) is not None)
+
+
+def situation_command(m: int) -> pa.Table:
+    """The ``situation`` command for one match: exit 2 and a refusal on stderr is a refusal.
+
+    It refuses without the fill check's errors before it reads any match, so they are put beside.
+    """
+    (Path(OUT) / "amputation.csv").write_bytes((REPORTS / "amputation.csv").read_bytes())
+    err = io.StringIO()
+    with contextlib.redirect_stderr(err), contextlib.redirect_stdout(io.StringIO()):
+        code = cli.main(["situation", "--match", str(m), "--reports-dir", OUT])
+    if code == 2 and "held-out" in err.getvalue():
+        raise HeldOutLocked(err.getvalue())
+    assert code == 0, err.getvalue()
+    return served(m, True)
+
+
+def one_player_window() -> WindowFrames:
+    """One player listed and detected in the one frame of a window."""
+    one = np.ones((1, 1))
+    flag = np.ones((1, 1), dtype=np.bool_)
+    ids = np.ones(1, dtype=np.int64)
+    return WindowFrames(
+        Window(1, 0, 0), ids * 0, ids, ids, one, one, flag, flag, np.zeros((1, 1), dtype=np.int64)
+    )
 
 
 def cadence_command(m: int) -> pa.Table:
@@ -994,6 +1022,25 @@ FUNCTION_ROUTES: dict[str, Route] = {
     "ac2fb.reliability.amputate.write_table": by_match(
         lambda m: served(m, amputate.write_table([m], Path(OUT)).is_file())
     ),
+    "ac2fb.reliability.sensitivity.seen_whole": without_match(
+        lambda: seen_whole(one_player_window(), Reading(1.0, (1,)))
+    ),
+    "ac2fb.reliability.situation.cell": without_match(lambda: situation.cell(0.0, 0.0)),
+    "ac2fb.reliability.situation.split": without_match(lambda: situation.split([])),
+    "ac2fb.reliability.situation.fill_errors": without_match(lambda: situation.fill_errors(None)),
+    "ac2fb.reliability.situation.report_of": without_match(lambda: situation.report_of({}, {})),
+    "ac2fb.reliability.situation.collect": by_match(
+        lambda m: served(m, bool(situation.collect(loaded(m), long_of(m))))
+    ),
+    "ac2fb.reliability.situation.situation_report": by_match(
+        lambda m: served(m, "metrics" in situation.situation_report([m], None))
+    ),
+    "ac2fb.reliability.situation.write_report": by_match(
+        lambda m: served(m, situation.write_report([m], None, Path(OUT)).is_file())
+    ),
+    "ac2fb.reliability.situation.check": by_match(
+        lambda m: served(m, situation.check([m], b"{}", None).values == 0)
+    ),
     "ac2fb.reliability.sensitivity.sensitivity": by_match(
         lambda m: served(m, m in sensitivity(one_unit, long_of(m)))
     ),
@@ -1032,6 +1079,7 @@ CLI_ROUTES: dict[tuple[str, ...], Route] = {
     ("layer2",): by_match(layer2_command, layer2_check_command),
     ("reliability",): by_match(reliability_command),
     ("amputation",): by_match(amputation_command),
+    ("situation",): by_match(situation_command, check_command("situation", "situation.json")),
     ("cadence",): by_match(cadence_command, check_command("cadence", "probe_cadence.json")),
     ("s1",): by_match(s1_command, check_command("s1", "probe_s1.json")),
     ("s2",): by_match(s2_command, check_command("s2", "probe_s2.json")),
