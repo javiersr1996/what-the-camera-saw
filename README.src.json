@@ -337,9 +337,9 @@
    "note": "...The full build ( 1.9 GB of data"
   },
   {
-   "number": "3.5",
-   "src": "Full build run 40117288163, step README block full, `CLEAN CLONE OK in 202 s` with the raw files cached (run 40136059795: 207 s); the cold run 39782141426 took 174 s before `ac2fb amputation` joined the block",
-   "note": "...about 3.5 min on a GitHub runner"
+   "number": "3",
+   "src": "Full build run 48320161354, step README block full, `CLEAN CLONE OK in 182 s` with the raw data cached, `ac2fb situation` in the block (the cold run 48310994273 downloaded 1.9 GB: 284 s)",
+   "note": "...about 3 min on a GitHub runner"
   },
   {
    "number": "v0.1.0",

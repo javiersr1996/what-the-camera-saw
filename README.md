@@ -80,7 +80,7 @@ tagged.v0.mean, tagged.v1.mean, [(s.detected_players, s.n, s.mean) for s in tagg
 
 ## Reproduce
 
-Needs [uv](https://docs.astral.sh/uv/), git, Python 3.13+ and ffmpeg; CI on Linux and macOS. The full build (1.9 GB, about 3.5 min with data cached):
+Needs [uv](https://docs.astral.sh/uv/), git, Python 3.13+ and ffmpeg; CI on Linux and macOS. The full build (1.9 GB, about 3 min with data cached):
 
 <!-- clean-clone:full:start -->
 ```bash
