@@ -151,8 +151,8 @@ VERDICT = (
     (
         "chosen",
         ("block_length_m", "block_area_m2"),
-        "Block length and area are mostly what the camera chose to show (report their share "
-        "seen whole)",
+        "Block length and area are mostly what the camera chose to show (report them with "
+        "their tag)",
     ),
     ("follow", ("line_height_m", "line_reaction_m"), "line depth and reaction follow it"),
     (

@@ -35,21 +35,21 @@
 
 ## the block is seventeen to thirty-seven metres shorter, in all twenty matches.
 
-## That is far more than the fill check's error. Block length mostly shows what the camera chose.
+## Part of that is where the ball was: at the same ball zone, with set plays apart, the line's shift almost disappears.
+
+## The block's shrinks but stays: two to nine metres shorter, beyond the fill check's error in eight of ten working matches.
 
 ## Pressure and nearest rival move less than the fill check's error. Those two hold up.
 
 ## I also asked one question, with a kill rule written first: does pressure reduce the ball's advance?
 
-## It showed in eight of ten matches, but the ball's advance already differed before the reception.
-
-## My own rule killed the result, and the repository says so.
+## My own rule killed it: the ball's advance already differed before the reception.
 
 ## What this means for an analyst: keep the fill-in, don't filter it out,
 
 ## and report each metric with its tag.
 
-## Here the whole block was seen in two percent to three percent of phases: say so before comparing teams on it.
+## With only what was seen, compare at the same ball zone: it mostly fixes the line, the block partly.
 
 ## It is all open source under MIT, and a script checks the numbers you just heard.
 

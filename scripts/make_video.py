@@ -249,9 +249,26 @@ STORYBOARD: dict[int, Scene] = {
     ),
     14: Scene("line_height", box=INSET, start=FULL),
     15: Scene("block_length", box=INSET, start=FULL),
-    16: Scene("block_length", enter="cut", box=INSET),
-    17: Scene("pressure_rival", box=INSET, start=FULL),
-    18: Scene(
+    16: Scene(
+        "card",
+        card=(
+            ("plain", "Same ball zone, set plays apart"),
+            ("title", "Line depth:"),
+            ("title", "the shift almost disappears"),
+            ("small", "it was mostly where the ball was"),
+        ),
+    ),
+    17: Scene(
+        "card",
+        card=(
+            ("plain", "Same ball zone, set plays apart: block length"),
+            ("title", "2 to 9 m shorter"),
+            ("title", "in 8 of 10 working matches"),
+            ("small", "beyond each match's fill check error"),
+        ),
+    ),
+    18: Scene("pressure_rival", box=INSET, start=FULL),
+    19: Scene(
         "card",
         card=(
             ("plain", "One question, its kill rule written first"),
@@ -259,20 +276,12 @@ STORYBOARD: dict[int, Scene] = {
             ("title", "the ball's advance?"),
         ),
     ),
-    19: Scene(
-        "card",
-        card=(
-            ("plain", "The effect showed in 8 of 10 matches"),
-            ("title", "but the ball's advance"),
-            ("title", "already differed"),
-            ("title", "before the reception"),
-        ),
-    ),
     20: Scene(
         "card",
         card=(
             ("title", "My own rule killed it."),
-            ("plain", "The repository reports the question as dead."),
+            ("plain", "The ball's advance already differed"),
+            ("plain", "before the reception."),
         ),
     ),
     21: Scene(
@@ -294,10 +303,10 @@ STORYBOARD: dict[int, Scene] = {
     23: Scene(
         "card",
         card=(
-            ("plain", "The whole block was seen in"),
-            ("title", "2% to 3% of phases"),
-            ("small", "per-match median, in each half of the 20 matches"),
-            ("plain", "Say so before comparing teams on it."),
+            ("plain", "With only what was seen"),
+            ("title", "compare at the"),
+            ("title", "same ball zone"),
+            ("small", "it mostly fixes line depth, the block partly"),
         ),
     ),
     24: Scene(

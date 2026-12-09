@@ -9,11 +9,12 @@ syntax of `README.src.json`, one backticked citation per number, in order.
 and checks every number of the Sentence column against its citation; the other columns are not
 checked.
 
-**376 spoken words, 150 s at 150 words per minute**; the margin to three minutes is for the
+**388 spoken words, 155 s at 150 words per minute**; the margin to three minutes is for the
 pauses between sentences and a slower narrator.
 
-Rows 1 to 5, the problem; 6, why; 7 and 8, what; 9 to 13, how; 14 to 20, the results and the one
-question the entry killed; 21 to 23, the implications; 24 to 26, open source.
+Rows 1 to 5, the problem; 6, why; 7 and 8, what; 9 to 13, how; 14 to 18, the results (16 and 17,
+the same ball zone, on the calibration matches); 19 and 20, the one question the entry killed; 21
+to 23, the implications; 24 to 26, open source.
 
 Shots: the clip is `reports/clip/clip.mp4` (match 1874553, 10 s at 10 fps; the reception is at
 second 3.0 and `reports/clip/clip_still.png` is that frame) and figure 1 is
@@ -37,14 +38,14 @@ second 3.0 and `reports/clip/clip_still.png` is that frame) and figure 1 is
 | 13 | 1:13 to 1:18 | Code card: the README's call to `sensitivity` and its two means for block length in the clip's match, as `reports/camera/camera.json` holds them (`match.rows`) | The code computes each metric twice, on all moments and on those seen whole. |  |
 | 14 | 1:18 to 1:24 | Figure 1, panel c, the line depth strip; the panel's title says "seen whole minus all moments" and its grey band is the fill check's error | Seen whole, the back four sit 7 to 14 metres deeper than on all moments, | `reports/figures/fig1_layer2.json:series.63.points.0.of.*(min)`, `reports/figures/fig1_layer2.json:series.61.points.0.of.*(max)` |
 | 15 | 1:24 to 1:29 | Figure 1, panel c, the block length strip | the block is 17 to 37 metres shorter, in all 20 matches. | `reports/figures/fig1_layer2.json:series.87.points.0.of.*(max)`, `reports/figures/fig1_layer2.json:series.87.points.0.of.*(min)`, `protocol/split.json:calibration,heldout` |
-| 16 | 1:29 to 1:36 | Figure 1, panel c, the block length strip, held: every match far outside the grey band (`tests/test_claims.py` holds it) | That is far more than the fill check's error. Block length mostly shows what the camera chose. |  |
-| 17 | 1:36 to 1:42 | Figure 1, panel c, the pressure and nearest rival strips: every match inside the fill check's band (`tests/test_claims.py` holds it) | Pressure and nearest rival move less than the fill check's error. Those two hold up. |  |
-| 18 | 1:42 to 1:49 | Typographic card: the one tactical question and its rule, written before the data | I also asked one question, with a kill rule written first: does pressure reduce the ball's advance? |  |
-| 19 | 1:49 to 1:55 | Typographic card: the effect and what killed it | It showed in 8 of 10 matches, but the ball's advance already differed before the reception. | `reports/calibration.json:variants.V0.bar.agreeing`, `reports/calibration.json:variants.V0.bar.matches` |
-| 20 | 1:55 to 2:00 | Typographic card: the question is dead, and reported as such | My own rule killed the result, and the repository says so. |  |
-| 21 | 2:00 to 2:05 | Typographic card: the implication for an analyst | What this means for an analyst: keep the fill-in, don't filter it out, |  |
-| 22 | 2:05 to 2:08 | Typographic card: the recommendation, the tag | and report each metric with its tag. |  |
-| 23 | 2:08 to 2:15 | Typographic card: how rarely the whole block is seen (per-match median of each half) | Here the whole block was seen in 2% to 3% of phases: say so before comparing teams on it. | `reports/layer2.json:summary.block.all_detected.median`, `reports/heldout/layer2.json:summary.block.all_detected.median` |
-| 24 | 2:15 to 2:22 | Typographic card: open source, the licence and the two scripts that check the numbers | It is all open source under MIT, and a script checks the numbers you just heard. |  |
-| 25 | 2:22 to 2:27 | Typographic card: the open-source potential, a metric is a function | A metric is just a function: plug in your own and get its tag. |  |
-| 26 | 2:27 to 2:30 | Card: the call to action, the repo URL, "Code and protocol under MIT", "Presented by" and the author, the data's name | Clone it, run one match, tag your metrics. |  |
+| 16 | 1:29 to 1:38 | Typographic card: the same ball zone, line depth | Part of that is where the ball was: at the same ball zone, with set plays apart, the line's shift almost disappears. |  |
+| 17 | 1:38 to 1:46 | Typographic card: the same ball zone, block length (`reports/situation.json`, the calibration matches) | The block's shrinks but stays: 2 to 9 metres shorter, beyond the fill check's error in 8 of 10 working matches. | `reports/situation.json:metrics.block_length_m.summary.within_max`, `reports/situation.json:metrics.block_length_m.summary.within_min`, `reports/situation.json:metrics.block_length_m.summary.outside_fill_error`, `reports/situation.json:metrics.block_length_m.summary.matches` |
+| 18 | 1:46 to 1:52 | Figure 1, panel c, the pressure and nearest rival strips: every match inside the fill check's band (`tests/test_claims.py` holds it) | Pressure and nearest rival move less than the fill check's error. Those two hold up. |  |
+| 19 | 1:52 to 1:59 | Typographic card: the one tactical question and its rule, written before the data | I also asked one question, with a kill rule written first: does pressure reduce the ball's advance? |  |
+| 20 | 1:59 to 2:04 | Typographic card: what killed it | My own rule killed it: the ball's advance already differed before the reception. |  |
+| 21 | 2:04 to 2:10 | Typographic card: the implication for an analyst | What this means for an analyst: keep the fill-in, don't filter it out, |  |
+| 22 | 2:10 to 2:12 | Typographic card: the recommendation, the tag | and report each metric with its tag. |  |
+| 23 | 2:12 to 2:20 | Typographic card: with only what was seen, the same ball zone | With only what was seen, compare at the same ball zone: it mostly fixes the line, the block partly. |  |
+| 24 | 2:20 to 2:26 | Typographic card: open source, the licence and the two scripts that check the numbers | It is all open source under MIT, and a script checks the numbers you just heard. |  |
+| 25 | 2:26 to 2:32 | Typographic card: the open-source potential, a metric is a function | A metric is just a function: plug in your own and get its tag. |  |
+| 26 | 2:32 to 2:35 | Card: the call to action, the repo URL, "Code and protocol under MIT", "Presented by" and the author, the data's name | Clone it, run one match, tag your metrics. |  |

@@ -495,7 +495,7 @@ def test_findings_refuse_a_readme_whose_lead_opens_two_paragraphs(committed: Any
         "holds up, sign mixed",
         "nearest rival nearer in 9 of 10",
         "mostly the camera",
-        "|Line reaction|0.6 to 1.9 m larger|0.5 m|follows",
+        "|Line reaction|0.6 to 1.9 m larger|0.1 to 0.6 m larger|0.5 m|follows",
     ],
 )
 def test_findings_refuse_a_verdict_the_readme_does_not_say(committed: Any, words: str) -> None:

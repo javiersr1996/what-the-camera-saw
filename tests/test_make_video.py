@@ -67,11 +67,11 @@ def test_a_misread_word_a_filler_and_a_long_pause_do_not_move_the_starts() -> No
     spoken = [s.replace("defenders", "defendants").replace("metres", "meters") for s in SENTENCES]
     words, starts = heard(spoken)
     assert starts_of(mv.align(words, SENTENCES)) == starts
-    # Fillers: "um" before sentence 4 and "you know" inside sentence 17.
+    # Fillers: "um" before sentence 4 and "you know" inside sentence 18.
     spoken = list(SENTENCES)
     spoken[3] = "um " + spoken[3]
-    assert "error." in spoken[16]
-    spoken[16] = spoken[16].replace("error.", "error, you know.")
+    assert "error." in spoken[17]
+    spoken[17] = spoken[17].replace("error.", "error, you know.")
     words, starts = heard(spoken)
     expected = list(starts)
     expected[3] += 0.35  # the sentence starts at its own first word, after the filler
@@ -103,8 +103,8 @@ def test_numerals_read_as_words_match_the_script() -> None:
         .replace("17 to 37", "seventeen to thirty-seven")
         .replace("7 to 14", "seven to fourteen")
         .replace("for 7 defensive", "for seven defensive")
-        .replace("8 of 10", "eight of ten")
-        .replace("2% to 3%", "two percent to three percent")
+        .replace("2 to 9", "two to nine")
+        .replace("8 of 10 working", "eight of ten working")
         for s in SENTENCES
     ]
     assert not any(c.isdigit() for s in spoken for c in s)  # every numeral of the script is read

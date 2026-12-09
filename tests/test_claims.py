@@ -1,7 +1,7 @@
 """The README's and the video's comparison of the selection with the fill-in's own error.
 
 Figure 1's sidecar holds, per match of each split, V1 minus V0 (panel c, the selection) and the
-mean absolute amputation error (panel d, the fill-in). The README and the video (row 17 of
+mean absolute amputation error (panel d, the fill-in). The README and the video (row 18 of
 ``docs/video_script.md``) say pressure and nearest rival move less than the fill-in's error, and
 line depth and block length far more; the README's table says of each of the seven metrics on
 which side it is in every match. These tests hold both on the committed sidecar, match by match,
