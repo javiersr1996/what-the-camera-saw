@@ -8,6 +8,7 @@ and each failure. The rules, on ``README.md`` and its sidecar ``README.src.json`
 * Words <= 1000: whitespace-separated tokens of the raw file, fenced code and HTML comments
   included. The raw file is the counted text, so ``wc -w README.md`` gives the same number.
 * Figures (images) plus Markdown tables <= 2, fences and comments excluded.
+* The literal sentence that the synthetic fixtures produce no figure is present.
 * No ``PENDING(`` left anywhere.
 * Every number of the README is either allow-listed (``ALLOWED`` below) or the next entry of
   ``README.src.json``: ``{"numbers": [{"number": "<as written>", "src": "<citation>"}, ...]}``
@@ -52,6 +53,10 @@ from typing import Any
 MAX_WORDS = 1000
 MAX_FIGURES_AND_TABLES = 2
 SIDECAR = "README.src.json"
+# The sentence of the README's last section. A decision: the task names it, not its words.
+REQUIRED_SENTENCE = (
+    "Synthetic fixtures are used only for tests and produce no figure in this README."
+)
 
 MONTHS = "January|February|March|April|May|June|July|August|September|October|November|December"
 # Numbers that need no citation. (label, pattern, id group whose text must occur in reports/ or 0)
@@ -329,6 +334,9 @@ def check(root: Path, readme: str = "README.md") -> Report:
         report.failures.append(
             f"figures + tables: {report.figures} + {report.tables} > {MAX_FIGURES_AND_TABLES}"
         )
+
+    if REQUIRED_SENTENCE not in " ".join(text.split()):
+        report.failures.append(f"missing sentence: {REQUIRED_SENTENCE!r}")
 
     for m in PENDING.finditer(text):
         report.failures.append(f"pending: {m.group(0)!r} is still in the README")

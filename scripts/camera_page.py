@@ -137,7 +137,7 @@ FINDINGS = (
         "value",
     ),
 )
-#: Where the README says it: its table (README.md, "The verdict per metric").
+#: Where the README says it: its table (README.md, "Verdict per metric").
 README = ROOT / "README.md"
 #: The README's verdict on the seven metrics: a reading of the sign and the size of V1 minus V0,
 #: not a computation. Its groups, each with the page's words for it; the build finds each metric's
