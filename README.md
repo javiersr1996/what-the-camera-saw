@@ -31,13 +31,13 @@ I built a reliability tag for seven metrics, each computed twice:
 
 [The page](https://javiersr1996.github.io/what-the-camera-saw/) draws two receptions.
 
-**First, the fill-in can misplace a hidden player.** The fill check hides players the camera saw, refills them with a straight line and measures the error, averaged over all of a match's seen-whole moments: 0.8 to 1.4 m on line depth, at most 6 m on block length. Averaged only where it hid someone, it grows (line reaction's worst 0.58 m, its smallest shift 0.63), yet no verdict changes. It tests only players the camera saw. SkillCorner's fill-in joins the next detection (after a gap over 20 s a player reappears a median 0.19 to 0.20 m from its filled position), so it reads the future: a model predicting from it sees part of its answer.
+**First, the fill-in can misplace a hidden player.** The fill check hides players the camera saw, refills them with a straight line and measures the error, averaged over all of a match's seen-whole moments: 0.8 to 1.4 m on line depth, at most 6 m on block length. Averaged only where it hid someone, it grows (line reaction's worst 0.58 m, its smallest shift 0.63), yet the table's verdicts hold. It tests only players the camera saw. SkillCorner's fill-in joins the next detection (after a gap over 20 s a player reappears a median 0.19 to 0.20 m from its filled position), so it reads the future: a model predicting from it sees part of its answer.
 
 **Second, the selection.** The camera follows the ball, so it sees whole lines and blocks mostly near it: every defender in 2% to 3% of phases, the back four in 33% and 36% of receptions. A block seen whole must fit the frame, so filtering selects short blocks.
 
 ## Verdict
 
-The table covers the 20 matches with the pre-registered definition; changing it now would mean reading the held-out twice.
+The table covers the 20 matches with the pre-registered definition; a stricter one needs the held-out data, which `ac2fb heldout read` opened once (`docs/heldout.md`).
 
 |Metric|Seen whole minus all moments|Fill check's error (worst match)|Verdict|
 |---|---|---|---|
@@ -49,11 +49,11 @@ The table covers the 20 matches with the pre-registered definition; changing it 
 |Block length|17 to 37 m shorter|6 m|mostly the camera|
 |Block area|724 to 1,554 m² smaller|246 m²|mostly the camera|
 
-A metric holds up when its shift stays inside the fill check's error in every match (nearest rival is nearer in 18 of 20). Outside in every match it follows the camera; when also rarely seen whole, mostly the camera. Pressure with no rival in range has nobody to check and counts as seen whole (16% to 33% of those); without them it still holds up in all 20 matches.
+A metric holds up when its shift stays inside the fill check's error in every match (nearest rival is nearer in 18 of 20). Outside in every match it follows the camera; when also rarely seen whole, mostly the camera. Pressure with no rival in range has nobody to check and counts as seen whole (16% to 33% of its seen-whole receptions); without them it holds up in all 20 matches.
 
 With ball zone and set plays matched (`ac2fb situation`, exploratory, my 10 working matches), line depth's shift reverses and falls under 2 m, beyond its error in 4; block length stays 2 to 9 m shorter, beyond it in 8.
 
-Stricter filters (`ac2fb strict`, exploratory, same matches): requiring the carrier too changes only nearest rival's verdict, outside its error in 2 matches. Requiring the whole defending team too (3 to 23 phases a match) keeps the verdicts of line depth, block length and area; pressure, nearest rival and width lose theirs (8, 9 and 6 matches outside) and line reaction's shift fades (4).
+Stricter filters (`ac2fb strict`, exploratory, same matches): requiring the carrier too changes only nearest rival's verdict, outside in 2 matches. Requiring the whole defending team (3 to 23 phases a match) keeps the verdicts of line depth, block length and area; pressure, nearest rival and width lose theirs (8, 9 and 6 matches outside) and line reaction's shift fades (4).
 
 ## One question, killed
 
@@ -63,7 +63,7 @@ I asked one tactical question, its kill rule written first (`protocol/protocol.j
 
 Keep the fill-in; never report only what was seen. The strictest filter keeps at most 8% of receptions: I read it as a warning, not a replacement.
 
-To compare teams (`ac2fb ranking`, exploratory, same matches): line depth's level moves but its order holds (Spearman 0.90 across 12 teams, interval 0.78 to 0.94; 7 of 10 matches confirm it); seen whole, block length reorders the teams (Spearman 0.47; 2 of 10).
+To compare teams (`ac2fb ranking`, exploratory, same matches): line depth's level moves but its order mostly holds (Spearman 0.90 across 12 teams, interval 0.78 to 0.94; 7 of 10 matches confirm it); seen whole, block length reorders the teams (Spearman 0.47; 2 of 10).
 
 ## Use it on your data
 
@@ -77,7 +77,7 @@ tagged = sensitivity(metric, long_table(frames), units)[match_id]
 tagged.v0.mean, tagged.v1.mean
 ```
 
-After the quick block, `uv run python examples/one_match.py` runs it; `examples/sensitivity.py` uses a synthetic match.
+After the quick block, `uv run python examples/one_match.py` runs it; `examples/sensitivity.py`, a synthetic match.
 
 ## Reproduce
 
@@ -89,11 +89,11 @@ git clone https://github.com/javiersr1996/what-the-camera-saw
 cd what-the-camera-saw
 uv sync --locked
 uv run ftbase ingest
-uv run ftbase bronze && uv run ftbase silver && for c in layer2 reliability amputation calibration situation strict ranking robustness; do uv run ac2fb $c; done
+uv run ftbase bronze && uv run ftbase silver && (set -e; for c in layer2 reliability amputation calibration situation strict ranking robustness; do uv run ac2fb $c; done)
 ```
 <!-- clean-clone:full:end -->
 
-The held-out opens only inside `ac2fb heldout read` (`docs/heldout.md`).
+`scripts/readme_check.py` checks these numbers.
 
 ## Provenance and license
 
