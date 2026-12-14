@@ -17,7 +17,11 @@ Mutations, each run on a copy of the module and seen to fail, then restored:
 * Spearman replaced by Pearson: ``test_spearman_on_planted_rankings``,
   ``test_the_ranking_pools_every_unit_with_equal_weight``;
 * ``>=`` for ``>`` in the exclusion of zero:
-  ``test_an_interval_that_touches_zero_does_not_exclude_it``.
+  ``test_an_interval_that_touches_zero_does_not_exclude_it``;
+* any one of the three conditions of ``v1_confirms_v0`` dropped (no flip, V0 clear of zero, V1
+  clear of zero): ``test_confirming_needs_each_of_its_three_conditions``;
+* the ranking's bootstrap replaced by the point estimate:
+  ``test_the_spearman_interval_comes_from_the_resamples``.
 """
 
 from __future__ import annotations
@@ -150,6 +154,30 @@ def test_the_summary_counts_and_the_better_team() -> None:
     assert rep["bootstrap"]["percentiles"] == [2.5, 97.5]  # type: ignore[index]
 
 
+# One match per condition of ``v1_confirms_v0`` that fails alone, and one where the three hold.
+# 21: V0 +62.5 and V1 -5, both clear of zero: a flip. 22: -2.6 in V0, its interval across zero
+# (the 30 is drawn twice often enough), -5 in V1. 23: clear of zero in V0 (twenty 0s), -4.33 in V1
+# with an interval across zero (two 22s of three). 24: -8 in both.
+CONFIRM_SIDES = {21: (1, 2), 22: (3, 4), 23: (5, 6), 24: (1, 3)}
+CONFIRM_WORLD = {
+    21: per_metric(units((1, 10.0, 3, T), (1, 100.0, 9, F), (2, 15.0, 3, T))),
+    22: per_metric(units((3, 10.0, 3, T), (3, 2.0, 1, F), (3, 30.0, 1, F), (4, 15.0, 3, T))),
+    23: per_metric(units((5, 5.0, 2, T), (5, 22.0, 1, T), (5, 0.0, 20, F), (6, 15.0, 3, T))),
+    24: per_metric(units((1, 12.0, 4, T), (3, 20.0, 2, T), (3, 20.0, 2, F))),
+}
+
+
+def test_confirming_needs_each_of_its_three_conditions() -> None:
+    rep = ranking.report_of(CONFIRM_WORLD, CONFIRM_SIDES, NAMES, {})
+    held = {}
+    for m in CONFIRM_SIDES:
+        block = match_of(rep, LENGTH, m)
+        held[m] = (block["flip"], block["v0"]["excludes_zero"], block["v1"]["excludes_zero"])  # type: ignore[index]
+    # (flip, V0 clear of zero, V1 clear of zero): each of 21, 22, 23 misses exactly one condition
+    assert held == {21: (T, T, T), 22: (F, F, T), 23: (F, T, F), 24: (F, T, T)}
+    assert rep["metrics"][LENGTH]["summary"]["v1_confirms_v0"] == 1  # type: ignore[index]
+
+
 # --- across matches -------------------------------------------------------------------------------
 
 
@@ -192,6 +220,55 @@ def test_the_ranking_pools_every_unit_with_equal_weight() -> None:
     assert corr["spearman"] == -0.4 and corr["max_rank_move"] == 3.0
     assert corr["spearman_match_means"] == -0.2
     assert (corr["spearman_low"], corr["spearman_high"]) == (-0.4, -0.4)
+
+
+SPREAD_WORLD = {  # groups of unequal values, so the resamples differ and the interval has a width
+    101: per_metric(
+        units((1, 10.0, 1, T), (1, 30.0, 1, T), (1, 50.0, 1, F), (2, 20.0, 1, T), (2, 75.0, 2, T))
+    ),
+    102: per_metric(
+        units((3, 5.0, 1, T), (3, 45.0, 1, T), (3, 70.0, 1, F), (1, 15.0, 1, T), (1, 55.0, 1, T))
+    ),
+    103: per_metric(
+        units((2, 25.0, 1, T), (2, 35.0, 1, F), (4, 12.0, 1, T), (4, 48.0, 1, T), (4, 80.0, 1, F))
+    ),
+    104: per_metric(units((4, 8.0, 1, T), (4, 66.0, 1, T), (3, 33.0, 1, T), (3, 41.0, 1, F))),
+}
+
+
+def test_the_spearman_interval_comes_from_the_resamples() -> None:
+    """The interval of the pooled Spearman, recomputed here from the documented rule:
+    ``default_rng([seed, 99, metric index])``; per resample, V0 then V1, the teams by name, each
+    team's matches by id, every group redrawn with replacement at its own size; the team's mean
+    is the sum of its draws over their count; the 2.5 and 97.5 percentiles of the correlations."""
+    table, corr = ranking.rank_teams(LENGTH, SPREAD_WORLD, RANK_SIDES, NAMES)
+    teams = [1, 2, 3, 4]  # Alpha to Delta, by name
+    assert list(table) == [NAMES[t] for t in teams]
+    groups: dict[str, dict[int, list[np.ndarray]]] = {"v0": {}, "v1": {}}  # type: ignore[type-arg]
+    for t in teams:
+        for m in sorted(SPREAD_WORLD):
+            if t in RANK_SIDES[m]:
+                u = SPREAD_WORLD[m][LENGTH]
+                groups["v0"].setdefault(t, []).append(u.value[u.team == t])
+                groups["v1"].setdefault(t, []).append(u.value[(u.team == t) & u.whole])
+    rng = np.random.default_rng([20261214, 99, ranking.METRICS.index(LENGTH)])
+    rhos = []
+    for _ in range(2000):
+        means: dict[str, list[float]] = {"v0": [], "v1": []}
+        for variant in ("v0", "v1"):
+            for t in teams:
+                total = count = 0.0
+                for g in groups[variant][t]:
+                    total += g[rng.integers(0, len(g), len(g))].sum()
+                    count += len(g)
+                means[variant].append(total / count)
+        rho = ranking.spearman(means["v0"], means["v1"])
+        if rho is not None:
+            rhos.append(rho)
+    low, high = (float(q) for q in np.quantile(rhos, [0.025, 0.975]))
+    assert low < high  # not the point estimate twice
+    assert (corr["spearman_low"], corr["spearman_high"]) == (low, high)
+    assert low <= corr["spearman"] <= high
 
 
 def test_the_line_ranks_the_deepest_first() -> None:
