@@ -6,7 +6,7 @@
 
 Defending happens away from the ball, where the camera sees least (Figure 1a): in the Cup's 20 A-League 2024/25 matches it saw 56% and 57% of player positions (per-match medians: my ten working matches, the ten held out).
 
-## Try it on one match
+## Try one match
 
 One match, 96 MB, 9 s on a GitHub runner.
 
@@ -33,7 +33,7 @@ The **tag** is the difference, read against the **fill check**'s error.
 
 [The page](https://javiersr1996.github.io/what-the-camera-saw/) draws two receptions.
 
-**First, the fill-in can misplace a hidden player.** The fill check hides players the camera saw, refills them with a straight line and measures the error, averaged over all of a match's seen-whole moments, even where it hid nobody: 0.8 to 1.4 m on line depth, at most 6 m on block length. SkillCorner's fill-in joins the next detection (after a gap over 20 s a player reappears a median 0.19 to 0.20 m from its filled position), so it reads the future: a model predicting from it sees part of its answer.
+**First, the fill-in can misplace a hidden player.** The fill check hides players the camera saw, refills them with a straight line and measures the error, averaged over all of a match's seen-whole moments, even where it hid nobody: 0.8 to 1.4 m on line depth, at most 6 m on block length. It tests only players the camera saw. SkillCorner's fill-in joins the next detection (after a gap over 20 s a player reappears a median 0.19 to 0.20 m from its filled position), so it reads the future: a model predicting from it sees part of its answer.
 
 **Second, the selection.** The camera follows the ball, so it sees whole lines and blocks mostly near it: every defender in 2% to 3% of phases, the back four in 33% and 36% of receptions. A block seen whole must fit the frame, so filtering selects short blocks.
 
@@ -51,7 +51,7 @@ The table covers the 20 matches with the pre-registered definition.
 |Block length|17 to 37 m shorter|6 m|mostly the camera|
 |Block area|724 to 1,554 m² smaller|246 m²|mostly the camera|
 
-A metric holds up when its shift stays inside the fill check's error in every match (nearest rival is nearer in 18 of 20). It follows the camera when it is outside in every match, and is mostly the camera when also rarely seen whole.
+A metric holds up when its shift stays inside the fill check's error in every match (nearest rival is nearer in 18 of 20). It follows the camera when outside in every match, and mostly the camera when also rarely seen whole.
 
 With ball zone and set plays matched (`ac2fb situation`, exploratory, my 10 working matches), line depth's shift reverses and falls under 2 m, beyond its error in 4; block length stays 2 to 9 m shorter, beyond it in 8.
 
@@ -79,7 +79,7 @@ tagged = sensitivity(metric, long_table(frames), units)[match_id]
 tagged.v0.mean, tagged.v1.mean
 ```
 
-`examples/sensitivity.py` runs it on a synthetic match and, after the quick block, `uv run python examples/one_match.py` on that match.
+`examples/sensitivity.py` runs it on a synthetic match; after the quick block, `uv run python examples/one_match.py` on that match.
 
 ## Reproduce
 
@@ -95,10 +95,10 @@ uv run ftbase bronze && uv run ftbase silver && uv run ac2fb layer2 && uv run ac
 ```
 <!-- clean-clone:full:end -->
 
-Scripts check this README's and the video's numbers. The held-out opens only inside `ac2fb heldout read` (`docs/heldout.md`).
+Scripts check these numbers and the video's. The held-out opens only inside `ac2fb heldout read` (`docs/heldout.md`).
 
 ## Provenance and license
 
-Ingestion and conformed data come from [`ftbase`](https://github.com/javiersr1996/football-tracking-base), pinned at `v0.1.1` and extracted in October 2026 from my private *tracklab*, which only counted detected rows (`ftbase`'s `docs/provenance.md` lists each imported file). The reliability analysis was written here, for the Cup.
+Ingestion and conformed data come from [`ftbase`](https://github.com/javiersr1996/football-tracking-base), pinned at `v0.1.2` and extracted in October 2026 from my private *tracklab*, which only counted detected rows (`ftbase`'s `docs/provenance.md` lists each imported file). The reliability analysis was written here, for the Cup.
 
 Code: MIT. Data: SkillCorner's open data (MIT); `reports/` holds derived numbers and two receptions (`DATA_LICENSE.md`). Synthetic fixtures are used only for tests and produce no figure in this README.

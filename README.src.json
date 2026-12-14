@@ -347,9 +347,9 @@
    "note": "...about 3 min on a GitHub runner"
   },
   {
-   "number": "v0.1.1",
+   "number": "v0.1.2",
    "src": "pyproject.toml:tool.uv.sources.ftbase.tag",
-   "note": "...pinned at tag ` v0.1.1"
+   "note": "...pinned at tag ` v0.1.2"
   }
  ]
 }
