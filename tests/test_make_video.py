@@ -4,21 +4,33 @@ The aligner on a fake list of words heard, built from the committed script with 
 then one change at a time: a misread word, a filler, a long pause, numerals read as words, a
 missing sentence (named). The minute: the trim, the hold, ``--speed-up`` at 5 % at most. The shot
 timeline from the script table, the storyboard against it, every caption in two lines, and the
-teleprompter saying the script's sentences. Last, the command: a recording that does not exist
-is refused before a font is fetched or a panel drawn, and a tool that fails is reported with its
-own stderr (the one test here that runs ffmpeg, on a file that is not audio).
+teleprompter saying the script's sentences. The panels drawn from a report show its numbers,
+pinned here, so a report that changes fails a test: the reception's 7 defenders filled in and 4
+seen (``camera.json``, ``clip.json``), the ladder's five means of line depth
+(``reliability.csv``) and the 12 teams' two rankings with their Spearman (``ranking.json``);
+a copy of a report with one value moved moves what is drawn. Last, the command: a recording
+that does not exist is refused before a font is fetched or a panel drawn, and a tool that
+fails is reported with its own stderr (the one test here that runs ffmpeg, on a file that is
+not audio).
 """
 
 from __future__ import annotations
 
+import csv
 import importlib.util
 import json
+import shutil
 import sys
+from collections.abc import Callable
 from pathlib import Path
 from types import ModuleType
+from typing import Any
 
 import matplotlib
+import matplotlib.text
 import pytest
+from matplotlib.figure import Figure
+from matplotlib.patches import Rectangle
 
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = ROOT / "scripts" / "make_video.py"
@@ -31,6 +43,9 @@ _spec.loader.exec_module(mv)
 
 ROWS = mv.rows_of((ROOT / "docs" / "video_script.md").read_text(encoding="utf-8"))
 SENTENCES = [r.sentence for r in ROWS]
+REPORTS = ROOT / "reports"
+CAMERA = json.loads((ROOT / mv.CAMERA).read_text(encoding="utf-8"))
+CLIP = json.loads((REPORTS / "clip" / "clip.json").read_text(encoding="utf-8"))
 
 
 def heard(
@@ -223,14 +238,18 @@ def test_a_broken_table_is_refused() -> None:
 def test_the_storyboard_is_consistent() -> None:
     """Every panel shot names a drawn panel; once resolved, every box lies inside the panel, every
     start box holds its end box and every mark lies inside its box."""
-    drawn = mv.panels.draw_all(ROOT / "reports" / "figures")
+    drawn = mv.panels.draw_all(REPORTS)
     scenes = mv.resolve(mv.STORYBOARD, drawn)
     width, height = mv.panels.SIZE
+    reception = mv.panels.CameraPlan(CAMERA).reception
     for number, scene in scenes.items():
         if scene.source == "card":
             assert scene.card and scene.box is None, number
-        elif scene.source == "clip":
+        elif scene.source in mv.PLAN:
             assert scene.box is None and not scene.card, number
+            assert mv.PLAN[scene.source] in mv.panels.FRAME_MODES, number
+            assert scene.clip_from == reception, number  # each starts at the reception
+            assert scene.clip_stop in (None, reception), number  # and freezes there, if it does
         else:
             assert scene.source in drawn and isinstance(scene.box, tuple), number
             left, top, right, bottom = scene.box
@@ -248,6 +267,14 @@ def test_the_storyboard_is_consistent() -> None:
     last = [t for _, t in mv.STORYBOARD[26].card]
     assert any("github.com/javiersr1996/what-the-camera-saw" in t for t in last)
     assert any(t.startswith("Data: SkillCorner open data") for t in last)
+    # The reception plays on row 2, frozen and counted on 3, and frozen again on 21.
+    assert [mv.STORYBOARD[k].source for k in (2, 3, 21)] == [
+        "camera",
+        "camera_count",
+        "camera_keep",
+    ]
+    assert mv.STORYBOARD[2].clip_stop is None
+    assert mv.STORYBOARD[3].clip_stop == mv.STORYBOARD[21].clip_stop == reception
 
 
 def face(name: str, size: int) -> mv.ImageFont.FreeTypeFont:
@@ -283,16 +310,118 @@ def test_the_teleprompter_says_the_script() -> None:
         assert not any(c.isdigit() for c in line), line  # numerals written as they are read
 
 
-def test_the_team_comparison_card_says_what_ranking_json_holds() -> None:
-    # row 23 speaks no number; its card's counts are the report's, on the calibration matches
-    ranking = json.loads((ROOT / "reports" / "ranking.json").read_text(encoding="utf-8"))
-    line, block = (ranking["metrics"][m]["summary"] for m in ("line_height_m", "block_length_m"))
-    scope, small = mv.STORYBOARD[23].card[-3][1], mv.STORYBOARD[23].card[-1][1]
-    assert f"line depth {line['v1_confirms_v0']} of {line['matches']}," in small
-    assert small.endswith(f"block length {block['v1_confirms_v0']} of {block['matches']}")
-    assert f"exploratory, my {block['matches']} working matches" in scope
-    assert f"Spearman {line['spearman']:.2f} and {block['spearman']:.2f};" in scope
+# --- the panels drawn from a report: their numbers, pinned ---------------------------------------
+
+
+def shown(fig: Figure) -> list[str]:
+    """Every text a figure shows, tick labels included, in drawing order."""
+    return [
+        t.get_text()
+        for t in fig.findobj(matplotlib.text.Text)
+        if t.get_visible() and t.get_text().strip()
+    ]
+
+
+def test_the_reception_counts_7_filled_in_and_4_seen_as_its_reports_say() -> None:
+    """Rows 2, 3 and 21: the camera plan counts the reception's own flags; the counts are the
+    sentence's 7 of 11 and 4, ``camera.json``'s key and ``clip.json``'s, and as many rings and
+    discs are drawn as the counter says."""
+    plan = mv.panels.CameraPlan(CAMERA)
+    assert (plan.filled, plan.seen, plan.defenders) == (7, 4, 11)
+    key = CLIP["key"]
+    assert (key["defenders_extrapolated"], key["defenders_seen"], CLIP["n_defenders"]) == (7, 4, 11)
+    assert plan.reception == key["index"] / CLIP["video"]["fps"] == 3.0
+    assert "7 of these 11" in ROWS[2].sentence and ROWS[2].sentence.endswith("saw 4.")
+    plan.draw(plan.reception, "count")
+    assert len(plan.rings.get_offsets()) == 7 and len(plan.seen_dots.get_offsets()) == 4
+    assert {"7", "filled in", "4", "seen", "of 11 defenders"} <= set(shown(plan.fig))
+    assert "after the reception" not in shown(plan.fig)  # the clock is row 2's
+    plan.draw(plan.reception + 2.5, "frame")
+    assert "+2.5 s" in shown(plan.fig) and "7" not in shown(plan.fig)
+
+
+def _moved(doc: dict[str, Any], change: Callable[[dict[str, Any]], None]) -> dict[str, Any]:
+    copy: dict[str, Any] = json.loads(json.dumps(doc))
+    change(copy)
+    return copy
+
+
+def test_a_reception_whose_flags_and_key_disagree_is_refused() -> None:
+    def key_says_8(doc: dict[str, Any]) -> None:
+        doc["key"]["defenders_extrapolated"] = 8
+
+    def a_ring_seen(doc: dict[str, Any]) -> None:
+        doc["entities"]["rivals"]["detected"][doc["key"]["index"]][1] = True
+
+    for change in (key_says_8, a_ring_seen):
+        with pytest.raises(ValueError, match="the key says"):
+            mv.panels.CameraPlan(_moved(CAMERA, change))
+
+
+LADDER = ["7.4 m", "9.8 m", "16.0 m", "21.4 m", "26.7 m"]  # line depth, 0 to 4 of 4 seen
+
+
+def test_the_ladder_shows_line_depth_in_the_clip_match_as_reliability_csv_holds_it() -> None:
+    """Row 8: the five V2 means of the clip's match (1874553), the V0 line and the V1 minus V0 tag,
+    labelled as pinned here and drawn at the CSV's own values."""
+    with (REPORTS / "reliability.csv").open(encoding="utf-8", newline="") as f:
+        mine = {
+            r["variant"]: float(r["mean"])
+            for r in csv.DictReader(f)
+            if (r["match_id"], r["metric"], r["ball_stratum"])
+            == ("1874553", "line_height_m", "all")
+        }
+    assert CLIP["match_id"] == 1874553
+    steps = [mine[f"V2_{k}of4"] for k in range(5)]
+    assert [round(v, 2) for v in steps] == [7.39, 9.78, 16.02, 21.43, 26.73]  # one_match.py's
+    drawn = mv.panels.draw_all(REPORTS)["ladder"]
+    ax = drawn.axes["ladder"]
+    assert [p.get_height() for p in ax.patches if isinstance(p, Rectangle)] == steps
+    texts = shown(drawn.fig)
+    assert [t for t in texts if t in LADDER] == LADDER == [f"{v:.1f} m" for v in steps]
+    assert "all moments 16.7 m" in texts and f"{mine['V0']:.1f}" == "16.7"
+    assert "+10.0 m" in texts and f"{mine['V1'] - mine['V0']:+.1f}" == "+10.0"
+    assert "4 of 4\nseen whole" in texts and mine["V1"] == steps[-1]
+
+
+def test_the_rankings_show_the_12_teams_and_the_two_spearman_of_ranking_json() -> None:
+    """Row 23: per metric, a line per team from its rank on all moments to seen whole, the team's
+    name at its left end, and the Spearman; the scope is the report's 10 working matches."""
+    ranking = json.loads((REPORTS / "ranking.json").read_text(encoding="utf-8"))
+    drawn = mv.panels.draw_all(REPORTS)["ranking"]
+    texts = shown(drawn.fig)
+    assert "Spearman 0.90" in texts and "Spearman 0.47" in texts
+    assert any(t.startswith("exploratory, 10 working matches") for t in texts)
+    for metric, words in (("line_height_m", "Line depth"), ("block_length_m", "Block length")):
+        report = ranking["metrics"][metric]
+        assert f"Spearman {report['summary']['spearman']:.2f}" in texts and words in texts
+        assert report["summary"]["matches"] == 10 and len(report["teams"]) == 12
+        ax = drawn.axes[metric]
+        lines = {tuple(line.get_ydata()) for line in ax.get_lines()}
+        assert lines == {(t["rank_v0"], t["rank_v1"]) for t in report["teams"].values()}
+        names = {t.get_text(): t.get_position()[1] for t in ax.texts if t.get_position()[0] < 0}
+        assert names == {club: t["rank_v0"] for club, t in report["teams"].items()}
     assert "compare teams" in ROWS[22].sentence
+
+
+def test_a_report_with_a_value_moved_moves_what_is_drawn(tmp_path: Path) -> None:
+    """The pinned numbers above are read, not typed: a copy of the reports with one ladder mean
+    and one Spearman moved draws the moved values, so the pinned tests would fail on it."""
+    for name in ("figures/fig1_layer2.json", "clip/clip.json", "reliability.csv", "ranking.json"):
+        (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(REPORTS / name, tmp_path / name)
+    csv_path = tmp_path / "reliability.csv"
+    text = csv_path.read_text(encoding="utf-8")
+    row = "1874553,line_height_m,all,V2_2of4,107,16.017593,"
+    assert text.count(row) == 1
+    csv_path.write_text(text.replace(row, row.replace("16.017593", "17.017593")), encoding="utf-8")
+    ranking = json.loads((tmp_path / "ranking.json").read_text(encoding="utf-8"))
+    ranking["metrics"]["line_height_m"]["summary"]["spearman"] = 0.795105
+    (tmp_path / "ranking.json").write_text(json.dumps(ranking), encoding="utf-8")
+    drawn = mv.panels.draw_all(tmp_path)
+    ladder, ranks = shown(drawn["ladder"].fig), shown(drawn["ranking"].fig)
+    assert "17.0 m" in ladder and "16.0 m" not in ladder
+    assert "Spearman 0.80" in ranks and "Spearman 0.90" not in ranks
 
 
 # --- the command and the tools it runs ------------------------------------------------------------

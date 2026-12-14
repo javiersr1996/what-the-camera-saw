@@ -1,4 +1,4 @@
-"""The panels of figure 1 drawn again for the video, from their sidecars, in large type.
+"""The panels of the video, drawn at the stage's size in large type from the repository's files.
 
 The committed figures are drawn for a page: at 1080p their 8 pt labels are 20 px tall and one
 panel fills half the frame. Each shot of the video gets its own panel at the stage's size
@@ -8,12 +8,18 @@ the same markers and wording, and no neighbour cut at an edge. The theme is the 
 near-black ground, light text, neon green for the calibration half and orange for the held-out
 half (circles and squares as in the figures; the two keep a clear lightness gap under a
 deuteranopia simulation, which green and the palette's light orange do not).
-Nothing here reads a report; the committed SVGs are not touched.
+
+Three panels have no committed figure and read a report: the clip's reception from above with
+the camera's frame (``reports/camera/camera.json``, the companion page's sidecar), line depth in
+the clip's match by how many of the back four the camera saw (``reports/reliability.csv``) and
+the teams' two rankings (``reports/ranking.json``). The committed SVGs are not touched.
 """
 
 from __future__ import annotations
 
+import csv
 import json
+import math
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -21,13 +27,18 @@ from typing import Any, cast
 
 import matplotlib
 import matplotlib.style
-from matplotlib import font_manager
+import numpy as np
+from matplotlib import font_manager, patheffects
 from matplotlib.axes import Axes
+from matplotlib.backends.backend_agg import FigureCanvasAgg
 from matplotlib.figure import Figure
 from matplotlib.lines import Line2D
+from matplotlib.patches import Arc, Circle, PathPatch, Polygon, Rectangle
+from matplotlib.path import Path as Outline
 
 from ac2fb import figures
 from ac2fb.figures import CAL, HELD, MARKER, STYLE
+from ac2fb.reliability.metrics import LINE_SIZE
 
 SIZE = (15.2, 8.55)  # inches: the stage of the video at 100 px per inch
 BG, PANEL, BORDER = "#0B0F0D", "#0A0E0C", "#26302A"
@@ -205,22 +216,480 @@ def strips(doc: Mapping[str, Any], keys: Sequence[str]) -> Drawn:
     return Drawn(fig, axes)
 
 
-def draw_all(folder: Path, fonts: Mapping[str, Path] | None = None) -> dict[str, Drawn]:
-    """Every panel the video shows, keyed by its name in the storyboard, from ``folder``'s JSON.
+LADDER = "line_height_m"  # the metric of the ladder: line depth, its V2 rows by players seen
+LABEL_BOX = {"facecolor": BG, "edgecolor": "none", "pad": 2.0}  # a label over a line
 
-    ``fonts`` are TTF files to register; with them the heading face is used, without them the
-    panels are drawn in DejaVu Sans (the geometry the tests check does not depend on the face).
-    """
-    doc1 = json.loads((folder / "fig1_layer2.json").read_text(encoding="utf-8"))
+
+def ladder(rows: Sequence[Mapping[str, str]], match_id: int) -> Drawn:
+    """Line depth in the clip's match by how many of the back four the camera saw: the means of
+    ``reliability.csv`` (ball stratum all) for V2 0 to 4 of 4 as bars labelled in place, the
+    mean on all moments (V0) dashed across, seen whole (V1, the four seen) in green and its
+    difference from all moments, the metric's tag in that match."""
+    mean = {
+        r["variant"]: float(r["mean"])
+        for r in rows
+        if r["match_id"] == str(match_id) and r["metric"] == LADDER and r["ball_stratum"] == "all"
+    }
+    steps = [mean[f"V2_{k}of{LINE_SIZE}"] for k in range(LINE_SIZE + 1)]
+    v0, v1 = mean["V0"], mean["V1"]
+    if v1 != steps[-1]:
+        raise ValueError(f"match {match_id}: V1 {v1} is not V2 {LINE_SIZE} of {LINE_SIZE}")
+    fig = Figure(figsize=SIZE)
+    _text(
+        fig,
+        0.7,
+        SIZE[1] - 0.85,
+        "The more the camera saw, the deeper the line",
+        fontsize=32,
+        weight="bold",
+    )
+    _text(
+        fig,
+        0.7,
+        SIZE[1] - 1.4,
+        f"line depth in match {match_id}, by how many of the back four the camera saw",
+        fontsize=22,
+        color=MUTED,
+    )
+    ax = _axes(fig, 1.3, 1.95, 12.2, 4.6)
+    ax.spines["left"].set_visible(False)
+    ax.set_yticks([])
+    top = max(steps) * 1.16
+    ax.set_ylim(0, top)
+    ax.set_xlim(-0.7, LINE_SIZE + 1.35)
+    for k, value in enumerate(steps):
+        whole = k == LINE_SIZE
+        ax.bar(k, value, width=0.62, color=GREEN if whole else AXES, zorder=2)
+        ax.text(
+            k,
+            value + top * 0.02,
+            f"{value:.1f} m",
+            ha="center",
+            va="bottom",
+            fontsize=30,
+            weight="bold",
+            color=GREEN if whole else TEXT,
+            zorder=4,
+            bbox=LABEL_BOX,
+        )
+    ticks = [f"{k} of {LINE_SIZE}" for k in range(LINE_SIZE + 1)]
+    ticks[-1] += "\nseen whole"
+    ax.set_xticks(range(LINE_SIZE + 1), ticks)
+    ax.tick_params(axis="x", labelsize=26, length=0, pad=12)
+    ax.get_xticklabels()[-1].set_color(GREEN)
+    ax.set_xlabel("players of the back four the camera saw", fontsize=22, color=MUTED, labelpad=12)
+    ax.axhline(v0, color=TEXT, lw=2.5, ls=(0, (6, 5)), zorder=3)
+    ax.text(
+        -0.62,
+        v0 + top * 0.02,
+        f"all moments {v0:.1f} m",
+        ha="left",
+        va="bottom",
+        fontsize=24,
+        color=TEXT,
+        zorder=4,
+        bbox=LABEL_BOX,
+    )
+    # the tag: seen whole minus all moments, a bracket from the dashed line to the green bar
+    x = LINE_SIZE + 0.45
+    ax.annotate(
+        "",
+        xy=(x, v1),
+        xytext=(x, v0),
+        zorder=4,
+        arrowprops={
+            "arrowstyle": "<->",
+            "color": GREEN,
+            "lw": 3,
+            "shrinkA": 0,
+            "shrinkB": 0,
+            "mutation_scale": 26,
+        },
+    )
+    ax.text(
+        x + 0.12,
+        (v0 + v1) / 2,
+        f"{v1 - v0:+.1f} m",
+        ha="left",
+        va="bottom",
+        fontsize=30,
+        weight="bold",
+        color=GREEN,
+        zorder=4,
+    )
+    ax.text(
+        x + 0.12, (v0 + v1) / 2, "the tag", ha="left", va="top", fontsize=22, color=GREEN, zorder=4
+    )
+    return Drawn(fig, {"ladder": ax})
+
+
+RANKED = (("line_height_m", "Line depth", GREEN), ("block_length_m", "Block length", ORANGE))
+
+
+def ranking(doc: Mapping[str, Any]) -> Drawn:
+    """The teams' rank on all moments (left end) and seen whole (right end), a line per team, for
+    line depth beside block length, each with its Spearman: ``ranking.json``, exploratory."""
+    metrics = [doc["metrics"][m] for m, _, _ in RANKED]
+    teams = [m["teams"] for m in metrics]
+    matches = {m["summary"]["matches"] for m in metrics}
+    if len(matches) != 1 or set(teams[0]) != set(teams[1]):
+        raise ValueError("the two rankings are not over the same matches and teams")
+    n = len(teams[0])
+    fig = Figure(figsize=SIZE)
+    _text(
+        fig,
+        0.7,
+        SIZE[1] - 0.85,
+        f"The {n} teams ranked on all moments, then seen whole",
+        fontsize=32,
+        weight="bold",
+    )
+    _text(
+        fig,
+        0.7,
+        SIZE[1] - 1.4,
+        f"exploratory, {matches.pop()} working matches  ·  "
+        "rank 1: the deepest line, the shortest block",
+        fontsize=22,
+        color=MUTED,
+    )
+    axes = {}
+    for (metric, name, colour), summary, team, left in zip(
+        RANKED, (m["summary"] for m in metrics), teams, (0.7, 7.75), strict=True
+    ):
+        _text(fig, left, 6.35, name, fontsize=30, weight="bold")
+        _text(
+            fig,
+            left + 6.3,
+            6.35,
+            f"Spearman {summary['spearman']:.2f}",
+            fontsize=30,
+            weight="bold",
+            color=colour,
+            ha="right",
+        )
+        ax = _axes(fig, left + 2.55, 0.5, 3.3, 5.05)
+        ax.set_axis_off()
+        ax.set_xlim(-0.04, 1.04)
+        ax.set_ylim(n + 0.6, 0.4)
+        for x, words in ((0, "all moments"), (1, "seen whole")):
+            ax.text(x, 0.15, words, ha="center", va="bottom", fontsize=21, color=MUTED)
+        for club, v in team.items():
+            ax.plot(
+                [0, 1],
+                [v["rank_v0"], v["rank_v1"]],
+                color=colour,
+                lw=3.2,
+                marker="o",
+                ms=10,
+                solid_capstyle="round",
+                alpha=0.9,
+            )
+            ax.text(-0.09, v["rank_v0"], club, ha="right", va="center", fontsize=21, color=TEXT)
+        axes[metric] = ax
+    return Drawn(fig, axes)
+
+
+def _rc(fonts: Mapping[str, Path] | None) -> dict[str, Any]:
+    """The panels' rc, with the heading face once ``fonts`` are registered."""
     rc = dict(RC)
     if fonts:
         for path in fonts.values():
             font_manager.fontManager.addfont(str(path))
         rc["font.family"] = [HEADING]
-    with matplotlib.style.context("default"), matplotlib.rc_context(cast("Any", rc)):
+    return rc
+
+
+def _pitch(ax: Axes, colour: str) -> None:
+    """The pitch of ``ac2fb.clip`` (metres, its centre at 0), in ``colour``."""
+    half_l, half_w = 105.0 / 2, 68.0 / 2
+    line: dict[str, Any] = {"fill": False, "edgecolor": colour, "linewidth": 2.0, "zorder": 1}
+    ax.add_patch(Rectangle((-half_l, -half_w), 105.0, 68.0, facecolor=GRASS, zorder=0))
+    ax.add_patch(Rectangle((-half_l, -half_w), 105.0, 68.0, **line))
+    ax.plot([0, 0], [-half_w, half_w], color=colour, linewidth=2.0, zorder=1)
+    ax.add_patch(Circle((0, 0), 9.15, **line))
+    ax.add_patch(Circle((0, 0), 0.4, facecolor=colour, edgecolor="none", zorder=1))
+    for side in (-1, 1):
+        for depth, width in ((16.5, 40.32), (5.5, 18.32)):
+            x0 = -half_l if side < 0 else half_l - depth
+            ax.add_patch(Rectangle((x0, -width / 2), depth, width, **line))
+        spot = side * (half_l - 11.0)
+        ax.add_patch(Circle((spot, 0), 0.4, facecolor=colour, edgecolor="none", zorder=1))
+        theta = (-53.0, 53.0) if side < 0 else (127.0, 233.0)
+        ax.add_patch(
+            Arc(
+                (spot, 0),
+                18.3,
+                18.3,
+                theta1=theta[0],
+                theta2=theta[1],
+                edgecolor=colour,
+                linewidth=2.0,
+                zorder=1,
+            )
+        )
+
+
+GRASS = "#0F1913"  # the pitch, a shade off the ground
+PLAN_X, PLAN_Y = (-54.5, 54.5), (-36.0, 36.0)  # metres shown: the pitch and a margin
+PLAN_AXES = (0.3, 0.75, 10.3, 6.8)  # inches: left, bottom, width, height (10.6 px per metre)
+# the right column: the frame named, the reception counted, or what an analyst keeps of it
+FRAME_MODES = ("frame", "count", "keep")
+
+
+def _signed_area(points: np.ndarray) -> float:
+    x, y = points[:, 0], points[:, 1]
+    return float(np.dot(x, np.roll(y, -1)) - np.dot(np.roll(x, -1), y)) / 2
+
+
+class CameraPlan:
+    """Rows 2, 3 and 21: the clip's reception from above, with the camera's frame on the pitch.
+
+    Read from ``reports/camera/camera.json``, the companion page's sidecar: per frame of the clip,
+    the four corners of the camera's image on the pitch, where its side edges meet, and every
+    player's position and ``is_detected``. Drawn as the page draws it: the clip's frame, y down,
+    so the receiving team attacks to the right and the camera's side is at the bottom, and the
+    pitch outside the frame faded. The defenders the camera saw are green discs, the ones filled
+    in orange rings; the receiver's team small grey dots, hollow when filled in; the ball white.
+    ``draw`` moves everything to a second of the clip, a straight line between two frames as the
+    page's markers glide, with the flags of the nearest frame. The right column names the frame
+    (``frame``), counts the defenders (``count``) or gives the analyst's advice in row 21's words
+    (``keep``); the counts are the reception's flags, checked against the sidecar's key.
+    """
+
+    def __init__(self, doc: Mapping[str, Any], fonts: Mapping[str, Path] | None = None) -> None:
+        self.fps = int(doc["fps"])
+        self.key = int(doc["key"]["index"])
+        e = doc["entities"]
+        self.rival_xy = np.asarray(e["rivals"]["xy"], dtype=float)
+        self.rival_seen = np.asarray(e["rivals"]["detected"], dtype=bool)
+        mates = np.asarray(e["mates"]["xy"], dtype=float)
+        self.mate_xy = np.concatenate([np.asarray(e["me"]["xy"], dtype=float)[:, None], mates], 1)
+        self.mate_seen = np.concatenate(
+            [
+                np.asarray(e["me"]["detected"], dtype=bool)[:, None],
+                np.asarray(e["mates"]["detected"], dtype=bool),
+            ],
+            1,
+        )
+        self.ball_xy = np.asarray(e["ball"]["xy"], dtype=float)
+        self.corners = np.asarray(doc["camera"]["corners"], dtype=float)
+        self.apex = np.asarray(doc["camera"]["apex"], dtype=float)
+        self.frames = len(self.corners)
+        seen = self.rival_seen[self.key]
+        self.defenders, self.seen = len(seen), int(seen.sum())
+        self.filled = self.defenders - self.seen
+        key = doc["key"]
+        said = (key["defenders_extrapolated"], key["defenders_seen"], doc["n_defenders"])
+        if (self.filled, self.seen, self.defenders) != said:
+            raise ValueError(
+                f"the reception's flags give {self.filled} filled in and {self.seen} seen of "
+                f"{self.defenders}; the key says {said[0]} and {said[1]} of {said[2]}"
+            )
+        self.rc = _rc(fonts)
+        with matplotlib.style.context("default"), matplotlib.rc_context(cast("Any", self.rc)):
+            self._build()
+        self._last: tuple[float, str, np.ndarray] | None = None
+
+    @property
+    def reception(self) -> float:
+        """The second of the clip the reception is at."""
+        return self.key / self.fps
+
+    def _build(self) -> None:
+        fig = Figure(figsize=SIZE, dpi=100)
+        self.fig, self.canvas = fig, FigureCanvasAgg(fig)
+        w, h = SIZE
+        ax = fig.add_axes((PLAN_AXES[0] / w, PLAN_AXES[1] / h, PLAN_AXES[2] / w, PLAN_AXES[3] / h))
+        ax.set_xlim(*PLAN_X)
+        ax.set_ylim(PLAN_Y[1], PLAN_Y[0])  # y down, as the page draws it
+        ax.set_aspect("equal")
+        ax.set_axis_off()
+        _pitch(ax, MUTED)
+        self.fade = PathPatch(Outline([(0.0, 0.0)]), facecolor=BG, alpha=0.62, lw=0, zorder=2)
+        ax.add_patch(self.fade)
+        self.frame = Polygon(
+            np.zeros((4, 2)), closed=True, facecolor=GREEN, alpha=0.07, edgecolor="none", zorder=2.5
+        )
+        self.edge = Polygon(
+            np.zeros((4, 2)), closed=True, fill=False, edgecolor=GREEN, lw=3.2, zorder=3
+        )
+        ax.add_patch(self.frame)
+        ax.add_patch(self.edge)
+        pitch = Rectangle((-105.0 / 2, -68.0 / 2), 105.0, 68.0, transform=ax.transData)
+        for patch in (self.frame, self.edge):
+            patch.set_clip_path(pitch)  # the frame on the grass; beyond the touchlines, nothing
+        self.rays = [
+            ax.plot(
+                [], [], color=GREEN, lw=1.8, alpha=0.55, ls=(0, (4, 4)), clip_on=False, zorder=3
+            )[0]
+            for _ in range(2)
+        ]
+        self.mates_seen = ax.scatter([], [], s=110, c=MUTED, lw=0, zorder=4)
+        self.mates_filled = ax.scatter(
+            [], [], s=110, facecolors=BG, edgecolors=MUTED, lw=2, zorder=4
+        )
+        self.seen_dots = ax.scatter([], [], s=420, c=GREEN, edgecolors=BG, lw=1.5, zorder=5)
+        self.rings = ax.scatter([], [], s=420, facecolors=BG, edgecolors=ORANGE, lw=3.6, zorder=5)
+        self.ball = ax.scatter([], [], s=150, c="#FFFFFF", edgecolors=BG, lw=1.5, zorder=6)
+        self.ball_name = ax.text(
+            0,
+            0,
+            "ball",
+            fontsize=22,
+            weight="bold",
+            color="#FFFFFF",
+            ha="right",
+            va="bottom",
+            zorder=6,
+            path_effects=[patheffects.withStroke(linewidth=5, foreground=BG)],
+        )
+        _text(
+            fig,
+            PLAN_AXES[0] + PLAN_AXES[2] / 2,
+            0.22,
+            "camera side",
+            ha="center",
+            fontsize=21,
+            color=MUTED,
+            bbox=LABEL_BOX,
+        )
+        # the right column, in inches from the lower left; one group of artists per mode
+        key = fig.add_axes((0, 0, 1, 1), facecolor="none")
+        key.set_axis_off()
+        key.set_xlim(0, w)
+        key.set_ylim(0, h)
+        x = 11.1
+        swatch = [(x, 6.95), (x + 0.75, 6.95), (x + 0.95, 7.55), (x - 0.2, 7.55)]
+        key.add_patch(Polygon(swatch, closed=True, facecolor=GREEN, alpha=0.12, lw=0))
+        key.add_patch(Polygon(swatch, closed=True, fill=False, edgecolor=GREEN, lw=3.2))
+        _text(
+            fig,
+            x + 1.2,
+            7.25,
+            "the camera's\nframe",
+            va="center",
+            fontsize=26,
+            weight="bold",
+            color=GREEN,
+            linespacing=1.05,
+        )
+        self.groups: dict[str, list[Any]] = {mode: [] for mode in FRAME_MODES}
+        clock = fig.text((x - 0.2) / w, 5.95 / h, "", fontsize=40, weight="bold", color=TEXT)
+        after = fig.text((x - 0.2) / w, 5.45 / h, "after the reception", fontsize=22, color=MUTED)
+        self.clock = clock
+        self.groups["frame"] += [clock, after, self.ball_name]
+        for y, number, colour, glyph, words in (
+            (4.55, self.filled, ORANGE, "ring", "filled in"),
+            (2.75, self.seen, GREEN, "disc", "seen"),
+        ):
+            big = fig.text(
+                (x - 0.25) / w,
+                y / h,
+                f"{number}",
+                fontsize=110,
+                weight="bold",
+                color=colour,
+                va="baseline",
+            )
+            if glyph == "ring":
+                mark = key.scatter(
+                    [x + 1.35], [y + 0.55], s=900, facecolors=BG, edgecolors=ORANGE, lw=6
+                )
+            else:
+                mark = key.scatter([x + 1.35], [y + 0.55], s=900, c=GREEN, lw=0)
+            label = fig.text(
+                (x + 1.75) / w, (y + 0.55) / h, words, fontsize=34, color=TEXT, va="center"
+            )
+            self.groups["count"] += [big, mark, label]
+        self.groups["count"].append(
+            fig.text(
+                (x - 0.2) / w, 2.0 / h, f"of {self.defenders} defenders", fontsize=30, color=TEXT
+            )
+        )
+        self.groups["count"].append(
+            fig.text((x - 0.2) / w, 1.45 / h, "at the reception", fontsize=22, color=MUTED)
+        )
+        keep = [
+            fig.text((x - 0.2) / w, 5.85 / h, "For an analyst", fontsize=26, color=MUTED),
+            fig.text((x - 0.2) / w, 4.95 / h, "Keep the", fontsize=46, weight="bold", color=TEXT),
+            key.scatter([x + 0.1], [4.47], s=900, facecolors=BG, edgecolors=ORANGE, lw=6),
+            fig.text((x + 0.5) / w, 4.2 / h, "fill-in.", fontsize=46, weight="bold", color=ORANGE),
+            fig.text(
+                (x - 0.2) / w, 2.85 / h, "Don't filter", fontsize=46, weight="bold", color=TEXT
+            ),
+            fig.text((x - 0.2) / w, 2.1 / h, "it out.", fontsize=46, weight="bold", color=TEXT),
+        ]
+        self.groups["keep"] += keep
+
+    def _at(self, second: float) -> tuple[int, int, int, float]:
+        """The two frames ``second`` falls between, the nearest one and the weight of the later."""
+        t = min(max(second * self.fps, 0.0), self.frames - 1.0)
+        i0 = min(math.floor(t + 1e-9), self.frames - 1)
+        return i0, min(i0 + 1, self.frames - 1), round(t), max(0.0, t - i0)
+
+    def draw(self, second: float, mode: str) -> np.ndarray:
+        """The panel ``second`` into the clip, its right column in ``mode``: RGB, stage-sized."""
+        if mode not in FRAME_MODES:
+            raise ValueError(f"mode {mode!r} is not one of {FRAME_MODES}")
+        if self._last is not None and self._last[:2] == (second, mode):
+            return self._last[2]
+        i0, i1, i, a = self._at(second)
+
+        def blend(series: np.ndarray) -> np.ndarray:
+            return cast("np.ndarray", (1 - a) * series[i0] + a * series[i1])
+
+        corners, apex = blend(self.corners), blend(self.apex)
+        outer = np.array([(-200.0, -200.0), (200.0, -200.0), (200.0, 200.0), (-200.0, 200.0)])
+        inner = corners if _signed_area(corners) < 0 else corners[::-1]  # a hole: the other way
+        self.fade.set_path(
+            Outline.make_compound_path(Outline(outer, closed=False), Outline(inner, closed=False))
+        )
+        self.frame.set_xy(corners)
+        self.edge.set_xy(corners)
+        end = PLAN_Y[1] + PLAN_AXES[1] * (PLAN_X[1] - PLAN_X[0]) / PLAN_AXES[2]  # the panel's foot
+        for ray, near in zip(self.rays, corners[:2], strict=True):
+            p = min(1.0, (end - near[1]) / (apex[1] - near[1]))
+            ray.set_data([near[0], near[0] + p * (apex[0] - near[0])], [near[1], end])
+        rivals, seen = blend(self.rival_xy), self.rival_seen[i]
+        self.seen_dots.set_offsets(rivals[seen])
+        self.rings.set_offsets(rivals[~seen])
+        mates, mates_seen = blend(self.mate_xy), self.mate_seen[i]
+        self.mates_seen.set_offsets(mates[mates_seen])
+        self.mates_filled.set_offsets(mates[~mates_seen])
+        ball = blend(self.ball_xy)
+        self.ball.set_offsets(ball[None])
+        self.ball_name.set_position((ball[0] - 1.2, ball[1] - 1.2))  # above it and to its left
+        self.clock.set_text(f"{(i - self.key) / self.fps:+.1f} s")
+        for name, group in self.groups.items():
+            for artist in group:
+                artist.set_visible(name == mode)
+        with matplotlib.style.context("default"), matplotlib.rc_context(cast("Any", self.rc)):
+            canvas = cast("Any", self.canvas)  # matplotlib's Agg canvas is untyped
+            canvas.draw()
+        image = np.ascontiguousarray(np.asarray(canvas.buffer_rgba())[:, :, :3])
+        self._last = (second, mode, image)
+        return image
+
+
+def draw_all(reports: Path, fonts: Mapping[str, Path] | None = None) -> dict[str, Drawn]:
+    """Every still panel the video shows, keyed by its name in the storyboard, from ``reports``:
+    figure 1's sidecar, the clip's match, ``reliability.csv`` and ``ranking.json``.
+
+    ``fonts`` are TTF files to register; with them the heading face is used, without them the
+    panels are drawn in DejaVu Sans (the geometry the tests check does not depend on the face).
+    """
+    doc1 = json.loads((reports / "figures" / "fig1_layer2.json").read_text(encoding="utf-8"))
+    clip = json.loads((reports / "clip" / "clip.json").read_text(encoding="utf-8"))
+    with (reports / "reliability.csv").open(encoding="utf-8", newline="") as f:
+        cells = list(csv.DictReader(f))
+    ranked = json.loads((reports / "ranking.json").read_text(encoding="utf-8"))
+    with matplotlib.style.context("default"), matplotlib.rc_context(cast("Any", _rc(fonts))):
         return {
             "panel_a": panel_a(doc1),
             "line_height": strips(doc1, ["line_height_m"]),
             "block_length": strips(doc1, ["block_length_m"]),
             "pressure_rival": strips(doc1, ["pressure_index", "nearest_rival_m"]),
+            "ladder": ladder(cells, int(clip["match_id"])),
+            "ranking": ranking(ranked),
         }

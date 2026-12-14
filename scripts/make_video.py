@@ -1,4 +1,4 @@
-"""The three-minute video of the entry: the script's shots, the clip, the figures and a voice (J7).
+"""The three-minute video of the entry: the script's shots, the plan, the figures and a voice (J7).
 
     uv run python scripts/make_video.py                                   # preview, no audio
     uv run --with faster-whisper python scripts/make_video.py --voice memo.m4a   # the submission
@@ -13,11 +13,16 @@ sentence starts, the voice is trimmed to its words, normalised to -16 LUFS (EBU 
 and muxed. The build fails if the video would exceed 180 s; ``--speed-up`` allows up to 5 % of
 atempo, off by default. Output: 1920x1080, 30 fps, H.264 + AAC, yuv420p, faststart.
 
-What is on screen comes from the repository and nothing else: ``reports/clip/clip.mp4`` and its
-still, the panels of figure 1 drawn again by ``scripts/video_panels.py`` from the figure's
-sidecar at the stage's size in large type (the committed SVGs are not touched), and
-typographic cards whose words are the script's plus the repository URL, the licence, the
-author, the data's name, the seven metrics' names and, on row 13, the README's call to
+What is on screen comes from the repository and nothing else, drawn by
+``scripts/video_panels.py`` at the stage's size in large type: the clip's reception from above
+with the camera's frame on the pitch, from ``reports/camera/camera.json`` (rows 2 and 3: the
+frame moving with the ball, then the reception's defenders counted; row 21: the reception again
+beside the analyst's advice in the card's words); the panels of figure 1
+drawn again from the figure's sidecar (the committed SVGs are not touched); line depth in the
+clip's match by how many of the back four the camera saw, from ``reports/reliability.csv``
+(row 8); the teams' two rankings, from ``reports/ranking.json`` (row 23); and typographic cards
+whose words are the script's plus the repository URL, the licence, the author, the data's
+name, the seven metrics' names and, on row 13, the README's call to
 ``sensitivity`` with the two means of the clip's match as ``reports/camera/camera.json`` holds
 them (``match.rows``: ``V0``, every phase, and ``V1``, both ends seen). The look is a dark
 theme in two Google
@@ -52,9 +57,8 @@ vsc: Any = importlib.import_module("video_script_check")
 panels: Any = importlib.import_module("video_panels")
 
 SCRIPT = Path("docs") / "video_script.md"
-SIDECARS = Path("reports") / "figures"
-CLIP = Path("reports") / "clip" / "clip.mp4"
-STILL = Path("reports") / "clip" / "clip_still.png"
+REPORTS = Path("reports")
+CAMERA = REPORTS / "camera" / "camera.json"
 BUILD = Path("build") / "video"
 # The faces, fetched once into build/fonts (never committed) from pinned commits of their
 # repositories: Chakra Petch (OFL) for headings, labels and cards, Roboto (Apache 2.0) for the
@@ -90,12 +94,11 @@ def _rgb(colour: str) -> tuple[int, int, int]:
 
 
 WIDTH, HEIGHT, FPS = 1920, 1080, 30
-STAGE = (200, 24, 1720, 879)  # left, top, right, bottom: the clip, the figures and the cards
+STAGE = (200, 24, 1720, 879)  # left, top, right, bottom: the plan, the figures and the cards
 CAPTION_SIZE, CAPTION_WIDTH, CAPTION_BOTTOM, CAPTION_LEADING = 48, 1500, 1024, 60
-BG, BORDER, GREEN = _rgb(panels.BG), _rgb(panels.BORDER), _rgb(panels.GREEN)  # the panels' theme
+BG, GREEN = _rgb(panels.BG), _rgb(panels.GREEN)  # the panels' theme
 INK, GREY, FAINT = _rgb(panels.TEXT), _rgb(panels.MUTED), _rgb(panels.FAINT)
 MARK_EDGE = (*GREEN, 240)
-CLIP_RADIUS = 24  # the clip keeps its light pitch, as a card with rounded corners and a border
 CARD_STYLE = {  # style: face, size in px, colour
     "title": ("heading", 84, INK),
     "url": ("heading", 56, GREEN),
@@ -110,8 +113,9 @@ CARD_STYLE = {  # style: face, size in px, colour
 PANEL_DPI = 150
 FULL = (0.0, 0.0, *panels.SIZE)  # a whole panel, and the same inset by 3 %: a slow zoom in
 INSET = (0.03 * panels.SIZE[0], 0.03 * panels.SIZE[1], 0.97 * panels.SIZE[0], 0.97 * panels.SIZE[1])
-CLIP_FPS, CLIP_FRAMES = 10, 100
-LANCZOS = Image.Resampling.LANCZOS  # sharp at 1.19x for the clip; the figures only shrink
+LANCZOS = Image.Resampling.LANCZOS  # the figures only shrink
+# The shots of the camera's plan (scripts/video_panels.py, CameraPlan) and its right column.
+PLAN = {"camera": "frame", "camera_count": "count", "camera_keep": "keep"}
 FADE, MOVE, MARK_IN = 0.25, 0.6, 0.35  # seconds: cross-fade, camera glide, highlight fade-in
 LEAD, PAD, TAIL = 0.3, 0.4, 1.2  # seconds kept before the first word, after the last, then held
 LIMIT = 180.0
@@ -144,8 +148,9 @@ class Scene:
     Boxes are inches of the panel from its top left corner, or a ``Window`` of its data. ``box`` is
     where the shot ends; it starts ``zoom`` times wider (or at ``start``) and closes in slowly.
     ``mark`` is the element the sentence talks about. ``enter`` is ``fade`` (cross-fade), ``move``
-    (the camera glides over the same panel) or ``cut``. Clip shots play from ``clip_from`` and
-    freeze at ``clip_stop``; card shots are ``card`` lines of (style, text).
+    (the camera glides over the same panel) or ``cut``. Shots of the camera's plan (``PLAN``)
+    play the clip's reception in real time from its second ``clip_from`` and freeze at
+    ``clip_stop``; card shots are ``card`` lines of (style, text).
     """
 
     source: str
@@ -169,8 +174,10 @@ STORYBOARD: dict[int, Scene] = {
             ("title", "the camera, not your team."),
         ),
     ),
-    2: Scene("clip", enter="cut", clip_from=0.0, clip_stop=3.0),
-    3: Scene("clip", enter="cut", clip_from=3.0, clip_stop=3.0),
+    # From the reception (second 3.0 of the clip) on, the frame follows the ball; then back to
+    # the reception, frozen, its defenders counted.
+    2: Scene("camera", enter="cut", clip_from=3.0),
+    3: Scene("camera_count", clip_from=3.0, clip_stop=3.0),
     4: Scene("panel_a", box=INSET, start=FULL),
     5: Scene("panel_a", enter="cut", box=INSET),
     6: Scene(
@@ -191,15 +198,7 @@ STORYBOARD: dict[int, Scene] = {
             ("small", "block width · block length · block area"),
         ),
     ),
-    8: Scene(
-        "card",
-        card=(
-            ("plain", "The tag says"),
-            ("title", "how much a metric changes"),
-            ("title", "on the moments seen whole"),
-            ("small", "seen whole: the camera saw the players that fix the metric's value"),
-        ),
-    ),
+    8: Scene("ladder", box=INSET, start=FULL),
     9: Scene(
         "card",
         card=(
@@ -283,14 +282,7 @@ STORYBOARD: dict[int, Scene] = {
             ("plain", "before the reception."),
         ),
     ),
-    21: Scene(
-        "card",
-        card=(
-            ("plain", "For an analyst"),
-            ("title", "Keep the fill-in."),
-            ("title", "Don't filter it out."),
-        ),
-    ),
+    21: Scene("camera_keep", clip_from=3.0, clip_stop=3.0),  # the reception again: its rings
     22: Scene(
         "card",
         card=(
@@ -299,17 +291,7 @@ STORYBOARD: dict[int, Scene] = {
             ("small", "the tag: how much it changes on the moments seen whole"),
         ),
     ),
-    23: Scene(
-        "card",
-        card=(
-            ("plain", "To compare teams on moments seen whole"),
-            ("title", "Line depth keeps its order"),
-            ("title", "Block length reorders them"),
-            ("small", "exploratory, my 10 working matches: Spearman 0.90 and 0.47;"),
-            ("small", "matches that confirm their order:"),
-            ("small", "line depth 7 of 10, block length 2 of 10"),
-        ),
-    ),
+    23: Scene("ranking", box=INSET, start=FULL),
     24: Scene(
         "card",
         card=(
@@ -726,7 +708,7 @@ def render_panels(
     root: Path, build: Path, fonts: Mapping[str, Path]
 ) -> tuple[dict[str, tuple[Image.Image, int]], dict[int, Scene]]:
     """The panels of the video as PNG, each with its pixels per inch, and the scenes in inches."""
-    drawn = panels.draw_all(root / SIDECARS, fonts)
+    drawn = panels.draw_all(root / REPORTS, fonts)
     out = {}
     for name, panel in drawn.items():
         dpi = PANEL_DPI
@@ -734,26 +716,6 @@ def render_panels(
         panel.save(path, dpi)
         out[name] = (Image.open(path).convert("RGB"), dpi)
     return out, resolve(STORYBOARD, drawn)
-
-
-def extract_clip(root: Path, build: Path) -> Path:
-    folder = build / "clip"
-    folder.mkdir(parents=True, exist_ok=True)
-    run(
-        [
-            "ffmpeg",
-            "-y",
-            "-nostdin",
-            "-loglevel",
-            "error",
-            "-i",
-            str(root / CLIP),
-            str(folder / "%03d.png"),
-        ]
-    )
-    if len(list(folder.glob("*.png"))) != CLIP_FRAMES:
-        raise RuntimeError(f"{root / CLIP}: expected {CLIP_FRAMES} frames")
-    return folder
 
 
 def font(path: Path, size: int) -> ImageFont.FreeTypeFont:
@@ -806,14 +768,9 @@ class Pictures:
     def __init__(self, root: Path, build: Path) -> None:
         self.fonts = fetch_fonts(build)
         self.fig, self.scenes = render_panels(root, build, self.fonts)
-        self.clip = extract_clip(root, build)
-        self.still = Image.open(root / STILL).convert("RGB")
+        camera = json.loads((root / CAMERA).read_text(encoding="utf-8"))
+        self.plan = panels.CameraPlan(camera, self.fonts)
         self.size = (STAGE[2] - STAGE[0], STAGE[3] - STAGE[1])
-        self._clip_mask = Image.new("L", self.size, 0)
-        ImageDraw.Draw(self._clip_mask).rounded_rectangle(
-            (0, 0, self.size[0] - 1, self.size[1] - 1), radius=CLIP_RADIUS, fill=255
-        )
-        self._clip_frame: tuple[int, Image.Image] | None = None
         self._cards: dict[int, Image.Image] = {}
         self._captions: dict[str, Image.Image] = {}
 
@@ -827,14 +784,11 @@ class Pictures:
         if scene.source == "card":
             return self._card(shot)
         canvas = Image.new("RGB", (WIDTH, HEIGHT), BG)
-        if scene.source == "clip":
-            canvas.paste(self._clip(scene, second), STAGE[:2], self._clip_mask)
-            ImageDraw.Draw(canvas).rounded_rectangle(
-                (STAGE[0] - 2, STAGE[1] - 2, STAGE[2] + 1, STAGE[3] + 1),
-                radius=CLIP_RADIUS + 2,
-                outline=BORDER,
-                width=3,
-            )
+        if scene.source in PLAN:
+            shown = scene.clip_from + second
+            if scene.clip_stop is not None:
+                shown = min(shown, scene.clip_stop)
+            canvas.paste(Image.fromarray(self.plan.draw(shown, PLAN[scene.source])), STAGE[:2])
             return canvas
         if box is None:
             box = camera(scene, second, shot.length)
@@ -844,17 +798,6 @@ class Pictures:
         image, dpi = self.fig[scene.source]
         self._figure(canvas, image, dpi, box, scene.mark, mark_alpha)
         return canvas
-
-    def _clip(self, scene: Scene, second: float) -> Image.Image:
-        shown = scene.clip_from + second
-        if scene.clip_stop is not None and shown >= scene.clip_stop:
-            index = -1  # frozen: the committed still of the reception
-        else:
-            index = min(int(shown * CLIP_FPS), CLIP_FRAMES - 1)
-        if self._clip_frame is None or self._clip_frame[0] != index:
-            source = self.still if index < 0 else Image.open(self.clip / f"{index + 1:03d}.png")
-            self._clip_frame = (index, source.convert("RGB").resize(self.size, LANCZOS))
-        return self._clip_frame[1]
 
     def _figure(
         self,
