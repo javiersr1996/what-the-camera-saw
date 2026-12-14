@@ -232,11 +232,6 @@
    "note": "carrier required too: nearest rival outside its fill check error"
   },
   {
-   "number": "8",
-   "src": "reports/strict.json:metrics.line_height_m.summary.strict.kept_share_max",
-   "note": "carrier and every defender: the largest share of receptions kept in a match (pressure, nearest rival and line depth share it; line reaction keeps less)"
-  },
-  {
    "number": "3",
    "src": "reports/strict.json:metrics.block_length_m.summary.strict.n1_min",
    "note": "carrier and every defender: the fewest block phases kept in a match"
@@ -287,6 +282,11 @@
    "note": "the difference beforehand as a share of the effect's size"
   },
   {
+   "number": "8",
+   "src": "reports/strict.json:metrics.line_height_m.summary.strict.kept_share_max",
+   "note": "carrier and every defender: the largest share of receptions kept in a match (pressure, nearest rival and line depth share it; line reaction keeps less)"
+  },
+  {
    "number": "0.90",
    "src": "reports/ranking.json:metrics.line_height_m.summary.spearman",
    "note": "line depth, Spearman of the teams' pooled means, V0 against V1 (0.895)"
@@ -315,6 +315,11 @@
    "number": "10",
    "src": "reports/ranking.json:metrics.line_height_m.summary.matches",
    "note": "of the 10 calibration matches"
+  },
+  {
+   "number": "0.47",
+   "src": "reports/ranking.json:metrics.block_length_m.summary.spearman",
+   "note": "block length, Spearman of the teams' pooled means, V0 against V1 (0.469; interval 0.08 to 0.63)"
   },
   {
    "number": "2",

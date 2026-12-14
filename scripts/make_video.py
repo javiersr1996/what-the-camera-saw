@@ -254,7 +254,7 @@ STORYBOARD: dict[int, Scene] = {
         card=(
             ("plain", "Same ball zone, set plays apart"),
             ("title", "Line depth:"),
-            ("title", "the shift almost disappears"),
+            ("title", "the shift reverses, under 2 m"),
             ("small", "it was mostly where the ball was"),
         ),
     ),
@@ -263,8 +263,7 @@ STORYBOARD: dict[int, Scene] = {
         card=(
             ("plain", "Same ball zone, set plays apart: block length"),
             ("title", "2 to 9 m shorter"),
-            ("title", "in 8 of 10 working matches"),
-            ("small", "beyond each match's fill check error"),
+            ("small", "beyond each match's fill check error in 8 of 10 working matches"),
         ),
     ),
     18: Scene("pressure_rival", box=INSET, start=FULL),
@@ -304,9 +303,10 @@ STORYBOARD: dict[int, Scene] = {
         "card",
         card=(
             ("plain", "To compare teams on moments seen whole"),
-            ("title", "Line depth mostly survives"),
-            ("title", "The block cannot rank them"),
-            ("small", "exploratory, my 10 working matches: those that confirm their order,"),
+            ("title", "Line depth keeps its order"),
+            ("title", "Block length reorders them"),
+            ("small", "exploratory, my 10 working matches: Spearman 0.90 and 0.47;"),
+            ("small", "matches that confirm their order:"),
             ("small", "line depth 7 of 10, block length 2 of 10"),
         ),
     ),

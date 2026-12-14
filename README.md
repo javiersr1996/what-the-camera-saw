@@ -33,15 +33,15 @@ The **tag** is the difference, read against the **fill check**'s error.
 
 [The page](https://javiersr1996.github.io/what-the-camera-saw/) draws two receptions.
 
-**First, the fill-in can misplace a hidden player.** The fill check hides players the camera saw, refills them with a straight line and measures the error, averaged over all of a match's seen-whole moments, even where it hid nobody: 0.8 to 1.4 m on line depth, at most 6 m on block length. It tests only players the camera saw. SkillCorner's fill-in joins the next detection (after a gap over 20 s a player reappears a median 0.19 to 0.20 m from its filled position), so it reads the future: a model predicting from it sees part of its answer.
+**First, the fill-in can misplace a hidden player.** The fill check hides players the camera saw, refills them with a straight line and measures the error, averaged over all of a match's seen-whole moments, even where it hid nobody: 0.8 to 1.4 m on line depth, at most 6 m on block length. SkillCorner's fill-in joins the next detection (after a gap over 20 s a player reappears a median 0.19 to 0.20 m from its filled position), so it reads the future: a model predicting from it sees part of its answer.
 
-**Second, the selection.** The camera follows the ball, so it sees whole lines and blocks mostly near it: every defender in 2% to 3% of phases, the back four in 33% and 36% of receptions.
+**Second, the selection.** The camera follows the ball, so it sees whole lines and blocks mostly near it: every defender in 2% to 3% of phases, the back four in 33% and 36% of receptions. A block seen whole must fit the frame, so filtering selects short blocks.
 
 ## Verdict per metric
 
-The table covers the 20 matches with the pre-registered definition; its fill check's error is the worst match's.
+The table covers the 20 matches with the pre-registered definition.
 
-|Metric|Seen whole minus all moments|Fill check's error|Verdict|
+|Metric|Seen whole minus all moments|Fill check's error (worst match)|Verdict|
 |---|---|---|---|
 |Pressure on the receiver|0.004 to 0.04 lower|0.05|holds up|
 |Nearest rival|0.16 m nearer to 0.04 m farther|0.5 m|holds up|
@@ -53,9 +53,9 @@ The table covers the 20 matches with the pre-registered definition; its fill che
 
 A metric holds up when its shift stays inside the fill check's error in every match (nearest rival is nearer in 18 of 20). It follows the camera when it is outside in every match, and is mostly the camera when also rarely seen whole.
 
-Part of the shift is where the ball was: with ball zone and set plays matched (`ac2fb situation`, exploratory, my 10 working matches), line depth's shift reverses and falls under 2 m, beyond its error in 4 matches; block length stays 2 to 9 m shorter, beyond it in 8.
+With ball zone and set plays matched (`ac2fb situation`, exploratory, my 10 working matches), line depth's shift reverses and falls under 2 m, beyond its error in 4; block length stays 2 to 9 m shorter, beyond it in 8.
 
-Stricter filters (`ac2fb strict`, exploratory, same matches): requiring the carrier too changes only nearest rival's verdict, outside its error in 2 matches. Requiring the whole defending team too (at most 8% of receptions kept, 3 to 23 phases a match) keeps the verdicts of line depth, block length and area; pressure, nearest rival and width lose theirs (8, 9 and 6 matches outside the error) and line reaction's shift fades (4).
+Stricter filters (`ac2fb strict`, exploratory, same matches): requiring the carrier too changes only nearest rival's verdict, outside its error in 2 matches. Requiring the whole defending team too (3 to 23 phases a match) keeps the verdicts of line depth, block length and area; pressure, nearest rival and width lose theirs (8, 9 and 6 matches outside the error) and line reaction's shift fades (4).
 
 ## One question, killed
 
@@ -63,13 +63,13 @@ I asked one tactical question, its kill rule written first (`protocol/protocol.j
 
 ## What it means
 
-Keep the fill-in; never report only what was seen.
+Keep the fill-in; never report only what was seen. The strictest filter keeps at most 8% of receptions: I read it as a warning, not a replacement.
 
-To compare teams (`ac2fb ranking`, exploratory, same matches): line depth mostly survives the filter (Spearman 0.90 across 12 teams, interval 0.78 to 0.94; 7 of 10 matches confirm their order); seen whole, block length cannot rank them (2 of 10).
+To compare teams (`ac2fb ranking`, exploratory, same matches): line depth's level moves but its order holds (Spearman 0.90 across 12 teams, interval 0.78 to 0.94; 7 of 10 matches confirm it); seen whole, block length reorders the teams (Spearman 0.47; 2 of 10).
 
 ## Use it on your data
 
-A metric is a function of a window of frames returning its value and its players (`ac2fb.reliability.sensitivity.Metric`). Plug in yours:
+A metric is a function of a window of frames returning its value and its players (`ac2fb.reliability.sensitivity.Metric`):
 
 ```python
 from ac2fb.reliability.long import long_table
@@ -99,6 +99,6 @@ Scripts check this README's and the video's numbers. The held-out opens only ins
 
 ## Provenance and license
 
-Ingestion and conformed data come from [`ftbase`](https://github.com/javiersr1996/football-tracking-base), my pipeline, pinned at `v0.1.1` and extracted in October 2026 from my private *tracklab*, which only counted detected rows (`ftbase`'s `docs/provenance.md` lists each imported file). The reliability analysis was written here, for the Cup.
+Ingestion and conformed data come from [`ftbase`](https://github.com/javiersr1996/football-tracking-base), pinned at `v0.1.1` and extracted in October 2026 from my private *tracklab*, which only counted detected rows (`ftbase`'s `docs/provenance.md` lists each imported file). The reliability analysis was written here, for the Cup.
 
 Code: MIT. Data: SkillCorner's open data (MIT); `reports/` holds derived numbers and two receptions (`DATA_LICENSE.md`). Synthetic fixtures are used only for tests and produce no figure in this README.
