@@ -42,6 +42,16 @@
    "note": "fill check, block length, worst match over both halves (held-out, 5.95)"
   },
   {
+   "number": "0.58",
+   "src": "reports/robustness.json:hidden.line_reaction_m.summary.hidden_error_max",
+   "note": "the fill check's error over the units with a hidden player, line reaction, worst of the 20 matches"
+  },
+  {
+   "number": "0.63",
+   "src": "reports/robustness.json:hidden.line_reaction_m.summary.abs_shift_min",
+   "note": "line reaction, the smallest shift of the 20 matches"
+  },
+  {
    "number": "20",
    "src": "reports/layer2.json:summary.reacquisition.by_band.gt_20s.closed_jump_median.median",
    "note": "a gap over 20 s, the band's name"
@@ -195,6 +205,21 @@
    "number": "20",
    "src": "protocol/split.json:calibration,heldout",
    "note": "of the 20 matches"
+  },
+  {
+   "number": "16",
+   "src": "reports/robustness.json:empty.pressure_index.summary.all.empty_share_min",
+   "note": "pressure's units with no rival in range, their smallest share of V1 over the 20 matches"
+  },
+  {
+   "number": "33",
+   "src": "reports/robustness.json:empty.pressure_index.summary.all.empty_share_max",
+   "note": "their largest share"
+  },
+  {
+   "number": "20",
+   "src": "reports/robustness.json:empty.pressure_index.summary.all.matches",
+   "note": "the 20 matches; none outside the error without the empty units (outside_fill_error_without_empty is 0)"
   },
   {
    "number": "10",
