@@ -14,7 +14,7 @@ dependencies = [
 ac2fb = "ac2fb.cli:main"
 
 [tool.uv.sources]
-ftbase = { git = "https://github.com/javiersr1996/football-tracking-base", tag = "v0.1.0" }
+ftbase = { git = "https://github.com/javiersr1996/football-tracking-base", tag = "v0.1.1" }
 
 [dependency-groups]
 dev = [

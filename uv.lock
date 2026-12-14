@@ -26,7 +26,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "ftbase", git = "https://github.com/javiersr1996/football-tracking-base?tag=v0.1.0" },
+    { name = "ftbase", git = "https://github.com/javiersr1996/football-tracking-base?tag=v0.1.1" },
     { name = "matplotlib", specifier = ">=3.11.2" },
     { name = "numpy", specifier = ">=2.5.4" },
     { name = "pyarrow", specifier = ">=26.0.0" },
@@ -285,8 +285,8 @@ wheels = [
 
 [[package]]
 name = "ftbase"
-version = "0.1.0"
-source = { git = "https://github.com/javiersr1996/football-tracking-base?tag=v0.1.0#53080bcc3ca1cbf7eb4fcbc8133094411a7c0d9d" }
+version = "0.1.1"
+source = { git = "https://github.com/javiersr1996/football-tracking-base?tag=v0.1.1#264e45824485107373241786addca16274da0aad" }
 dependencies = [
     { name = "duckdb" },
     { name = "httpx" },
