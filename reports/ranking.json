@@ -1,0 +1,1740 @@
+{
+  "about": "Ranking check, exploratory and not pre-registered, calibration matches only: does keeping the moments seen whole (V1) change how the defending teams compare? Per match, v0 and v1 hold each team's units and mean, diff = home minus away and its 95% percentile interval from a bootstrap of units within each team (consecutive units are not independent, so the intervals are too narrow); flip: the sign of diff changes from v0 to v1; excludes_zero: the interval's low end above 0 or high end below; kept_home and kept_away: the share of each team's units seen whole; v1_better_seen_whole_more: the team better in v1 (deeper line, smaller block) has the larger share; fill_error: the match's mean absolute amputation error on all gaps (amputation.csv, band all). teams: each team's units pooled over its matches, every unit weighted equally, rank 1 the deepest line or the smallest block, ties at their mean rank. Summary counts are over matches; spearman is over teams, its interval from a bootstrap of units within each team and match, spearman_match_means over each team's mean of its match means.",
+  "bootstrap": {
+    "metric_order": [
+      "line_height_m",
+      "block_length_m",
+      "block_area_m2",
+      "block_width_m"
+    ],
+    "percentiles": [
+      2.5,
+      97.5
+    ],
+    "resamples": 2000,
+    "seed": 20261214,
+    "streams": "numpy default_rng([seed, match id, metric index, variant index]) per match (v0 0, v1 1; home drawn before away); default_rng([seed, 99, metric index]) for the ranking; metric index in the order of metric_order"
+  },
+  "metrics": {
+    "block_area_m2": {
+      "matches": {
+        "1874553": {
+          "away": "Adelaide United",
+          "fill_error": 142.1708,
+          "flip": true,
+          "home": "Brisbane FC",
+          "v0": {
+            "diff": -125.706512,
+            "diff_high": 16.02948,
+            "diff_low": -273.348963,
+            "excludes_zero": false,
+            "mean_away": 2051.371968,
+            "mean_home": 1925.665456,
+            "n_away": 179,
+            "n_home": 226
+          },
+          "v1": {
+            "diff": 6.632312,
+            "diff_high": 495.147656,
+            "diff_low": -479.718626,
+            "excludes_zero": false,
+            "kept_away": 0.044693,
+            "kept_home": 0.026549,
+            "mean_away": 614.190888,
+            "mean_home": 620.8232,
+            "n_away": 8,
+            "n_home": 6
+          },
+          "v1_better_seen_whole_more": true
+        },
+        "1886347": {
+          "away": "Newcastle",
+          "fill_error": 42.855204,
+          "flip": false,
+          "home": "Auckland FC",
+          "v0": {
+            "diff": 179.50036,
+            "diff_high": 302.384122,
+            "diff_low": 49.599291,
+            "excludes_zero": true,
+            "mean_away": 1753.024052,
+            "mean_home": 1932.524412,
+            "n_away": 233,
+            "n_home": 199
+          },
+          "v1": {
+            "diff": 461.21475,
+            "diff_high": 694.63645,
+            "diff_low": 227.452305,
+            "excludes_zero": true,
+            "kept_away": 0.051502,
+            "kept_home": 0.020101,
+            "mean_away": 426.2509,
+            "mean_home": 887.46565,
+            "n_away": 12,
+            "n_home": 4
+          },
+          "v1_better_seen_whole_more": true
+        },
+        "1925299": {
+          "away": "Perth Glory",
+          "fill_error": 71.076763,
+          "flip": false,
+          "home": "Brisbane FC",
+          "v0": {
+            "diff": 233.753163,
+            "diff_high": 351.43651,
+            "diff_low": 117.53461,
+            "excludes_zero": true,
+            "mean_away": 1655.594256,
+            "mean_home": 1889.347419,
+            "n_away": 245,
+            "n_home": 214
+          },
+          "v1": {
+            "diff": 222.551919,
+            "diff_high": 653.806,
+            "diff_low": -201.378551,
+            "excludes_zero": false,
+            "kept_away": 0.077551,
+            "kept_home": 0.051402,
+            "mean_away": 875.779926,
+            "mean_home": 1098.331845,
+            "n_away": 19,
+            "n_home": 11
+          },
+          "v1_better_seen_whole_more": true
+        },
+        "1959846": {
+          "away": "Western United",
+          "fill_error": 113.88032,
+          "flip": false,
+          "home": "Melbourne V FC",
+          "v0": {
+            "diff": -105.403943,
+            "diff_high": 24.162573,
+            "diff_low": -234.662187,
+            "excludes_zero": false,
+            "mean_away": 1941.571383,
+            "mean_home": 1836.16744,
+            "n_away": 235,
+            "n_home": 217
+          },
+          "v1": {
+            "diff": -418.367782,
+            "diff_high": -68.568518,
+            "diff_low": -743.925302,
+            "excludes_zero": true,
+            "kept_away": 0.076596,
+            "kept_home": 0.096774,
+            "mean_away": 1010.932206,
+            "mean_home": 592.564424,
+            "n_away": 18,
+            "n_home": 21
+          },
+          "v1_better_seen_whole_more": true
+        },
+        "1996435": {
+          "away": "Adelaide United",
+          "fill_error": 93.816864,
+          "flip": true,
+          "home": "Sydney FC",
+          "v0": {
+            "diff": -116.399835,
+            "diff_high": 13.549474,
+            "diff_low": -245.987016,
+            "excludes_zero": false,
+            "mean_away": 1993.061696,
+            "mean_home": 1876.661861,
+            "n_away": 220,
+            "n_home": 203
+          },
+          "v1": {
+            "diff": 179.913299,
+            "diff_high": 497.460716,
+            "diff_low": -166.01784,
+            "excludes_zero": false,
+            "kept_away": 0.077273,
+            "kept_home": 0.064039,
+            "mean_away": 775.529871,
+            "mean_home": 955.443169,
+            "n_away": 17,
+            "n_home": 13
+          },
+          "v1_better_seen_whole_more": true
+        },
+        "1996436": {
+          "away": "Macarthur FC",
+          "fill_error": 186.666722,
+          "flip": true,
+          "home": "Auckland FC",
+          "v0": {
+            "diff": 64.698735,
+            "diff_high": 195.369255,
+            "diff_low": -79.06573,
+            "excludes_zero": false,
+            "mean_away": 1763.611643,
+            "mean_home": 1828.310377,
+            "n_away": 195,
+            "n_home": 179
+          },
+          "v1": {
+            "diff": -103.546558,
+            "diff_high": 158.380856,
+            "diff_low": -343.822803,
+            "excludes_zero": false,
+            "kept_away": 0.041026,
+            "kept_home": 0.03352,
+            "mean_away": 511.669825,
+            "mean_home": 408.123267,
+            "n_away": 8,
+            "n_home": 6
+          },
+          "v1_better_seen_whole_more": false
+        },
+        "2007448": {
+          "away": "Brisbane FC",
+          "fill_error": 246.215637,
+          "flip": false,
+          "home": "Perth Glory",
+          "v0": {
+            "diff": 167.877635,
+            "diff_high": 312.292974,
+            "diff_low": 24.70855,
+            "excludes_zero": true,
+            "mean_away": 1783.702306,
+            "mean_home": 1951.579941,
+            "n_away": 206,
+            "n_home": 198
+          },
+          "v1": {
+            "diff": 58.010879,
+            "diff_high": 426.326874,
+            "diff_low": -288.325363,
+            "excludes_zero": false,
+            "kept_away": 0.043689,
+            "kept_home": 0.065657,
+            "mean_away": 558.818067,
+            "mean_home": 616.828946,
+            "n_away": 9,
+            "n_home": 13
+          },
+          "v1_better_seen_whole_more": false
+        },
+        "2010085": {
+          "away": "CC Mariners",
+          "fill_error": 155.379278,
+          "flip": true,
+          "home": "Melbourne City",
+          "v0": {
+            "diff": 179.902968,
+            "diff_high": 312.534955,
+            "diff_low": 45.248356,
+            "excludes_zero": true,
+            "mean_away": 1835.567245,
+            "mean_home": 2015.470213,
+            "n_away": 236,
+            "n_home": 176
+          },
+          "v1": {
+            "diff": -281.458943,
+            "diff_high": 69.600856,
+            "diff_low": -653.772993,
+            "excludes_zero": false,
+            "kept_away": 0.050847,
+            "kept_home": 0.085227,
+            "mean_away": 1057.225917,
+            "mean_home": 775.766973,
+            "n_away": 12,
+            "n_home": 15
+          },
+          "v1_better_seen_whole_more": true
+        },
+        "2011166": {
+          "away": "Melbourne V FC",
+          "fill_error": 123.873169,
+          "flip": true,
+          "home": "Wellington P FC",
+          "v0": {
+            "diff": 21.281004,
+            "diff_high": 152.637111,
+            "diff_low": -113.235591,
+            "excludes_zero": false,
+            "mean_away": 1787.156115,
+            "mean_home": 1808.437119,
+            "n_away": 184,
+            "n_home": 232
+          },
+          "v1": {
+            "diff": -75.63085,
+            "diff_high": 293.71468,
+            "diff_low": -429.126948,
+            "excludes_zero": false,
+            "kept_away": 0.021739,
+            "kept_home": 0.051724,
+            "mean_away": 561.6073,
+            "mean_home": 485.97645,
+            "n_away": 4,
+            "n_home": 12
+          },
+          "v1_better_seen_whole_more": true
+        },
+        "2015213": {
+          "away": "Auckland FC",
+          "fill_error": 239.354762,
+          "flip": false,
+          "home": "Western United",
+          "v0": {
+            "diff": -196.316261,
+            "diff_high": -74.530329,
+            "diff_low": -314.871098,
+            "excludes_zero": true,
+            "mean_away": 2045.795391,
+            "mean_home": 1849.47913,
+            "n_away": 224,
+            "n_home": 249
+          },
+          "v1": {
+            "diff": -93.433358,
+            "diff_high": 368.859226,
+            "diff_low": -520.048084,
+            "excludes_zero": false,
+            "kept_away": 0.026786,
+            "kept_home": 0.048193,
+            "mean_away": 1011.155933,
+            "mean_home": 917.722575,
+            "n_away": 6,
+            "n_home": 12
+          },
+          "v1_better_seen_whole_more": true
+        }
+      },
+      "summary": {
+        "flips": 5,
+        "flips_v1_excludes_zero": 0,
+        "matches": 10,
+        "max_rank_move": 7.0,
+        "spearman": 0.496503,
+        "spearman_high": 0.692308,
+        "spearman_low": 0.0,
+        "spearman_match_means": 0.594406,
+        "v0_excludes_zero": 5,
+        "v1_better_seen_whole_more": 8,
+        "v1_confirms_v0": 1,
+        "v1_excludes_zero": 2
+      },
+      "teams": {
+        "Adelaide United": {
+          "matches": 2,
+          "n0": 399,
+          "n1": 25,
+          "rank_move": -7.0,
+          "rank_v0": 12.0,
+          "rank_v1": 5.0,
+          "v0": 2019.220941,
+          "v1": 723.901396
+        },
+        "Auckland FC": {
+          "matches": 3,
+          "n0": 602,
+          "n1": 16,
+          "rank_move": -4.0,
+          "rank_v0": 10.0,
+          "rank_v1": 6.0,
+          "v0": 1943.684523,
+          "v1": 754.096113
+        },
+        "Brisbane FC": {
+          "matches": 3,
+          "n0": 646,
+          "n1": 26,
+          "rank_move": 2.0,
+          "rank_v0": 7.0,
+          "rank_v1": 9.0,
+          "v0": 1868.364421,
+          "v1": 801.382773
+        },
+        "CC Mariners": {
+          "matches": 1,
+          "n0": 236,
+          "n1": 12,
+          "rank_move": 6.0,
+          "rank_v0": 6.0,
+          "rank_v1": 12.0,
+          "v0": 1835.567245,
+          "v1": 1057.225917
+        },
+        "Macarthur FC": {
+          "matches": 1,
+          "n0": 195,
+          "n1": 8,
+          "rank_move": 1.0,
+          "rank_v0": 2.0,
+          "rank_v1": 3.0,
+          "v0": 1763.611643,
+          "v1": 511.669825
+        },
+        "Melbourne City": {
+          "matches": 1,
+          "n0": 176,
+          "n1": 15,
+          "rank_move": -3.0,
+          "rank_v0": 11.0,
+          "rank_v1": 8.0,
+          "v0": 2015.470213,
+          "v1": 775.766973
+        },
+        "Melbourne V FC": {
+          "matches": 2,
+          "n0": 401,
+          "n1": 25,
+          "rank_move": -1.0,
+          "rank_v0": 5.0,
+          "rank_v1": 4.0,
+          "v0": 1813.678453,
+          "v1": 587.611284
+        },
+        "Newcastle": {
+          "matches": 1,
+          "n0": 233,
+          "n1": 12,
+          "rank_move": 0.0,
+          "rank_v0": 1.0,
+          "rank_v1": 1.0,
+          "v0": 1753.024052,
+          "v1": 426.2509
+        },
+        "Perth Glory": {
+          "matches": 2,
+          "n0": 443,
+          "n1": 32,
+          "rank_move": 4.0,
+          "rank_v0": 3.0,
+          "rank_v1": 7.0,
+          "v0": 1787.885826,
+          "v1": 770.581091
+        },
+        "Sydney FC": {
+          "matches": 1,
+          "n0": 203,
+          "n1": 13,
+          "rank_move": 2.0,
+          "rank_v0": 8.0,
+          "rank_v1": 10.0,
+          "v0": 1876.661861,
+          "v1": 955.443169
+        },
+        "Wellington P FC": {
+          "matches": 1,
+          "n0": 232,
+          "n1": 12,
+          "rank_move": -2.0,
+          "rank_v0": 4.0,
+          "rank_v1": 2.0,
+          "v0": 1808.437119,
+          "v1": 485.97645
+        },
+        "Western United": {
+          "matches": 2,
+          "n0": 484,
+          "n1": 30,
+          "rank_move": 2.0,
+          "rank_v0": 9.0,
+          "rank_v1": 11.0,
+          "v0": 1894.193343,
+          "v1": 973.648353
+        }
+      }
+    },
+    "block_length_m": {
+      "matches": {
+        "1874553": {
+          "away": "Adelaide United",
+          "fill_error": 4.256289,
+          "flip": true,
+          "home": "Brisbane FC",
+          "v0": {
+            "diff": -1.07609,
+            "diff_high": 1.738273,
+            "diff_low": -3.775541,
+            "excludes_zero": false,
+            "mean_away": 52.553966,
+            "mean_home": 51.477876,
+            "n_away": 179,
+            "n_home": 226
+          },
+          "v1": {
+            "diff": 1.622424,
+            "diff_high": 14.043371,
+            "diff_low": -9.937989,
+            "excludes_zero": false,
+            "kept_away": 0.061453,
+            "kept_home": 0.026549,
+            "mean_away": 21.260909,
+            "mean_home": 22.883333,
+            "n_away": 11,
+            "n_home": 6
+          },
+          "v1_better_seen_whole_more": true
+        },
+        "1886347": {
+          "away": "Newcastle",
+          "fill_error": 1.408225,
+          "flip": false,
+          "home": "Auckland FC",
+          "v0": {
+            "diff": 8.733896,
+            "diff_high": 11.287053,
+            "diff_low": 6.308204,
+            "excludes_zero": true,
+            "mean_away": 47.057511,
+            "mean_home": 55.791407,
+            "n_away": 233,
+            "n_home": 199
+          },
+          "v1": {
+            "diff": 16.548462,
+            "diff_high": 23.744601,
+            "diff_low": 9.350495,
+            "excludes_zero": true,
+            "kept_away": 0.055794,
+            "kept_home": 0.020101,
+            "mean_away": 14.881538,
+            "mean_home": 31.43,
+            "n_away": 13,
+            "n_home": 4
+          },
+          "v1_better_seen_whole_more": true
+        },
+        "1925299": {
+          "away": "Perth Glory",
+          "fill_error": 2.65506,
+          "flip": false,
+          "home": "Brisbane FC",
+          "v0": {
+            "diff": 4.766259,
+            "diff_high": 7.089115,
+            "diff_low": 2.282675,
+            "excludes_zero": true,
+            "mean_away": 49.368367,
+            "mean_home": 54.134626,
+            "n_away": 245,
+            "n_home": 214
+          },
+          "v1": {
+            "diff": 5.695667,
+            "diff_high": 13.509183,
+            "diff_low": -1.907008,
+            "excludes_zero": false,
+            "kept_away": 0.081633,
+            "kept_home": 0.056075,
+            "mean_away": 26.321,
+            "mean_home": 32.016667,
+            "n_away": 20,
+            "n_home": 12
+          },
+          "v1_better_seen_whole_more": true
+        },
+        "1959846": {
+          "away": "Western United",
+          "fill_error": 1.24365,
+          "flip": false,
+          "home": "Melbourne V FC",
+          "v0": {
+            "diff": -2.874394,
+            "diff_high": -0.142026,
+            "diff_low": -5.610682,
+            "excludes_zero": true,
+            "mean_away": 51.894809,
+            "mean_home": 49.020415,
+            "n_away": 235,
+            "n_home": 217
+          },
+          "v1": {
+            "diff": -9.417165,
+            "diff_high": -2.550847,
+            "diff_low": -16.172595,
+            "excludes_zero": true,
+            "kept_away": 0.089362,
+            "kept_home": 0.101382,
+            "mean_away": 28.057619,
+            "mean_home": 18.640455,
+            "n_away": 21,
+            "n_home": 22
+          },
+          "v1_better_seen_whole_more": true
+        },
+        "1996435": {
+          "away": "Adelaide United",
+          "fill_error": 1.168331,
+          "flip": false,
+          "home": "Sydney FC",
+          "v0": {
+            "diff": 0.109369,
+            "diff_high": 2.559379,
+            "diff_low": -2.523111,
+            "excludes_zero": false,
+            "mean_away": 52.714818,
+            "mean_home": 52.824187,
+            "n_away": 220,
+            "n_home": 203
+          },
+          "v1": {
+            "diff": 5.327308,
+            "diff_high": 12.305954,
+            "diff_low": -2.172943,
+            "excludes_zero": false,
+            "kept_away": 0.081818,
+            "kept_home": 0.064039,
+            "mean_away": 25.225,
+            "mean_home": 30.552308,
+            "n_away": 18,
+            "n_home": 13
+          },
+          "v1_better_seen_whole_more": true
+        },
+        "1996436": {
+          "away": "Macarthur FC",
+          "fill_error": 5.062913,
+          "flip": true,
+          "home": "Auckland FC",
+          "v0": {
+            "diff": 3.345538,
+            "diff_high": 6.103783,
+            "diff_low": 0.658751,
+            "excludes_zero": true,
+            "mean_away": 48.991333,
+            "mean_home": 52.336872,
+            "n_away": 195,
+            "n_home": 179
+          },
+          "v1": {
+            "diff": -2.844444,
+            "diff_high": 3.307486,
+            "diff_low": -9.441278,
+            "excludes_zero": false,
+            "kept_away": 0.046154,
+            "kept_home": 0.03352,
+            "mean_away": 20.757778,
+            "mean_home": 17.913333,
+            "n_away": 9,
+            "n_home": 6
+          },
+          "v1_better_seen_whole_more": false
+        },
+        "2007448": {
+          "away": "Brisbane FC",
+          "fill_error": 4.109694,
+          "flip": true,
+          "home": "Perth Glory",
+          "v0": {
+            "diff": 3.159412,
+            "diff_high": 5.971453,
+            "diff_low": 0.305592,
+            "excludes_zero": true,
+            "mean_away": 50.055437,
+            "mean_home": 53.214848,
+            "n_away": 206,
+            "n_home": 198
+          },
+          "v1": {
+            "diff": -1.576349,
+            "diff_high": 6.163321,
+            "diff_low": -9.627014,
+            "excludes_zero": false,
+            "kept_away": 0.043689,
+            "kept_home": 0.070707,
+            "mean_away": 20.717778,
+            "mean_home": 19.141429,
+            "n_away": 9,
+            "n_home": 14
+          },
+          "v1_better_seen_whole_more": true
+        },
+        "2010085": {
+          "away": "CC Mariners",
+          "fill_error": 2.784771,
+          "flip": true,
+          "home": "Melbourne City",
+          "v0": {
+            "diff": 6.02768,
+            "diff_high": 8.446363,
+            "diff_low": 3.569046,
+            "excludes_zero": true,
+            "mean_away": 48.641695,
+            "mean_home": 54.669375,
+            "n_away": 236,
+            "n_home": 176
+          },
+          "v1": {
+            "diff": -4.237857,
+            "diff_high": 4.082325,
+            "diff_low": -12.447662,
+            "excludes_zero": false,
+            "kept_away": 0.059322,
+            "kept_home": 0.085227,
+            "mean_away": 31.647857,
+            "mean_home": 27.41,
+            "n_away": 14,
+            "n_home": 15
+          },
+          "v1_better_seen_whole_more": true
+        },
+        "2011166": {
+          "away": "Melbourne V FC",
+          "fill_error": 3.931689,
+          "flip": false,
+          "home": "Wellington P FC",
+          "v0": {
+            "diff": -3.614516,
+            "diff_high": -1.039439,
+            "diff_low": -6.272875,
+            "excludes_zero": true,
+            "mean_away": 54.308913,
+            "mean_home": 50.694397,
+            "n_away": 184,
+            "n_home": 232
+          },
+          "v1": {
+            "diff": -4.303692,
+            "diff_high": 3.386423,
+            "diff_low": -12.606169,
+            "excludes_zero": false,
+            "kept_away": 0.027174,
+            "kept_home": 0.056034,
+            "mean_away": 20.876,
+            "mean_home": 16.572308,
+            "n_away": 5,
+            "n_home": 13
+          },
+          "v1_better_seen_whole_more": true
+        },
+        "2015213": {
+          "away": "Auckland FC",
+          "fill_error": 2.280847,
+          "flip": false,
+          "home": "Western United",
+          "v0": {
+            "diff": -3.427271,
+            "diff_high": -1.186614,
+            "diff_low": -5.430198,
+            "excludes_zero": true,
+            "mean_away": 55.084018,
+            "mean_home": 51.656747,
+            "n_away": 224,
+            "n_home": 249
+          },
+          "v1": {
+            "diff": -0.136667,
+            "diff_high": 9.272685,
+            "diff_low": -9.331405,
+            "excludes_zero": false,
+            "kept_away": 0.040179,
+            "kept_home": 0.056225,
+            "mean_away": 30.186667,
+            "mean_home": 30.05,
+            "n_away": 9,
+            "n_home": 14
+          },
+          "v1_better_seen_whole_more": true
+        }
+      },
+      "summary": {
+        "flips": 4,
+        "flips_v1_excludes_zero": 0,
+        "matches": 10,
+        "max_rank_move": 10.0,
+        "spearman": 0.468531,
+        "spearman_high": 0.629545,
+        "spearman_low": 0.076923,
+        "spearman_match_means": 0.468531,
+        "v0_excludes_zero": 8,
+        "v1_better_seen_whole_more": 9,
+        "v1_confirms_v0": 2,
+        "v1_excludes_zero": 2
+      },
+      "teams": {
+        "Adelaide United": {
+          "matches": 2,
+          "n0": 399,
+          "n1": 29,
+          "rank_move": -3.0,
+          "rank_v0": 9.0,
+          "rank_v1": 6.0,
+          "v0": 52.642657,
+          "v1": 23.721379
+        },
+        "Auckland FC": {
+          "matches": 3,
+          "n0": 602,
+          "n1": 19,
+          "rank_move": -3.0,
+          "rank_v0": 11.0,
+          "rank_v1": 8.0,
+          "v0": 54.501013,
+          "v1": 26.572632
+        },
+        "Brisbane FC": {
+          "matches": 3,
+          "n0": 646,
+          "n1": 27,
+          "rank_move": -1.0,
+          "rank_v0": 8.0,
+          "rank_v1": 7.0,
+          "v0": 51.904381,
+          "v1": 26.220741
+        },
+        "CC Mariners": {
+          "matches": 1,
+          "n0": 236,
+          "n1": 14,
+          "rank_move": 10.0,
+          "rank_v0": 2.0,
+          "rank_v1": 12.0,
+          "v0": 48.641695,
+          "v1": 31.647857
+        },
+        "Macarthur FC": {
+          "matches": 1,
+          "n0": 195,
+          "n1": 9,
+          "rank_move": 1.0,
+          "rank_v0": 3.0,
+          "rank_v1": 4.0,
+          "v0": 48.991333,
+          "v1": 20.757778
+        },
+        "Melbourne City": {
+          "matches": 1,
+          "n0": 176,
+          "n1": 15,
+          "rank_move": -3.0,
+          "rank_v0": 12.0,
+          "rank_v1": 9.0,
+          "v0": 54.669375,
+          "v1": 27.41
+        },
+        "Melbourne V FC": {
+          "matches": 2,
+          "n0": 401,
+          "n1": 27,
+          "rank_move": -3.0,
+          "rank_v0": 6.0,
+          "rank_v1": 3.0,
+          "v0": 51.447057,
+          "v1": 19.054444
+        },
+        "Newcastle": {
+          "matches": 1,
+          "n0": 233,
+          "n1": 13,
+          "rank_move": 0.0,
+          "rank_v0": 1.0,
+          "rank_v1": 1.0,
+          "v0": 47.057511,
+          "v1": 14.881538
+        },
+        "Perth Glory": {
+          "matches": 2,
+          "n0": 443,
+          "n1": 34,
+          "rank_move": 0.0,
+          "rank_v0": 5.0,
+          "rank_v1": 5.0,
+          "v0": 51.087562,
+          "v1": 23.364706
+        },
+        "Sydney FC": {
+          "matches": 1,
+          "n0": 203,
+          "n1": 13,
+          "rank_move": 1.0,
+          "rank_v0": 10.0,
+          "rank_v1": 11.0,
+          "v0": 52.824187,
+          "v1": 30.552308
+        },
+        "Wellington P FC": {
+          "matches": 1,
+          "n0": 232,
+          "n1": 13,
+          "rank_move": -2.0,
+          "rank_v0": 4.0,
+          "rank_v1": 2.0,
+          "v0": 50.694397,
+          "v1": 16.572308
+        },
+        "Western United": {
+          "matches": 2,
+          "n0": 484,
+          "n1": 35,
+          "rank_move": 3.0,
+          "rank_v0": 7.0,
+          "rank_v1": 10.0,
+          "v0": 51.772335,
+          "v1": 28.854571
+        }
+      }
+    },
+    "block_width_m": {
+      "matches": {
+        "1874553": {
+          "away": "Adelaide United",
+          "fill_error": 2.83889,
+          "flip": false,
+          "home": "Brisbane FC",
+          "v0": {
+            "diff": -1.567041,
+            "diff_high": 0.259546,
+            "diff_low": -3.373169,
+            "excludes_zero": false,
+            "mean_away": 38.198324,
+            "mean_home": 36.631283,
+            "n_away": 179,
+            "n_home": 226
+          },
+          "v1": {
+            "diff": -2.551492,
+            "diff_high": 0.557423,
+            "diff_low": -5.609019,
+            "excludes_zero": false,
+            "kept_away": 0.418994,
+            "kept_home": 0.353982,
+            "mean_away": 37.711867,
+            "mean_home": 35.160375,
+            "n_away": 75,
+            "n_home": 80
+          },
+          "v1_better_seen_whole_more": false
+        },
+        "1886347": {
+          "away": "Newcastle",
+          "fill_error": 2.25951,
+          "flip": false,
+          "home": "Auckland FC",
+          "v0": {
+            "diff": -2.053868,
+            "diff_high": -0.651139,
+            "diff_low": -3.398993,
+            "excludes_zero": true,
+            "mean_away": 36.384421,
+            "mean_home": 34.330553,
+            "n_away": 233,
+            "n_home": 199
+          },
+          "v1": {
+            "diff": -2.555918,
+            "diff_high": -0.764555,
+            "diff_low": -4.367232,
+            "excludes_zero": true,
+            "kept_away": 0.652361,
+            "kept_home": 0.462312,
+            "mean_away": 36.335592,
+            "mean_home": 33.779674,
+            "n_away": 152,
+            "n_home": 92
+          },
+          "v1_better_seen_whole_more": false
+        },
+        "1925299": {
+          "away": "Perth Glory",
+          "fill_error": 2.2177,
+          "flip": false,
+          "home": "Brisbane FC",
+          "v0": {
+            "diff": 1.58105,
+            "diff_high": 2.908322,
+            "diff_low": 0.160104,
+            "excludes_zero": true,
+            "mean_away": 32.892735,
+            "mean_home": 34.473785,
+            "n_away": 245,
+            "n_home": 214
+          },
+          "v1": {
+            "diff": 2.609623,
+            "diff_high": 4.953376,
+            "diff_low": 0.279998,
+            "excludes_zero": true,
+            "kept_away": 0.404082,
+            "kept_home": 0.364486,
+            "mean_away": 31.340505,
+            "mean_home": 33.950128,
+            "n_away": 99,
+            "n_home": 78
+          },
+          "v1_better_seen_whole_more": true
+        },
+        "1959846": {
+          "away": "Western United",
+          "fill_error": 1.956139,
+          "flip": false,
+          "home": "Melbourne V FC",
+          "v0": {
+            "diff": -0.410664,
+            "diff_high": 1.007882,
+            "diff_low": -1.900856,
+            "excludes_zero": false,
+            "mean_away": 36.762,
+            "mean_home": 36.351336,
+            "n_away": 235,
+            "n_home": 217
+          },
+          "v1": {
+            "diff": -1.151778,
+            "diff_high": 1.372434,
+            "diff_low": -3.56108,
+            "excludes_zero": false,
+            "kept_away": 0.378723,
+            "kept_home": 0.460829,
+            "mean_away": 36.017978,
+            "mean_home": 34.8662,
+            "n_away": 89,
+            "n_home": 100
+          },
+          "v1_better_seen_whole_more": true
+        },
+        "1996435": {
+          "away": "Adelaide United",
+          "fill_error": 1.870115,
+          "flip": true,
+          "home": "Sydney FC",
+          "v0": {
+            "diff": -1.92642,
+            "diff_high": -0.307799,
+            "diff_low": -3.54866,
+            "excludes_zero": true,
+            "mean_away": 37.018636,
+            "mean_home": 35.092217,
+            "n_away": 220,
+            "n_home": 203
+          },
+          "v1": {
+            "diff": 0.179785,
+            "diff_high": 2.327896,
+            "diff_low": -1.940378,
+            "excludes_zero": false,
+            "kept_away": 0.559091,
+            "kept_home": 0.62069,
+            "mean_away": 35.039024,
+            "mean_home": 35.21881,
+            "n_away": 123,
+            "n_home": 126
+          },
+          "v1_better_seen_whole_more": false
+        },
+        "1996436": {
+          "away": "Macarthur FC",
+          "fill_error": 2.116378,
+          "flip": false,
+          "home": "Auckland FC",
+          "v0": {
+            "diff": -1.04131,
+            "diff_high": 0.634703,
+            "diff_low": -2.62675,
+            "excludes_zero": false,
+            "mean_away": 35.264718,
+            "mean_home": 34.223408,
+            "n_away": 195,
+            "n_home": 179
+          },
+          "v1": {
+            "diff": -2.441059,
+            "diff_high": -0.152626,
+            "diff_low": -4.82118,
+            "excludes_zero": true,
+            "kept_away": 0.605128,
+            "kept_home": 0.536313,
+            "mean_away": 36.568559,
+            "mean_home": 34.1275,
+            "n_away": 118,
+            "n_home": 96
+          },
+          "v1_better_seen_whole_more": false
+        },
+        "2007448": {
+          "away": "Brisbane FC",
+          "fill_error": 2.417948,
+          "flip": false,
+          "home": "Perth Glory",
+          "v0": {
+            "diff": 0.864122,
+            "diff_high": 2.579294,
+            "diff_low": -0.781098,
+            "excludes_zero": false,
+            "mean_away": 34.800777,
+            "mean_home": 35.664899,
+            "n_away": 206,
+            "n_home": 198
+          },
+          "v1": {
+            "diff": 0.714138,
+            "diff_high": 3.491521,
+            "diff_low": -2.392084,
+            "excludes_zero": false,
+            "kept_away": 0.38835,
+            "kept_home": 0.383838,
+            "mean_away": 34.148625,
+            "mean_home": 34.862763,
+            "n_away": 80,
+            "n_home": 76
+          },
+          "v1_better_seen_whole_more": true
+        },
+        "2010085": {
+          "away": "CC Mariners",
+          "fill_error": 2.81763,
+          "flip": false,
+          "home": "Melbourne City",
+          "v0": {
+            "diff": -1.339378,
+            "diff_high": 0.297387,
+            "diff_low": -2.928476,
+            "excludes_zero": false,
+            "mean_away": 37.489492,
+            "mean_home": 36.150114,
+            "n_away": 236,
+            "n_home": 176
+          },
+          "v1": {
+            "diff": -2.02332,
+            "diff_high": 0.468073,
+            "diff_low": -4.737652,
+            "excludes_zero": false,
+            "kept_away": 0.313559,
+            "kept_home": 0.357955,
+            "mean_away": 35.201892,
+            "mean_home": 33.178571,
+            "n_away": 74,
+            "n_home": 63
+          },
+          "v1_better_seen_whole_more": true
+        },
+        "2011166": {
+          "away": "Melbourne V FC",
+          "fill_error": 2.521852,
+          "flip": false,
+          "home": "Wellington P FC",
+          "v0": {
+            "diff": 2.162016,
+            "diff_high": 3.829263,
+            "diff_low": 0.59931,
+            "excludes_zero": true,
+            "mean_away": 32.423587,
+            "mean_home": 34.585603,
+            "n_away": 184,
+            "n_home": 232
+          },
+          "v1": {
+            "diff": 2.361064,
+            "diff_high": 5.68205,
+            "diff_low": -1.031558,
+            "excludes_zero": false,
+            "kept_away": 0.266304,
+            "kept_home": 0.37931,
+            "mean_away": 32.438367,
+            "mean_home": 34.799432,
+            "n_away": 49,
+            "n_home": 88
+          },
+          "v1_better_seen_whole_more": false
+        },
+        "2015213": {
+          "away": "Auckland FC",
+          "fill_error": 3.316264,
+          "flip": false,
+          "home": "Western United",
+          "v0": {
+            "diff": -1.628593,
+            "diff_high": -0.127975,
+            "diff_low": -3.137701,
+            "excludes_zero": true,
+            "mean_away": 36.867589,
+            "mean_home": 35.238996,
+            "n_away": 224,
+            "n_home": 249
+          },
+          "v1": {
+            "diff": -4.366411,
+            "diff_high": -2.10858,
+            "diff_low": -6.642369,
+            "excludes_zero": true,
+            "kept_away": 0.446429,
+            "kept_home": 0.381526,
+            "mean_away": 38.6502,
+            "mean_home": 34.283789,
+            "n_away": 100,
+            "n_home": 95
+          },
+          "v1_better_seen_whole_more": false
+        }
+      },
+      "summary": {
+        "flips": 1,
+        "flips_v1_excludes_zero": 0,
+        "matches": 10,
+        "max_rank_move": 7.0,
+        "spearman": 0.454545,
+        "spearman_high": 0.734266,
+        "spearman_low": -0.048951,
+        "spearman_match_means": 0.468531,
+        "v0_excludes_zero": 5,
+        "v1_better_seen_whole_more": 4,
+        "v1_confirms_v0": 3,
+        "v1_excludes_zero": 4
+      },
+      "teams": {
+        "Adelaide United": {
+          "matches": 2,
+          "n0": 399,
+          "n1": 198,
+          "rank_move": -2.0,
+          "rank_v0": 12.0,
+          "rank_v1": 10.0,
+          "v0": 37.54787,
+          "v1": 36.051465
+        },
+        "Auckland FC": {
+          "matches": 3,
+          "n0": 602,
+          "n1": 288,
+          "rank_move": 4.0,
+          "rank_v0": 5.0,
+          "rank_v1": 9.0,
+          "v0": 35.242708,
+          "v1": 35.586771
+        },
+        "Brisbane FC": {
+          "matches": 3,
+          "n0": 646,
+          "n1": 238,
+          "rank_move": -3.0,
+          "rank_v0": 7.0,
+          "rank_v1": 4.0,
+          "v0": 35.332848,
+          "v1": 34.423655
+        },
+        "CC Mariners": {
+          "matches": 1,
+          "n0": 236,
+          "n1": 74,
+          "rank_move": -4.0,
+          "rank_v0": 11.0,
+          "rank_v1": 7.0,
+          "v0": 37.489492,
+          "v1": 35.201892
+        },
+        "Macarthur FC": {
+          "matches": 1,
+          "n0": 195,
+          "n1": 118,
+          "rank_move": 6.0,
+          "rank_v0": 6.0,
+          "rank_v1": 12.0,
+          "v0": 35.264718,
+          "v1": 36.568559
+        },
+        "Melbourne City": {
+          "matches": 1,
+          "n0": 176,
+          "n1": 63,
+          "rank_move": -7.0,
+          "rank_v0": 9.0,
+          "rank_v1": 2.0,
+          "v0": 36.150114,
+          "v1": 33.178571
+        },
+        "Melbourne V FC": {
+          "matches": 2,
+          "n0": 401,
+          "n1": 149,
+          "rank_move": 1.0,
+          "rank_v0": 2.0,
+          "rank_v1": 3.0,
+          "v0": 34.549077,
+          "v1": 34.067785
+        },
+        "Newcastle": {
+          "matches": 1,
+          "n0": 233,
+          "n1": 152,
+          "rank_move": 1.0,
+          "rank_v0": 10.0,
+          "rank_v1": 11.0,
+          "v0": 36.384421,
+          "v1": 36.335592
+        },
+        "Perth Glory": {
+          "matches": 2,
+          "n0": 443,
+          "n1": 175,
+          "rank_move": 0.0,
+          "rank_v0": 1.0,
+          "rank_v1": 1.0,
+          "v0": 34.131761,
+          "v1": 32.870171
+        },
+        "Sydney FC": {
+          "matches": 1,
+          "n0": 203,
+          "n1": 126,
+          "rank_move": 4.0,
+          "rank_v0": 4.0,
+          "rank_v1": 8.0,
+          "v0": 35.092217,
+          "v1": 35.21881
+        },
+        "Wellington P FC": {
+          "matches": 1,
+          "n0": 232,
+          "n1": 88,
+          "rank_move": 2.0,
+          "rank_v0": 3.0,
+          "rank_v1": 5.0,
+          "v0": 34.585603,
+          "v1": 34.799432
+        },
+        "Western United": {
+          "matches": 2,
+          "n0": 484,
+          "n1": 184,
+          "rank_move": -2.0,
+          "rank_v0": 8.0,
+          "rank_v1": 6.0,
+          "v0": 35.978471,
+          "v1": 35.122609
+        }
+      }
+    },
+    "line_height_m": {
+      "matches": {
+        "1874553": {
+          "away": "Adelaide United",
+          "fill_error": 0.850652,
+          "flip": false,
+          "home": "Brisbane FC",
+          "v0": {
+            "diff": 1.985885,
+            "diff_high": 4.038601,
+            "diff_low": -0.090885,
+            "excludes_zero": false,
+            "mean_away": 15.468008,
+            "mean_home": 17.453894,
+            "n_away": 364,
+            "n_home": 592
+          },
+          "v1": {
+            "diff": 1.493847,
+            "diff_high": 4.755658,
+            "diff_low": -1.554738,
+            "excludes_zero": false,
+            "kept_away": 0.370879,
+            "kept_home": 0.283784,
+            "mean_away": 25.899963,
+            "mean_home": 27.39381,
+            "n_away": 135,
+            "n_home": 168
+          },
+          "v1_better_seen_whole_more": false
+        },
+        "1886347": {
+          "away": "Newcastle",
+          "fill_error": 0.870234,
+          "flip": false,
+          "home": "Auckland FC",
+          "v0": {
+            "diff": -11.851322,
+            "diff_high": -9.882504,
+            "diff_low": -13.731142,
+            "excludes_zero": true,
+            "mean_away": 21.117415,
+            "mean_home": 9.266093,
+            "n_away": 532,
+            "n_home": 455
+          },
+          "v1": {
+            "diff": -8.035599,
+            "diff_high": -5.295906,
+            "diff_low": -10.719389,
+            "excludes_zero": true,
+            "kept_away": 0.428571,
+            "kept_home": 0.29011,
+            "mean_away": 30.678838,
+            "mean_home": 22.643239,
+            "n_away": 228,
+            "n_home": 132
+          },
+          "v1_better_seen_whole_more": true
+        },
+        "1925299": {
+          "away": "Perth Glory",
+          "fill_error": 0.881163,
+          "flip": false,
+          "home": "Brisbane FC",
+          "v0": {
+            "diff": -8.299855,
+            "diff_high": -6.357997,
+            "diff_low": -10.233028,
+            "excludes_zero": true,
+            "mean_away": 21.537496,
+            "mean_home": 13.237641,
+            "n_away": 661,
+            "n_home": 389
+          },
+          "v1": {
+            "diff": -6.763526,
+            "diff_high": -4.057791,
+            "diff_low": -9.573341,
+            "excludes_zero": true,
+            "kept_away": 0.358548,
+            "kept_home": 0.29563,
+            "mean_away": 32.423787,
+            "mean_home": 25.660261,
+            "n_away": 237,
+            "n_home": 115
+          },
+          "v1_better_seen_whole_more": true
+        },
+        "1959846": {
+          "away": "Western United",
+          "fill_error": 0.844077,
+          "flip": false,
+          "home": "Melbourne V FC",
+          "v0": {
+            "diff": 3.190256,
+            "diff_high": 5.30669,
+            "diff_low": 0.908933,
+            "excludes_zero": true,
+            "mean_away": 14.965189,
+            "mean_home": 18.155445,
+            "n_away": 490,
+            "n_home": 455
+          },
+          "v1": {
+            "diff": 4.93624,
+            "diff_high": 7.721371,
+            "diff_low": 2.06539,
+            "excludes_zero": true,
+            "kept_away": 0.361224,
+            "kept_home": 0.338462,
+            "mean_away": 25.725805,
+            "mean_home": 30.662045,
+            "n_away": 177,
+            "n_home": 154
+          },
+          "v1_better_seen_whole_more": false
+        },
+        "1996435": {
+          "away": "Adelaide United",
+          "fill_error": 0.93175,
+          "flip": false,
+          "home": "Sydney FC",
+          "v0": {
+            "diff": -5.881976,
+            "diff_high": -3.754943,
+            "diff_low": -7.909493,
+            "excludes_zero": true,
+            "mean_away": 18.604443,
+            "mean_home": 12.722467,
+            "n_away": 539,
+            "n_home": 458
+          },
+          "v1": {
+            "diff": -5.153353,
+            "diff_high": -2.824739,
+            "diff_low": -7.315515,
+            "excludes_zero": true,
+            "kept_away": 0.602968,
+            "kept_home": 0.510917,
+            "mean_away": 26.713769,
+            "mean_home": 21.560417,
+            "n_away": 325,
+            "n_home": 234
+          },
+          "v1_better_seen_whole_more": true
+        },
+        "1996436": {
+          "away": "Macarthur FC",
+          "fill_error": 1.000244,
+          "flip": false,
+          "home": "Auckland FC",
+          "v0": {
+            "diff": -4.80755,
+            "diff_high": -2.365512,
+            "diff_low": -7.158592,
+            "excludes_zero": true,
+            "mean_away": 19.551699,
+            "mean_home": 14.744149,
+            "n_away": 412,
+            "n_home": 373
+          },
+          "v1": {
+            "diff": -4.139595,
+            "diff_high": -1.520934,
+            "diff_low": -6.69115,
+            "excludes_zero": true,
+            "kept_away": 0.434466,
+            "kept_home": 0.466488,
+            "mean_away": 29.969609,
+            "mean_home": 25.830014,
+            "n_away": 179,
+            "n_home": 174
+          },
+          "v1_better_seen_whole_more": false
+        },
+        "2007448": {
+          "away": "Brisbane FC",
+          "fill_error": 0.899899,
+          "flip": true,
+          "home": "Perth Glory",
+          "v0": {
+            "diff": -0.027346,
+            "diff_high": 2.084514,
+            "diff_low": -2.143992,
+            "excludes_zero": false,
+            "mean_away": 18.167267,
+            "mean_home": 18.139921,
+            "n_away": 419,
+            "n_home": 443
+          },
+          "v1": {
+            "diff": 4.013359,
+            "diff_high": 6.860485,
+            "diff_low": 1.243096,
+            "excludes_zero": true,
+            "kept_away": 0.274463,
+            "kept_home": 0.322799,
+            "mean_away": 28.617043,
+            "mean_home": 32.630402,
+            "n_away": 115,
+            "n_home": 143
+          },
+          "v1_better_seen_whole_more": true
+        },
+        "2010085": {
+          "away": "CC Mariners",
+          "fill_error": 0.787278,
+          "flip": false,
+          "home": "Melbourne City",
+          "v0": {
+            "diff": -11.27635,
+            "diff_high": -9.418744,
+            "diff_low": -13.347868,
+            "excludes_zero": true,
+            "mean_away": 22.349561,
+            "mean_home": 11.073211,
+            "n_away": 587,
+            "n_home": 348
+          },
+          "v1": {
+            "diff": -11.601192,
+            "diff_high": -7.898921,
+            "diff_low": -15.558867,
+            "excludes_zero": true,
+            "kept_away": 0.267462,
+            "kept_home": 0.232759,
+            "mean_away": 31.912611,
+            "mean_home": 20.31142,
+            "n_away": 157,
+            "n_home": 81
+          },
+          "v1_better_seen_whole_more": true
+        },
+        "2011166": {
+          "away": "Melbourne V FC",
+          "fill_error": 0.918818,
+          "flip": false,
+          "home": "Wellington P FC",
+          "v0": {
+            "diff": 8.157585,
+            "diff_high": 10.666917,
+            "diff_low": 5.742904,
+            "excludes_zero": true,
+            "mean_away": 12.467888,
+            "mean_home": 20.625473,
+            "n_away": 348,
+            "n_home": 407
+          },
+          "v1": {
+            "diff": 4.255125,
+            "diff_high": 7.420173,
+            "diff_low": 0.99046,
+            "excludes_zero": true,
+            "kept_away": 0.281609,
+            "kept_home": 0.31941,
+            "mean_away": 28.324413,
+            "mean_home": 32.579538,
+            "n_away": 98,
+            "n_home": 130
+          },
+          "v1_better_seen_whole_more": true
+        },
+        "2015213": {
+          "away": "Auckland FC",
+          "fill_error": 1.390989,
+          "flip": true,
+          "home": "Western United",
+          "v0": {
+            "diff": 1.29705,
+            "diff_high": 3.239412,
+            "diff_low": -0.684751,
+            "excludes_zero": false,
+            "mean_away": 11.984468,
+            "mean_home": 13.281517,
+            "n_away": 385,
+            "n_home": 496
+          },
+          "v1": {
+            "diff": -0.755067,
+            "diff_high": 2.576785,
+            "diff_low": -4.070673,
+            "excludes_zero": false,
+            "kept_away": 0.246753,
+            "kept_home": 0.290323,
+            "mean_away": 22.123974,
+            "mean_home": 21.368906,
+            "n_away": 95,
+            "n_home": 144
+          },
+          "v1_better_seen_whole_more": false
+        }
+      },
+      "summary": {
+        "flips": 2,
+        "flips_v1_excludes_zero": 1,
+        "matches": 10,
+        "max_rank_move": 2.0,
+        "spearman": 0.895105,
+        "spearman_high": 0.944056,
+        "spearman_low": 0.776224,
+        "spearman_match_means": 0.909091,
+        "v0_excludes_zero": 7,
+        "v1_better_seen_whole_more": 6,
+        "v1_confirms_v0": 7,
+        "v1_excludes_zero": 8
+      },
+      "teams": {
+        "Adelaide United": {
+          "matches": 2,
+          "n0": 903,
+          "n1": 460,
+          "rank_move": 2.0,
+          "rank_v0": 6.0,
+          "rank_v1": 8.0,
+          "v0": 17.340144,
+          "v1": 26.474935
+        },
+        "Auckland FC": {
+          "matches": 3,
+          "n0": 1213,
+          "n1": 401,
+          "rank_move": -2.0,
+          "rank_v0": 11.0,
+          "rank_v1": 9.0,
+          "v0": 11.813405,
+          "v1": 23.903011
+        },
+        "Brisbane FC": {
+          "matches": 3,
+          "n0": 1400,
+          "n1": 398,
+          "rank_move": 0.0,
+          "rank_v0": 7.0,
+          "rank_v1": 7.0,
+          "v0": 16.49588,
+          "v1": 27.246357
+        },
+        "CC Mariners": {
+          "matches": 1,
+          "n0": 587,
+          "n1": 157,
+          "rank_move": 2.0,
+          "rank_v0": 1.0,
+          "rank_v1": 3.0,
+          "v0": 22.349561,
+          "v1": 31.912611
+        },
+        "Macarthur FC": {
+          "matches": 1,
+          "n0": 412,
+          "n1": 179,
+          "rank_move": 0.0,
+          "rank_v0": 5.0,
+          "rank_v1": 5.0,
+          "v0": 19.551699,
+          "v1": 29.969609
+        },
+        "Melbourne City": {
+          "matches": 1,
+          "n0": 348,
+          "n1": 81,
+          "rank_move": 0.0,
+          "rank_v0": 12.0,
+          "rank_v1": 12.0,
+          "v0": 11.073211,
+          "v1": 20.31142
+        },
+        "Melbourne V FC": {
+          "matches": 2,
+          "n0": 803,
+          "n1": 252,
+          "rank_move": -2.0,
+          "rank_v0": 8.0,
+          "rank_v1": 6.0,
+          "v0": 15.690601,
+          "v1": 29.752966
+        },
+        "Newcastle": {
+          "matches": 1,
+          "n0": 532,
+          "n1": 228,
+          "rank_move": 2.0,
+          "rank_v0": 2.0,
+          "rank_v1": 4.0,
+          "v0": 21.117415,
+          "v1": 30.678838
+        },
+        "Perth Glory": {
+          "matches": 2,
+          "n0": 1104,
+          "n1": 380,
+          "rank_move": -2.0,
+          "rank_v0": 4.0,
+          "rank_v1": 2.0,
+          "v0": 20.174158,
+          "v1": 32.501539
+        },
+        "Sydney FC": {
+          "matches": 1,
+          "n0": 458,
+          "n1": 234,
+          "rank_move": 1.0,
+          "rank_v0": 10.0,
+          "rank_v1": 11.0,
+          "v0": 12.722467,
+          "v1": 21.560417
+        },
+        "Wellington P FC": {
+          "matches": 1,
+          "n0": 407,
+          "n1": 130,
+          "rank_move": -2.0,
+          "rank_v0": 3.0,
+          "rank_v1": 1.0,
+          "v0": 20.625473,
+          "v1": 32.579538
+        },
+        "Western United": {
+          "matches": 2,
+          "n0": 986,
+          "n1": 321,
+          "rank_move": 1.0,
+          "rank_v0": 9.0,
+          "rank_v1": 10.0,
+          "v0": 14.11823,
+          "v1": 23.771308
+        }
+      }
+    }
+  }
+}

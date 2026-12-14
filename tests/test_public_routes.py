@@ -60,6 +60,7 @@ from ac2fb.reliability import (
     inventory,
     long,
     metrics,
+    ranking,
     report,
     runs,
     situation,
@@ -200,8 +201,8 @@ def check_command(command: str, report_name: str) -> Callable[[int], pa.Table]:
 
     The file must exist: without one the check stops before it reads any match. ``power`` reads
     the probe verdicts beside the file, so the three committed probe reports are copied there;
-    ``situation`` and ``strict`` refuse without the fill check's errors, so ``amputation.csv`` is
-    copied too.
+    ``situation``, ``strict`` and ``ranking`` refuse without the fill check's errors, so
+    ``amputation.csv`` is copied too.
     """
 
     def route(m: int) -> pa.Table:
@@ -275,6 +276,27 @@ def strict_command(m: int) -> pa.Table:
         raise HeldOutLocked(err.getvalue())
     assert code == 0, err.getvalue()
     return served(m, True)
+
+
+def ranking_command(m: int) -> pa.Table:
+    """The ``ranking`` command for one match: exit 2 and a refusal on stderr is a refusal.
+
+    It refuses without the fill check's errors before it reads any match, so they are put beside.
+    """
+    (Path(OUT) / "amputation.csv").write_bytes((REPORTS / "amputation.csv").read_bytes())
+    err = io.StringIO()
+    with contextlib.redirect_stderr(err), contextlib.redirect_stdout(io.StringIO()):
+        code = cli.main(["ranking", "--match", str(m), "--reports-dir", OUT])
+    if code == 2 and "held-out" in err.getvalue():
+        raise HeldOutLocked(err.getvalue())
+    assert code == 0, err.getvalue()
+    return served(m, True)
+
+
+def ranked_units(m: int) -> bool:
+    """The units of one match, its sides read from the silver dims."""
+    sides, _ = ranking.sides_and_names([m])
+    return bool(ranking.collect(loaded(m), long_of(m), sides[m]))
 
 
 def one_player_window() -> WindowFrames:
@@ -1080,6 +1102,33 @@ FUNCTION_ROUTES: dict[str, Route] = {
     "ac2fb.reliability.strict.check": by_match(
         lambda m: served(m, strict.check([m], b"{}", None).values == 0)
     ),
+    "ac2fb.reliability.ranking.ranks": without_match(lambda: ranking.ranks([1.0, 2.0])),
+    "ac2fb.reliability.ranking.spearman": without_match(lambda: ranking.spearman([1, 2], [2, 1])),
+    "ac2fb.reliability.ranking.compare": without_match(
+        lambda: ranking.compare(
+            ranking.Units(np.ones(2), np.array([1, 2], dtype=np.int64), np.ones(2, dtype=np.bool_)),
+            (1, 2),
+            np.random.default_rng(0),
+            True,
+        )
+    ),
+    "ac2fb.reliability.ranking.rank_teams": without_match(
+        lambda: ranking.rank_teams("line_height_m", {}, {}, {})
+    ),
+    "ac2fb.reliability.ranking.report_of": without_match(lambda: ranking.report_of({}, {}, {}, {})),
+    "ac2fb.reliability.ranking.sides_and_names": by_match(
+        lambda m: served(m, m in ranking.sides_and_names([m])[0])
+    ),
+    "ac2fb.reliability.ranking.collect": by_match(lambda m: served(m, ranked_units(m))),
+    "ac2fb.reliability.ranking.ranking_report": by_match(
+        lambda m: served(m, "metrics" in ranking.ranking_report([m], None))
+    ),
+    "ac2fb.reliability.ranking.write_report": by_match(
+        lambda m: served(m, ranking.write_report([m], None, Path(OUT)).is_file())
+    ),
+    "ac2fb.reliability.ranking.check": by_match(
+        lambda m: served(m, ranking.check([m], b"{}", None).values == 0)
+    ),
     "ac2fb.reliability.sensitivity.sensitivity": by_match(
         lambda m: served(m, m in sensitivity(one_unit, long_of(m)))
     ),
@@ -1120,6 +1169,7 @@ CLI_ROUTES: dict[tuple[str, ...], Route] = {
     ("amputation",): by_match(amputation_command),
     ("situation",): by_match(situation_command, check_command("situation", "situation.json")),
     ("strict",): by_match(strict_command, check_command("strict", "strict.json")),
+    ("ranking",): by_match(ranking_command, check_command("ranking", "ranking.json")),
     ("cadence",): by_match(cadence_command, check_command("cadence", "probe_cadence.json")),
     ("s1",): by_match(s1_command, check_command("s1", "probe_s1.json")),
     ("s2",): by_match(s2_command, check_command("s2", "probe_s2.json")),
