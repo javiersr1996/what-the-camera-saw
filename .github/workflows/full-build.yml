@@ -88,6 +88,12 @@ jobs:
           mkdir -p "$RUNNER_TEMP/w-quick"
           TMPDIR="$RUNNER_TEMP/w-quick" FTBASE_DATA_ROOT="$QUICK_ROOT" AC2_REPO="$GITHUB_WORKSPACE" \
             bash scripts/clean_clone_check.sh quick 2>&1 | tee "$RUNNER_TEMP/quick.log"
+      # The real-data example, as a reader runs it right after the quick block, on the match that
+      # block built; then its realdata test holds every printed line to reports/reliability.csv.
+      - name: Example on the quick block's match
+        run: |
+          FTBASE_DATA_ROOT="$QUICK_ROOT" uv run python examples/one_match.py
+          FTBASE_DATA_ROOT="$QUICK_ROOT" uv run pytest -m realdata tests/test_public_api.py -q
       # The camera page reads one match, the quick block's, from the data root that block built.
       - name: Camera page --check (the quick block's match)
         run: FTBASE_DATA_ROOT="$QUICK_ROOT" uv run python scripts/camera_page.py --check

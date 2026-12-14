@@ -3,6 +3,8 @@
 The names the docs point at are resolved here (a name that goes away fails), the long Parquet
 schema is the constant ``LONG_SCHEMA`` and its docstring is held to it, and
 ``examples/sensitivity.py`` runs as a subprocess on its synthetic match without reading any data.
+``examples/one_match.py`` runs the README's snippet on the quick block's match, read through the
+guarded door, and prints that match's line depth as ``reports/reliability.csv`` has it (realdata).
 No new route: the public names are existing ones, in ``tests/test_public_routes.py``.
 
 Mutations (each planted on a copy, seen to fail, then dropped):
@@ -12,12 +14,18 @@ Mutations (each planted on a copy, seen to fail, then dropped):
   ``test_the_long_schema_is_one_thing_in_code_and_in_its_docstring``;
 * the example without its disclaimer, or reading ``data/`` or the data door:
   ``test_the_example_runs_on_the_synthetic_match_and_says_it_is_not_a_finding``,
-  ``test_the_example_reads_no_file``.
+  ``test_the_example_reads_no_file``;
+* the real-data example reading the silver around the door (``ftbase.silver``), or on a match
+  other than the quick block's:
+  ``test_the_real_data_example_reads_the_quick_match_through_the_door``;
+* another metric printed, or V0's n printed for V1's:
+  ``test_the_real_data_example_prints_its_matchs_rows_of_the_table`` (realdata).
 """
 
 from __future__ import annotations
 
 import ast
+import csv
 import importlib
 import inspect
 import os
@@ -27,12 +35,14 @@ import sys
 from pathlib import Path
 
 import pyarrow as pa
+import pytest
 
 import ac2fb.reliability
 from ac2fb.reliability import long
 
 ROOT = Path(__file__).resolve().parent.parent
 EXAMPLE = ROOT / "examples" / "sensitivity.py"
+REAL_EXAMPLE = ROOT / "examples" / "one_match.py"
 NAME = re.compile(r"ac2fb(?:\.\w+)+")
 
 
@@ -135,3 +145,59 @@ def test_the_example_reads_no_file() -> None:
         if isinstance(node, ast.Call)
     }
     assert not {n for n in called if n == "open" or n.startswith(("read", "write"))}, called
+
+
+def test_the_real_data_example_reads_the_quick_match_through_the_door() -> None:
+    text = REAL_EXAMPLE.read_text(encoding="utf-8")
+    tree = ast.parse(text)
+    imported = {
+        node.module if isinstance(node, ast.ImportFrom) else alias.name
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Import | ast.ImportFrom)
+        for alias in (node.names if isinstance(node, ast.Import) else [None])
+    }
+    assert "ac2fb.protocol" in imported, imported  # ``from ac2fb.protocol import data``
+    assert not any(str(m).startswith("ftbase") for m in imported), imported
+    called = {
+        node.func.attr if isinstance(node.func, ast.Attribute) else getattr(node.func, "id", "")
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Call)
+    }
+    assert {"read_frames", "read_events", "read_dim", "build_match", "long_table"} <= called
+    assert "open" not in called
+    match = re.search(r"^MATCH_ID = (\d+)", text, re.MULTILINE)
+    assert match is not None
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    quick = readme.split("clean-clone:quick:start")[1].split("clean-clone:quick:end")[0]
+    assert f"ftbase ingest --match {match.group(1)}" in quick
+
+
+@pytest.mark.realdata
+def test_the_real_data_example_prints_its_matchs_rows_of_the_table(tmp_path: Path) -> None:
+    # Run from an empty directory: the data root is found as the commands find it, not from cwd.
+    done = subprocess.run(
+        [sys.executable, str(REAL_EXAMPLE)],
+        capture_output=True,
+        text=True,
+        cwd=tmp_path,
+        timeout=300,
+    )
+    assert done.returncode == 0, done.stderr
+    with (ROOT / "reports" / "reliability.csv").open(encoding="utf-8", newline="") as f:
+        rows = [
+            r
+            for r in csv.DictReader(f)
+            if (r["match_id"], r["metric"], r["ball_stratum"])
+            == ("1874553", "line_height_m", "all")
+        ]
+    cells = {r["variant"]: (int(r["n"]), float(r["mean"])) for r in rows}
+    expected = [
+        "match 1874553, line_height_m (line depth, m)",
+        "V0 all receptions: n={} mean={:.2f}".format(*cells.pop("V0")),
+        "V1 seen whole: n={} mean={:.2f}".format(*cells.pop("V1")),
+    ]
+    for variant, (n, mean) in cells.items():  # V2_0of4 to V2_4of4, in the table's order
+        k, of = re.fullmatch(r"V2_(\d+)of(\d+)", variant).groups()  # type: ignore[union-attr]
+        expected.append(f"V2 {k} of {of} detected: n={n} mean={mean:.2f}")
+    assert len(expected) == 8, expected  # V0, V1 and the five strata of a line of four
+    assert done.stdout.splitlines() == expected
