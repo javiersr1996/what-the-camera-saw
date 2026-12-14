@@ -283,11 +283,13 @@ def test_the_teleprompter_says_the_script() -> None:
 
 
 def test_the_team_comparison_card_says_what_ranking_json_holds() -> None:
-    # row 23 speaks no number; its card's count is the report's, on the calibration matches
+    # row 23 speaks no number; its card's counts are the report's, on the calibration matches
     ranking = json.loads((ROOT / "reports" / "ranking.json").read_text(encoding="utf-8"))
-    block = ranking["metrics"]["block_length_m"]["summary"]
-    small = mv.STORYBOARD[23].card[-1][1]
-    assert f"in {block['v1_confirms_v0']} of {block['matches']} working matches" in small
+    line, block = (ranking["metrics"][m]["summary"] for m in ("line_height_m", "block_length_m"))
+    scope, small = mv.STORYBOARD[23].card[-2][1], mv.STORYBOARD[23].card[-1][1]
+    assert f"line depth {line['v1_confirms_v0']} of {line['matches']}," in small
+    assert small.endswith(f"block length {block['v1_confirms_v0']} of {block['matches']}")
+    assert f"exploratory, my {block['matches']} working matches" in scope
     assert "compare teams" in ROWS[22].sentence
 
 

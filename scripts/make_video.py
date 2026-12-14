@@ -303,11 +303,11 @@ STORYBOARD: dict[int, Scene] = {
     23: Scene(
         "card",
         card=(
-            ("plain", "To compare teams"),
-            ("title", "Line depth: either way"),
-            ("title", "Block: keep the fill-in"),
-            ("small", "seen whole, block length confirms a match's order"),
-            ("small", "in 2 of 10 working matches"),
+            ("plain", "To compare teams on moments seen whole"),
+            ("title", "Line depth mostly survives"),
+            ("title", "The block cannot rank them"),
+            ("small", "exploratory, my 10 working matches: those that confirm their order,"),
+            ("small", "line depth 7 of 10, block length 2 of 10"),
         ),
     ),
     24: Scene(

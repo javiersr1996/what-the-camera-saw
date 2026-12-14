@@ -730,7 +730,7 @@ function renderVerdict() {
     + ` ${q("strips.claim.line_height_m.most", cl.line_height_m.most.toFixed(0))}${NB}m deeper and block length`
     + ` ${q("strips.claim.block_length_m.least", cl.block_length_m.least.toFixed(0))} to ${q("strips.claim.block_length_m.most", cl.block_length_m.most.toFixed(0))}${NB}m`
     + ` shorter in every one of the ${q("strips.claim.block_length_m.matches", cl.block_length_m.matches)} matches of both splits.`
-    + ` The block was seen whole in ${fq("block_whole_cal", pct(nums("block_whole_cal")))} to ${fq("block_whole_held", pct(nums("block_whole_held")))} of phases,`
+    + ` Every defender of the block was detected in ${fq("block_whole_cal", pct(nums("block_whole_cal")))} to ${fq("block_whole_held", pct(nums("block_whole_held")))} of phases,`
     + ` the back four in ${fq("line_whole_cal", pct(nums("line_whole_cal")))} and ${fq("line_whole_held", pct(nums("line_whole_held")))} of receptions (per-match medians).`;
   const first = STRIPS.line_height_m;
   at("legend").innerHTML = `<span><i></i><span>calibration, ${q("findings.signs.line_height_m.of", first.calibration.points.length)} matches</span></span>`

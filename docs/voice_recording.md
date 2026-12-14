@@ -49,7 +49,7 @@
 
 ## and report each metric with its tag.
 
-## To compare teams, line depth works either way; block compactness needs the fill-in.
+## To compare teams, line depth mostly survives the filter; block compactness, seen whole, cannot rank them.
 
 ## It is all open source under MIT, and a script checks the numbers you just heard.
 

@@ -35,7 +35,7 @@ The **tag** is the difference, read against the **fill check**'s error.
 
 **First, the fill-in can misplace a hidden player.** The fill check hides players the camera saw, refills them with a straight line and measures the error, averaged over all of a match's seen-whole moments, even where it hid nobody: 0.8 to 1.4 m on line depth, at most 6 m on block length. It tests only players the camera saw. SkillCorner's fill-in joins the next detection (after a gap over 20 s a player reappears a median 0.19 to 0.20 m from its filled position), so it reads the future: a model predicting from it sees part of its answer.
 
-**Second, the selection.** The camera follows the ball, so it sees whole lines and blocks mostly near it: the block in 2% to 3% of phases, the back four in 33% and 36% of receptions.
+**Second, the selection.** The camera follows the ball, so it sees whole lines and blocks mostly near it: every defender in 2% to 3% of phases, the back four in 33% and 36% of receptions.
 
 ## Verdict per metric
 
@@ -53,25 +53,26 @@ The table covers the 20 matches with the pre-registered definition; its fill che
 
 A metric holds up when its shift stays inside the fill check's error in every match (nearest rival is nearer in 18 of 20). It follows the camera when it is outside in every match, and is mostly the camera when also rarely seen whole.
 
-Part of the shift is where the ball was: with ball zone and set plays matched (`ac2fb situation`, exploratory, my 10 working matches), line depth's shift exceeds its fill check error in 4 matches; block length stays 2 to 9 m shorter, beyond it in 8.
+Part of the shift is where the ball was: with ball zone and set plays matched (`ac2fb situation`, exploratory, my 10 working matches), line depth's shift reverses and falls under 2 m, beyond its error in 4 matches; block length stays 2 to 9 m shorter, beyond it in 8.
 
-The stricter the filter, the more it selects one situation (`ac2fb strict`, exploratory, same matches). Requiring the carrier too only moves nearest rival, outside its error in 2 matches. Requiring the whole defending team too (at most 8% of receptions kept) keeps the verdicts of line depth, block length and area; pressure, nearest rival and width lose theirs (8, 9 and 6 matches outside the error) and line reaction's shift fades (4).
+Stricter filters (`ac2fb strict`, exploratory, same matches): requiring the carrier too changes only nearest rival's verdict, outside its error in 2 matches. Requiring the whole defending team too (at most 8% of receptions kept, 3 to 23 phases a match) keeps the verdicts of line depth, block length and area; pressure, nearest rival and width lose theirs (8, 9 and 6 matches outside the error) and line reaction's shift fades (4).
 
 ## One question, killed
 
-I asked one tactical question, its kill rule written first (`protocol/protocol.json`): does pressure reduce the ball's advance over the next 1.3 s? The effect was -0.19 sd, but pressed and free receptions already differed beforehand by 0.18 sd the other way, 95% of its size. My rule allowed half at most, so it died.
+I asked one tactical question, its kill rule written first (`protocol/protocol.json`): does pressure reduce the ball's advance over the next 1.3 s? The effect was -0.19 sd, but pressed and free receptions already differed beforehand by 0.18 sd the other way, 95% of its size. My rule allowed half, so it died.
 
 ## What it means
 
 Keep the fill-in; never report only what was seen.
 
-To compare teams (`ac2fb ranking`, exploratory, same matches), line depth works either way: it ranks the 12 teams almost alike (Spearman 0.90, interval 0.78 to 0.94), though its level shifts. Block compactness needs the fill-in: seen whole, block length confirms a match's order in 2 of 10 matches.
+To compare teams (`ac2fb ranking`, exploratory, same matches): line depth mostly survives the filter (Spearman 0.90 across 12 teams, interval 0.78 to 0.94; 7 of 10 matches confirm their order); seen whole, block length cannot rank them (2 of 10).
 
 ## Use it on your data
 
 A metric is a function of a window of frames returning its value and its players (`ac2fb.reliability.sensitivity.Metric`). Plug in yours:
 
 ```python
+from ac2fb.reliability.long import long_table
 from ac2fb.reliability.sensitivity import sensitivity
 
 tagged = sensitivity(metric, long_table(frames), units)[match_id]
@@ -98,6 +99,6 @@ Scripts check this README's and the video's numbers. The held-out opens only ins
 
 ## Provenance and license
 
-Ingestion comes from [`ftbase`](https://github.com/javiersr1996/football-tracking-base), my pipeline, pinned at `v0.1.1` and extracted in October 2026 from my private *tracklab*, which only counted detected rows (`ftbase`'s `docs/provenance.md` lists each imported file). The reliability analysis was written here, for the Cup.
+Ingestion and conformed data come from [`ftbase`](https://github.com/javiersr1996/football-tracking-base), my pipeline, pinned at `v0.1.1` and extracted in October 2026 from my private *tracklab*, which only counted detected rows (`ftbase`'s `docs/provenance.md` lists each imported file). The reliability analysis was written here, for the Cup.
 
 Code: MIT. Data: SkillCorner's open data (MIT); `reports/` holds derived numbers and two receptions (`DATA_LICENSE.md`). Synthetic fixtures are used only for tests and produce no figure in this README.

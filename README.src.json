@@ -59,7 +59,7 @@
   {
    "number": "2",
    "src": "reports/layer2.json:summary.block.all_detected.median",
-   "note": "block seen whole in 2% of phases, calibration median"
+   "note": "every defender of the block detected in 2% of phases, calibration median"
   },
   {
    "number": "3",
@@ -202,6 +202,11 @@
    "note": "the 10 calibration matches"
   },
   {
+   "number": "2",
+   "src": "reports/situation.json:metrics.line_height_m.summary.within_min",
+   "note": "same ball zone, line_height_m, largest shift (1.96 m less deep; the smallest is 0.24)"
+  },
+  {
    "number": "4",
    "src": "reports/situation.json:metrics.line_height_m.summary.outside_fill_error",
    "note": "line depth outside its match's fill check error at the same ball zone"
@@ -230,6 +235,16 @@
    "number": "8",
    "src": "reports/strict.json:metrics.line_height_m.summary.strict.kept_share_max",
    "note": "carrier and every defender: the largest share of receptions kept in a match (pressure, nearest rival and line depth share it; line reaction keeps less)"
+  },
+  {
+   "number": "3",
+   "src": "reports/strict.json:metrics.block_length_m.summary.strict.n1_min",
+   "note": "carrier and every defender: the fewest block phases kept in a match"
+  },
+  {
+   "number": "23",
+   "src": "reports/strict.json:metrics.block_length_m.summary.strict.n1_max",
+   "note": "carrier and every defender: the most block phases kept in a match"
   },
   {
    "number": "8",
@@ -272,14 +287,14 @@
    "note": "the difference beforehand as a share of the effect's size"
   },
   {
-   "number": "12",
-   "src": "reports/ranking.json:metrics.line_height_m.teams.*.rank_v0(max)",
-   "note": "the 12 teams of the calibration matches (the count, and the last rank)"
-  },
-  {
    "number": "0.90",
    "src": "reports/ranking.json:metrics.line_height_m.summary.spearman",
    "note": "line depth, Spearman of the teams' pooled means, V0 against V1 (0.895)"
+  },
+  {
+   "number": "12",
+   "src": "reports/ranking.json:metrics.line_height_m.teams.*.rank_v0(max)",
+   "note": "the 12 teams of the calibration matches (the count, and the last rank)"
   },
   {
    "number": "0.78",
@@ -292,9 +307,19 @@
    "note": "its bootstrap interval, high end"
   },
   {
+   "number": "7",
+   "src": "reports/ranking.json:metrics.line_height_m.summary.v1_confirms_v0",
+   "note": "line depth: matches where V1 has V0's order and both intervals exclude zero"
+  },
+  {
+   "number": "10",
+   "src": "reports/ranking.json:metrics.line_height_m.summary.matches",
+   "note": "of the 10 calibration matches"
+  },
+  {
    "number": "2",
    "src": "reports/ranking.json:metrics.block_length_m.summary.v1_confirms_v0",
-   "note": "block length: matches where V1 has V0's order and both intervals exclude zero"
+   "note": "block length: the same count"
   },
   {
    "number": "10",

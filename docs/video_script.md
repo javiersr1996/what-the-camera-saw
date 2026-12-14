@@ -9,7 +9,7 @@ syntax of `README.src.json`, one backticked citation per number, in order.
 and checks every number of the Sentence column against its citation; the other columns are not
 checked.
 
-**383 spoken words, 153 s at 150 words per minute**; the margin to three minutes is for the
+**386 spoken words, 154 s at 150 words per minute**; the margin to three minutes is for the
 pauses between sentences and a slower narrator.
 
 Rows 1 to 5, the problem; 6, why; 7 and 8, what; 9 to 13, how; 14 to 18, the results (16 and 17,
@@ -45,7 +45,7 @@ second 3.0 and `reports/clip/clip_still.png` is that frame) and figure 1 is
 | 20 | 2:00 to 2:05 | Typographic card: what killed it | My own rule killed it: the ball's advance already differed before the reception. |  |
 | 21 | 2:05 to 2:10 | Typographic card: the implication for an analyst | What this means for an analyst: keep the fill-in, don't filter it out, |  |
 | 22 | 2:10 to 2:13 | Typographic card: the recommendation, the tag | and report each metric with its tag. |  |
-| 23 | 2:13 to 2:18 | Typographic card: comparing teams (`reports/ranking.json`, exploratory, the calibration matches: `metrics.line_height_m.summary.spearman` and, on the card, `metrics.block_length_m.summary.v1_confirms_v0` of `matches`) | To compare teams, line depth works either way; block compactness needs the fill-in. |  |
-| 24 | 2:18 to 2:24 | Typographic card: open source, the licence and the two scripts that check the numbers | It is all open source under MIT, and a script checks the numbers you just heard. |  |
-| 25 | 2:24 to 2:30 | Typographic card: the open-source potential, a metric is a function | A metric is just a function: plug in your own and get its tag. |  |
-| 26 | 2:30 to 2:33 | Card: the call to action, the repo URL, "Code and protocol under MIT", "Presented by" and the author, the data's name | Clone it, run one match, tag your metrics. |  |
+| 23 | 2:13 to 2:19 | Typographic card: comparing teams (`reports/ranking.json`, exploratory, the calibration matches: `metrics.line_height_m.summary.spearman` and, on the card, `summary.v1_confirms_v0` of `matches` for block length and line depth) | To compare teams, line depth mostly survives the filter; block compactness, seen whole, cannot rank them. |  |
+| 24 | 2:19 to 2:26 | Typographic card: open source, the licence and the two scripts that check the numbers | It is all open source under MIT, and a script checks the numbers you just heard. |  |
+| 25 | 2:26 to 2:31 | Typographic card: the open-source potential, a metric is a function | A metric is just a function: plug in your own and get its tag. |  |
+| 26 | 2:31 to 2:34 | Card: the call to action, the repo URL, "Code and protocol under MIT", "Presented by" and the author, the data's name | Clone it, run one match, tag your metrics. |  |

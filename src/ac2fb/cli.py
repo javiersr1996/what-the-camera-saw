@@ -204,7 +204,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     figs = commands.add_parser(
         "figures",
-        help="draw the two figures of the README from reports/ into reports/figures/",
+        help="draw the README figure and figure 2 (layer 3) from reports/ into reports/figures/",
         description=(
             "Figure 1 (layer 2, the 20 matches) and figure 2 (layer 3, calibration: it died "
             "before any held-out reading), each an SVG and a sidecar JSON with every plotted "
