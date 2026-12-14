@@ -27,7 +27,7 @@ from ac2fb.protocol.data import (
     load_split,
     read_heldout,
 )
-from ac2fb.reliability import amputate, cadence, report, situation, table
+from ac2fb.reliability import amputate, cadence, report, situation, strict, table
 from ac2fb.reliability.cadence import write_cadence_report
 from ac2fb.reliability.long import write_long
 from ac2fb.reliability.match import load_match
@@ -148,6 +148,32 @@ def build_parser() -> argparse.ArgumentParser:
         help="where situation.json goes, or is read from with --check (default: reports/)",
     )
     situation_parser.add_argument(
+        "--check", action="store_true", help="compare the file with a recomputation, write nothing"
+    )
+    strict_parser = commands.add_parser(
+        "strict",
+        help="write reports/strict.json: V1 minus V0 when V1 checks the carrier or all defenders",
+        description=(
+            "Layer 2, exploratory and not pre-registered, calibration only: per metric and "
+            "match, V1 minus V0 when the same value on the same units must also have the carrier "
+            "seen whole (carrier), and every defender listed in the window too (strict), beside "
+            "the official V1, read against the match's amputation error (reports/amputation.csv, "
+            "read from --reports-dir). Reads through the guarded door, so a held-out match is "
+            "refused. Without --match, the calibration matches. --check recomputes the report and "
+            "compares every value with the file, and says how many it verified (exit 1 if any "
+            "differs); it writes nothing."
+        ),
+    )
+    strict_parser.add_argument(
+        "--match", type=int, action="append", metavar="ID", help="native match id (repeatable)"
+    )
+    strict_parser.add_argument(
+        "--reports-dir",
+        type=Path,
+        default=_REPORTS,
+        help="where strict.json goes, or is read from with --check (default: reports/)",
+    )
+    strict_parser.add_argument(
         "--check", action="store_true", help="compare the file with a recomputation, write nothing"
     )
     figs = commands.add_parser(
@@ -708,6 +734,28 @@ def _situation(match_ids: Sequence[int] | None, reports_dir: Path, do_check: boo
     return _verdict("situation", result, ids, why=why)
 
 
+def _strict(match_ids: Sequence[int] | None, reports_dir: Path, do_check: bool) -> int:
+    ids = list(match_ids) if match_ids else list(load_split().calibration)
+    amputation = _committed(reports_dir / strict.AMPUTATION_NAME)
+    if amputation is None:
+        print(
+            f"refused: {strict.AMPUTATION_NAME} not found in {reports_dir}: no fill error to "
+            "compare with",
+            file=sys.stderr,
+        )
+        return 2
+    try:
+        if not do_check:
+            print(f"wrote {strict.write_report(ids, amputation, reports_dir)}")
+            return 0
+        result = strict.check(ids, _committed(reports_dir / strict.REPORT_NAME), amputation)
+    except HeldOutLocked as exc:
+        print(f"refused: {exc}", file=sys.stderr)
+        return 2
+    why = "calibration only by design: the held-out was read once, for layer 2, and stays shut"
+    return _verdict("strict", result, ids, why=why)
+
+
 def _figures(reports_dir: Path, out_dir: Path, do_check: bool) -> int:
     sources = {name: _committed(reports_dir / name) for name in figures.INPUTS}
     absent = [name for name, content in sources.items() if content is None]
@@ -797,6 +845,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _amputation(args.match, args.reports_dir, args.check)
     if args.command == "situation":
         return _situation(args.match, args.reports_dir, args.check)
+    if args.command == "strict":
+        return _strict(args.match, args.reports_dir, args.check)
     if args.command == "figures":
         return _figures(args.reports_dir, args.out_dir or args.reports_dir / "figures", args.check)
     if args.command == "clip":

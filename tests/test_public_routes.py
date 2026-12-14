@@ -63,6 +63,7 @@ from ac2fb.reliability import (
     report,
     runs,
     situation,
+    strict,
     table,
     visibility,
 )
@@ -199,7 +200,8 @@ def check_command(command: str, report_name: str) -> Callable[[int], pa.Table]:
 
     The file must exist: without one the check stops before it reads any match. ``power`` reads
     the probe verdicts beside the file, so the three committed probe reports are copied there;
-    ``situation`` refuses without the fill check's errors, so ``amputation.csv`` is copied too.
+    ``situation`` and ``strict`` refuse without the fill check's errors, so ``amputation.csv`` is
+    copied too.
     """
 
     def route(m: int) -> pa.Table:
@@ -254,6 +256,21 @@ def situation_command(m: int) -> pa.Table:
     err = io.StringIO()
     with contextlib.redirect_stderr(err), contextlib.redirect_stdout(io.StringIO()):
         code = cli.main(["situation", "--match", str(m), "--reports-dir", OUT])
+    if code == 2 and "held-out" in err.getvalue():
+        raise HeldOutLocked(err.getvalue())
+    assert code == 0, err.getvalue()
+    return served(m, True)
+
+
+def strict_command(m: int) -> pa.Table:
+    """The ``strict`` command for one match: exit 2 and a refusal on stderr is a refusal.
+
+    It refuses without the fill check's errors before it reads any match, so they are put beside.
+    """
+    (Path(OUT) / "amputation.csv").write_bytes((REPORTS / "amputation.csv").read_bytes())
+    err = io.StringIO()
+    with contextlib.redirect_stderr(err), contextlib.redirect_stdout(io.StringIO()):
+        code = cli.main(["strict", "--match", str(m), "--reports-dir", OUT])
     if code == 2 and "held-out" in err.getvalue():
         raise HeldOutLocked(err.getvalue())
     assert code == 0, err.getvalue()
@@ -1041,6 +1058,28 @@ FUNCTION_ROUTES: dict[str, Route] = {
     "ac2fb.reliability.situation.check": by_match(
         lambda m: served(m, situation.check([m], b"{}", None).values == 0)
     ),
+    "ac2fb.reliability.strict.extended": without_match(
+        lambda: strict.extended(
+            "nearest_rival_m",
+            "strict",
+            Reading(1.0, (1,)),
+            one_player_window(),
+            match_module.Event("player_possession", None, 0, 0, 1, 2, 1),
+        )
+    ),
+    "ac2fb.reliability.strict.report_of": without_match(lambda: strict.report_of({}, {})),
+    "ac2fb.reliability.strict.collect": by_match(
+        lambda m: served(m, bool(strict.collect(loaded(m), long_of(m))))
+    ),
+    "ac2fb.reliability.strict.strict_report": by_match(
+        lambda m: served(m, "metrics" in strict.strict_report([m], None))
+    ),
+    "ac2fb.reliability.strict.write_report": by_match(
+        lambda m: served(m, strict.write_report([m], None, Path(OUT)).is_file())
+    ),
+    "ac2fb.reliability.strict.check": by_match(
+        lambda m: served(m, strict.check([m], b"{}", None).values == 0)
+    ),
     "ac2fb.reliability.sensitivity.sensitivity": by_match(
         lambda m: served(m, m in sensitivity(one_unit, long_of(m)))
     ),
@@ -1080,6 +1119,7 @@ CLI_ROUTES: dict[tuple[str, ...], Route] = {
     ("reliability",): by_match(reliability_command),
     ("amputation",): by_match(amputation_command),
     ("situation",): by_match(situation_command, check_command("situation", "situation.json")),
+    ("strict",): by_match(strict_command, check_command("strict", "strict.json")),
     ("cadence",): by_match(cadence_command, check_command("cadence", "probe_cadence.json")),
     ("s1",): by_match(s1_command, check_command("s1", "probe_s1.json")),
     ("s2",): by_match(s2_command, check_command("s2", "probe_s2.json")),

@@ -1,0 +1,1990 @@
+{
+  "about": "Strict V1 check, exploratory and not pre-registered, calibration matches only. The official V1 keeps a unit when the players that fix the metric's value were listed and detected in every frame of its window; here the same value on the same units is kept by the same rule with more players (variants). n0 and v0 are V0's units and mean, the same in every variant; n1 and v1 those of V1; shift = v1 - v0; fill_error is the match's mean absolute amputation error on all gaps (amputation.csv, band all) and outside_fill_error whether |shift| exceeds it; unlisted_at_t counts the units with a defender listed in the window and not at its last frame. Summary ranges and counts are over matches, per variant; n1_below_10 lists the matches whose V1 has fewer than 10 units.",
+  "metrics": {
+    "block_area_m2": {
+      "matches": {
+        "1874553": {
+          "carrier": {
+            "n1": 14,
+            "outside_fill_error": true,
+            "shift": -1364.191323,
+            "v1": 617.033307
+          },
+          "fill_error": 142.1708,
+          "n0": 405,
+          "official": {
+            "n1": 14,
+            "outside_fill_error": true,
+            "shift": -1364.191323,
+            "v1": 617.033307
+          },
+          "strict": {
+            "n1": 7,
+            "outside_fill_error": true,
+            "shift": -1196.158731,
+            "v1": 785.0659
+          },
+          "unlisted_at_t": 0,
+          "v0": 1981.224631
+        },
+        "1886347": {
+          "carrier": {
+            "n1": 16,
+            "outside_fill_error": true,
+            "shift": -1294.155973,
+            "v1": 541.554588
+          },
+          "fill_error": 42.855204,
+          "n0": 432,
+          "official": {
+            "n1": 16,
+            "outside_fill_error": true,
+            "shift": -1294.155973,
+            "v1": 541.554588
+          },
+          "strict": {
+            "n1": 9,
+            "outside_fill_error": true,
+            "shift": -1232.700072,
+            "v1": 603.010489
+          },
+          "unlisted_at_t": 0,
+          "v0": 1835.71056
+        },
+        "1925299": {
+          "carrier": {
+            "n1": 30,
+            "outside_fill_error": true,
+            "shift": -807.194915,
+            "v1": 957.382297
+          },
+          "fill_error": 71.076763,
+          "n0": 459,
+          "official": {
+            "n1": 30,
+            "outside_fill_error": true,
+            "shift": -807.194915,
+            "v1": 957.382297
+          },
+          "strict": {
+            "n1": 21,
+            "outside_fill_error": true,
+            "shift": -648.601117,
+            "v1": 1115.976095
+          },
+          "unlisted_at_t": 0,
+          "v0": 1764.577212
+        },
+        "1959846": {
+          "carrier": {
+            "n1": 39,
+            "outside_fill_error": true,
+            "shift": -1105.310916,
+            "v1": 785.657246
+          },
+          "fill_error": 113.88032,
+          "n0": 452,
+          "official": {
+            "n1": 39,
+            "outside_fill_error": true,
+            "shift": -1105.310916,
+            "v1": 785.657246
+          },
+          "strict": {
+            "n1": 23,
+            "outside_fill_error": true,
+            "shift": -754.897175,
+            "v1": 1136.070987
+          },
+          "unlisted_at_t": 0,
+          "v0": 1890.968162
+        },
+        "1996435": {
+          "carrier": {
+            "n1": 30,
+            "outside_fill_error": true,
+            "shift": -1083.708483,
+            "v1": 853.4923
+          },
+          "fill_error": 93.816864,
+          "n0": 423,
+          "official": {
+            "n1": 30,
+            "outside_fill_error": true,
+            "shift": -1083.708483,
+            "v1": 853.4923
+          },
+          "strict": {
+            "n1": 19,
+            "outside_fill_error": true,
+            "shift": -874.108093,
+            "v1": 1063.092689
+          },
+          "unlisted_at_t": 0,
+          "v0": 1937.200783
+        },
+        "1996436": {
+          "carrier": {
+            "n1": 14,
+            "outside_fill_error": true,
+            "shift": -1327.284351,
+            "v1": 467.292729
+          },
+          "fill_error": 186.666722,
+          "n0": 374,
+          "official": {
+            "n1": 14,
+            "outside_fill_error": true,
+            "shift": -1327.284351,
+            "v1": 467.292729
+          },
+          "strict": {
+            "n1": 3,
+            "outside_fill_error": true,
+            "shift": -1021.080246,
+            "v1": 773.496833
+          },
+          "unlisted_at_t": 0,
+          "v0": 1794.57708
+        },
+        "2007448": {
+          "carrier": {
+            "n1": 22,
+            "outside_fill_error": true,
+            "shift": -1272.881746,
+            "v1": 593.097223
+          },
+          "fill_error": 246.215637,
+          "n0": 404,
+          "official": {
+            "n1": 22,
+            "outside_fill_error": true,
+            "shift": -1272.881746,
+            "v1": 593.097223
+          },
+          "strict": {
+            "n1": 11,
+            "outside_fill_error": true,
+            "shift": -1134.120596,
+            "v1": 731.858373
+          },
+          "unlisted_at_t": 0,
+          "v0": 1865.978969
+        },
+        "2010085": {
+          "carrier": {
+            "n1": 27,
+            "outside_fill_error": true,
+            "shift": -1011.559161,
+            "v1": 900.859837
+          },
+          "fill_error": 155.379278,
+          "n0": 412,
+          "official": {
+            "n1": 27,
+            "outside_fill_error": true,
+            "shift": -1011.559161,
+            "v1": 900.859837
+          },
+          "strict": {
+            "n1": 17,
+            "outside_fill_error": true,
+            "shift": -765.911481,
+            "v1": 1146.507518
+          },
+          "unlisted_at_t": 0,
+          "v0": 1912.418998
+        },
+        "2011166": {
+          "carrier": {
+            "n1": 16,
+            "outside_fill_error": true,
+            "shift": -1294.140204,
+            "v1": 504.884163
+          },
+          "fill_error": 123.873169,
+          "n0": 416,
+          "official": {
+            "n1": 16,
+            "outside_fill_error": true,
+            "shift": -1294.140204,
+            "v1": 504.884163
+          },
+          "strict": {
+            "n1": 5,
+            "outside_fill_error": true,
+            "shift": -939.334067,
+            "v1": 859.6903
+          },
+          "unlisted_at_t": 0,
+          "v0": 1799.024367
+        },
+        "2015213": {
+          "carrier": {
+            "n1": 18,
+            "outside_fill_error": true,
+            "shift": -993.582171,
+            "v1": 948.867028
+          },
+          "fill_error": 239.354762,
+          "n0": 473,
+          "official": {
+            "n1": 18,
+            "outside_fill_error": true,
+            "shift": -993.582171,
+            "v1": 948.867028
+          },
+          "strict": {
+            "n1": 4,
+            "outside_fill_error": true,
+            "shift": -687.408274,
+            "v1": 1255.040925
+          },
+          "unlisted_at_t": 0,
+          "v0": 1942.449199
+        }
+      },
+      "summary": {
+        "carrier": {
+          "kept_share_max": 0.086283,
+          "kept_share_min": 0.034568,
+          "matches": 10,
+          "n1_below_10": [],
+          "n1_max": 39,
+          "n1_min": 14,
+          "outside_fill_error": 10,
+          "shift_max": -807.194915,
+          "shift_min": -1364.191323
+        },
+        "official": {
+          "kept_share_max": 0.086283,
+          "kept_share_min": 0.034568,
+          "matches": 10,
+          "n1_below_10": [],
+          "n1_max": 39,
+          "n1_min": 14,
+          "outside_fill_error": 10,
+          "shift_max": -807.194915,
+          "shift_min": -1364.191323
+        },
+        "strict": {
+          "kept_share_max": 0.050885,
+          "kept_share_min": 0.008021,
+          "matches": 10,
+          "n1_below_10": [
+            "1874553",
+            "1886347",
+            "1996436",
+            "2011166",
+            "2015213"
+          ],
+          "n1_max": 23,
+          "n1_min": 3,
+          "outside_fill_error": 10,
+          "shift_max": -648.601117,
+          "shift_min": -1232.700072
+        }
+      }
+    },
+    "block_length_m": {
+      "matches": {
+        "1874553": {
+          "carrier": {
+            "n1": 17,
+            "outside_fill_error": true,
+            "shift": -30.119952,
+            "v1": 21.833529
+          },
+          "fill_error": 4.256289,
+          "n0": 405,
+          "official": {
+            "n1": 17,
+            "outside_fill_error": true,
+            "shift": -30.119952,
+            "v1": 21.833529
+          },
+          "strict": {
+            "n1": 7,
+            "outside_fill_error": true,
+            "shift": -25.037767,
+            "v1": 26.915714
+          },
+          "unlisted_at_t": 0,
+          "v0": 51.953481
+        },
+        "1886347": {
+          "carrier": {
+            "n1": 17,
+            "outside_fill_error": true,
+            "shift": -32.30547,
+            "v1": 18.775294
+          },
+          "fill_error": 1.408225,
+          "n0": 432,
+          "official": {
+            "n1": 17,
+            "outside_fill_error": true,
+            "shift": -32.30547,
+            "v1": 18.775294
+          },
+          "strict": {
+            "n1": 9,
+            "outside_fill_error": true,
+            "shift": -29.544097,
+            "v1": 21.536667
+          },
+          "unlisted_at_t": 0,
+          "v0": 51.080764
+        },
+        "1925299": {
+          "carrier": {
+            "n1": 32,
+            "outside_fill_error": true,
+            "shift": -23.13367,
+            "v1": 28.456875
+          },
+          "fill_error": 2.65506,
+          "n0": 459,
+          "official": {
+            "n1": 32,
+            "outside_fill_error": true,
+            "shift": -23.13367,
+            "v1": 28.456875
+          },
+          "strict": {
+            "n1": 21,
+            "outside_fill_error": true,
+            "shift": -17.942926,
+            "v1": 33.647619
+          },
+          "unlisted_at_t": 0,
+          "v0": 51.590545
+        },
+        "1959846": {
+          "carrier": {
+            "n1": 43,
+            "outside_fill_error": true,
+            "shift": -27.27531,
+            "v1": 23.239535
+          },
+          "fill_error": 1.24365,
+          "n0": 452,
+          "official": {
+            "n1": 43,
+            "outside_fill_error": true,
+            "shift": -27.27531,
+            "v1": 23.239535
+          },
+          "strict": {
+            "n1": 23,
+            "outside_fill_error": true,
+            "shift": -19.224845,
+            "v1": 31.29
+          },
+          "unlisted_at_t": 0,
+          "v0": 50.514845
+        },
+        "1996435": {
+          "carrier": {
+            "n1": 31,
+            "outside_fill_error": true,
+            "shift": -25.308273,
+            "v1": 27.459032
+          },
+          "fill_error": 1.168331,
+          "n0": 423,
+          "official": {
+            "n1": 31,
+            "outside_fill_error": true,
+            "shift": -25.308273,
+            "v1": 27.459032
+          },
+          "strict": {
+            "n1": 19,
+            "outside_fill_error": true,
+            "shift": -20.698358,
+            "v1": 32.068947
+          },
+          "unlisted_at_t": 0,
+          "v0": 52.767305
+        },
+        "1996436": {
+          "carrier": {
+            "n1": 15,
+            "outside_fill_error": true,
+            "shift": -30.97254,
+            "v1": 19.62
+          },
+          "fill_error": 5.062913,
+          "n0": 374,
+          "official": {
+            "n1": 15,
+            "outside_fill_error": true,
+            "shift": -30.97254,
+            "v1": 19.62
+          },
+          "strict": {
+            "n1": 3,
+            "outside_fill_error": true,
+            "shift": -27.089207,
+            "v1": 23.503333
+          },
+          "unlisted_at_t": 0,
+          "v0": 50.59254
+        },
+        "2007448": {
+          "carrier": {
+            "n1": 23,
+            "outside_fill_error": true,
+            "shift": -31.845601,
+            "v1": 19.758261
+          },
+          "fill_error": 4.109694,
+          "n0": 404,
+          "official": {
+            "n1": 23,
+            "outside_fill_error": true,
+            "shift": -31.845601,
+            "v1": 19.758261
+          },
+          "strict": {
+            "n1": 11,
+            "outside_fill_error": true,
+            "shift": -28.029316,
+            "v1": 23.574545
+          },
+          "unlisted_at_t": 0,
+          "v0": 51.603861
+        },
+        "2010085": {
+          "carrier": {
+            "n1": 29,
+            "outside_fill_error": true,
+            "shift": -21.760764,
+            "v1": 29.455862
+          },
+          "fill_error": 2.784771,
+          "n0": 412,
+          "official": {
+            "n1": 29,
+            "outside_fill_error": true,
+            "shift": -21.760764,
+            "v1": 29.455862
+          },
+          "strict": {
+            "n1": 17,
+            "outside_fill_error": true,
+            "shift": -15.248391,
+            "v1": 35.968235
+          },
+          "unlisted_at_t": 0,
+          "v0": 51.216626
+        },
+        "2011166": {
+          "carrier": {
+            "n1": 18,
+            "outside_fill_error": true,
+            "shift": -34.525347,
+            "v1": 17.767778
+          },
+          "fill_error": 3.931689,
+          "n0": 416,
+          "official": {
+            "n1": 18,
+            "outside_fill_error": true,
+            "shift": -34.525347,
+            "v1": 17.767778
+          },
+          "strict": {
+            "n1": 5,
+            "outside_fill_error": true,
+            "shift": -25.535125,
+            "v1": 26.758
+          },
+          "unlisted_at_t": 0,
+          "v0": 52.293125
+        },
+        "2015213": {
+          "carrier": {
+            "n1": 23,
+            "outside_fill_error": true,
+            "shift": -23.176331,
+            "v1": 30.103478
+          },
+          "fill_error": 2.280847,
+          "n0": 473,
+          "official": {
+            "n1": 23,
+            "outside_fill_error": true,
+            "shift": -23.176331,
+            "v1": 30.103478
+          },
+          "strict": {
+            "n1": 4,
+            "outside_fill_error": true,
+            "shift": -15.42231,
+            "v1": 37.8575
+          },
+          "unlisted_at_t": 0,
+          "v0": 53.27981
+        }
+      },
+      "summary": {
+        "carrier": {
+          "kept_share_max": 0.095133,
+          "kept_share_min": 0.039352,
+          "matches": 10,
+          "n1_below_10": [],
+          "n1_max": 43,
+          "n1_min": 15,
+          "outside_fill_error": 10,
+          "shift_max": -21.760764,
+          "shift_min": -34.525347
+        },
+        "official": {
+          "kept_share_max": 0.095133,
+          "kept_share_min": 0.039352,
+          "matches": 10,
+          "n1_below_10": [],
+          "n1_max": 43,
+          "n1_min": 15,
+          "outside_fill_error": 10,
+          "shift_max": -21.760764,
+          "shift_min": -34.525347
+        },
+        "strict": {
+          "kept_share_max": 0.050885,
+          "kept_share_min": 0.008021,
+          "matches": 10,
+          "n1_below_10": [
+            "1874553",
+            "1886347",
+            "1996436",
+            "2011166",
+            "2015213"
+          ],
+          "n1_max": 23,
+          "n1_min": 3,
+          "outside_fill_error": 10,
+          "shift_max": -15.248391,
+          "shift_min": -29.544097
+        }
+      }
+    },
+    "block_width_m": {
+      "matches": {
+        "1874553": {
+          "carrier": {
+            "n1": 155,
+            "outside_fill_error": false,
+            "shift": -0.928909,
+            "v1": 36.394968
+          },
+          "fill_error": 2.83889,
+          "n0": 405,
+          "official": {
+            "n1": 155,
+            "outside_fill_error": false,
+            "shift": -0.928909,
+            "v1": 36.394968
+          },
+          "strict": {
+            "n1": 7,
+            "outside_fill_error": true,
+            "shift": -9.553877,
+            "v1": 27.77
+          },
+          "unlisted_at_t": 0,
+          "v0": 37.323877
+        },
+        "1886347": {
+          "carrier": {
+            "n1": 244,
+            "outside_fill_error": false,
+            "shift": -0.066425,
+            "v1": 35.371885
+          },
+          "fill_error": 2.25951,
+          "n0": 432,
+          "official": {
+            "n1": 244,
+            "outside_fill_error": false,
+            "shift": -0.066425,
+            "v1": 35.371885
+          },
+          "strict": {
+            "n1": 9,
+            "outside_fill_error": true,
+            "shift": -7.599421,
+            "v1": 27.838889
+          },
+          "unlisted_at_t": 0,
+          "v0": 35.43831
+        },
+        "1925299": {
+          "carrier": {
+            "n1": 177,
+            "outside_fill_error": false,
+            "shift": -1.139361,
+            "v1": 32.490508
+          },
+          "fill_error": 2.2177,
+          "n0": 459,
+          "official": {
+            "n1": 177,
+            "outside_fill_error": false,
+            "shift": -1.139361,
+            "v1": 32.490508
+          },
+          "strict": {
+            "n1": 21,
+            "outside_fill_error": false,
+            "shift": -1.536536,
+            "v1": 32.093333
+          },
+          "unlisted_at_t": 0,
+          "v0": 33.629869
+        },
+        "1959846": {
+          "carrier": {
+            "n1": 189,
+            "outside_fill_error": false,
+            "shift": -1.156274,
+            "v1": 35.408571
+          },
+          "fill_error": 1.956139,
+          "n0": 452,
+          "official": {
+            "n1": 189,
+            "outside_fill_error": false,
+            "shift": -1.156274,
+            "v1": 35.408571
+          },
+          "strict": {
+            "n1": 23,
+            "outside_fill_error": false,
+            "shift": -1.75441,
+            "v1": 34.810435
+          },
+          "unlisted_at_t": 0,
+          "v0": 36.564845
+        },
+        "1996435": {
+          "carrier": {
+            "n1": 249,
+            "outside_fill_error": false,
+            "shift": -0.964137,
+            "v1": 35.13
+          },
+          "fill_error": 1.870115,
+          "n0": 423,
+          "official": {
+            "n1": 249,
+            "outside_fill_error": false,
+            "shift": -0.964137,
+            "v1": 35.13
+          },
+          "strict": {
+            "n1": 19,
+            "outside_fill_error": true,
+            "shift": -4.516242,
+            "v1": 31.577895
+          },
+          "unlisted_at_t": 0,
+          "v0": 36.094137
+        },
+        "1996436": {
+          "carrier": {
+            "n1": 214,
+            "outside_fill_error": false,
+            "shift": 0.707168,
+            "v1": 35.473505
+          },
+          "fill_error": 2.116378,
+          "n0": 374,
+          "official": {
+            "n1": 214,
+            "outside_fill_error": false,
+            "shift": 0.707168,
+            "v1": 35.473505
+          },
+          "strict": {
+            "n1": 3,
+            "outside_fill_error": true,
+            "shift": -2.626337,
+            "v1": 32.14
+          },
+          "unlisted_at_t": 0,
+          "v0": 34.766337
+        },
+        "2007448": {
+          "carrier": {
+            "n1": 156,
+            "outside_fill_error": false,
+            "shift": -0.727744,
+            "v1": 34.496538
+          },
+          "fill_error": 2.417948,
+          "n0": 404,
+          "official": {
+            "n1": 156,
+            "outside_fill_error": false,
+            "shift": -0.727744,
+            "v1": 34.496538
+          },
+          "strict": {
+            "n1": 11,
+            "outside_fill_error": true,
+            "shift": -7.015191,
+            "v1": 28.209091
+          },
+          "unlisted_at_t": 0,
+          "v0": 35.224282
+        },
+        "2010085": {
+          "carrier": {
+            "n1": 137,
+            "outside_fill_error": false,
+            "shift": -2.64587,
+            "v1": 34.27146
+          },
+          "fill_error": 2.81763,
+          "n0": 412,
+          "official": {
+            "n1": 137,
+            "outside_fill_error": false,
+            "shift": -2.64587,
+            "v1": 34.27146
+          },
+          "strict": {
+            "n1": 17,
+            "outside_fill_error": true,
+            "shift": -5.621448,
+            "v1": 31.295882
+          },
+          "unlisted_at_t": 0,
+          "v0": 36.91733
+        },
+        "2011166": {
+          "carrier": {
+            "n1": 137,
+            "outside_fill_error": false,
+            "shift": 0.325637,
+            "v1": 33.954964
+          },
+          "fill_error": 2.521852,
+          "n0": 416,
+          "official": {
+            "n1": 137,
+            "outside_fill_error": false,
+            "shift": 0.325637,
+            "v1": 33.954964
+          },
+          "strict": {
+            "n1": 5,
+            "outside_fill_error": false,
+            "shift": -2.143327,
+            "v1": 31.486
+          },
+          "unlisted_at_t": 0,
+          "v0": 33.629327
+        },
+        "2015213": {
+          "carrier": {
+            "n1": 195,
+            "outside_fill_error": false,
+            "shift": 0.512721,
+            "v1": 36.522974
+          },
+          "fill_error": 3.316264,
+          "n0": 473,
+          "official": {
+            "n1": 195,
+            "outside_fill_error": false,
+            "shift": 0.512721,
+            "v1": 36.522974
+          },
+          "strict": {
+            "n1": 4,
+            "outside_fill_error": false,
+            "shift": -3.065254,
+            "v1": 32.945
+          },
+          "unlisted_at_t": 0,
+          "v0": 36.010254
+        }
+      },
+      "summary": {
+        "carrier": {
+          "kept_share_max": 0.588652,
+          "kept_share_min": 0.329327,
+          "matches": 10,
+          "n1_below_10": [],
+          "n1_max": 249,
+          "n1_min": 137,
+          "outside_fill_error": 0,
+          "shift_max": 0.707168,
+          "shift_min": -2.64587
+        },
+        "official": {
+          "kept_share_max": 0.588652,
+          "kept_share_min": 0.329327,
+          "matches": 10,
+          "n1_below_10": [],
+          "n1_max": 249,
+          "n1_min": 137,
+          "outside_fill_error": 0,
+          "shift_max": 0.707168,
+          "shift_min": -2.64587
+        },
+        "strict": {
+          "kept_share_max": 0.050885,
+          "kept_share_min": 0.008021,
+          "matches": 10,
+          "n1_below_10": [
+            "1874553",
+            "1886347",
+            "1996436",
+            "2011166",
+            "2015213"
+          ],
+          "n1_max": 23,
+          "n1_min": 3,
+          "outside_fill_error": 6,
+          "shift_max": -1.536536,
+          "shift_min": -9.553877
+        }
+      }
+    },
+    "line_height_m": {
+      "matches": {
+        "1874553": {
+          "carrier": {
+            "n1": 300,
+            "outside_fill_error": true,
+            "shift": 10.048913,
+            "v1": 26.746675
+          },
+          "fill_error": 0.850652,
+          "n0": 956,
+          "official": {
+            "n1": 303,
+            "outside_fill_error": true,
+            "shift": 10.030473,
+            "v1": 26.728234
+          },
+          "strict": {
+            "n1": 32,
+            "outside_fill_error": true,
+            "shift": 22.110442,
+            "v1": 38.808203
+          },
+          "unlisted_at_t": 0,
+          "v0": 16.697762
+        },
+        "1886347": {
+          "carrier": {
+            "n1": 354,
+            "outside_fill_error": true,
+            "shift": 11.972549,
+            "v1": 27.626589
+          },
+          "fill_error": 0.870234,
+          "n0": 987,
+          "official": {
+            "n1": 360,
+            "outside_fill_error": true,
+            "shift": 12.078411,
+            "v1": 27.732451
+          },
+          "strict": {
+            "n1": 41,
+            "outside_fill_error": true,
+            "shift": 22.974862,
+            "v1": 38.628902
+          },
+          "unlisted_at_t": 0,
+          "v0": 15.65404
+        },
+        "1925299": {
+          "carrier": {
+            "n1": 345,
+            "outside_fill_error": true,
+            "shift": 11.760497,
+            "v1": 30.223094
+          },
+          "fill_error": 0.881163,
+          "n0": 1050,
+          "official": {
+            "n1": 352,
+            "outside_fill_error": true,
+            "shift": 11.751515,
+            "v1": 30.214112
+          },
+          "strict": {
+            "n1": 83,
+            "outside_fill_error": true,
+            "shift": 18.858276,
+            "v1": 37.320873
+          },
+          "unlisted_at_t": 0,
+          "v0": 18.462598
+        },
+        "1959846": {
+          "carrier": {
+            "n1": 329,
+            "outside_fill_error": true,
+            "shift": 11.528162,
+            "v1": 28.0294
+          },
+          "fill_error": 0.844077,
+          "n0": 945,
+          "official": {
+            "n1": 331,
+            "outside_fill_error": true,
+            "shift": 11.521186,
+            "v1": 28.022424
+          },
+          "strict": {
+            "n1": 48,
+            "outside_fill_error": true,
+            "shift": 17.055429,
+            "v1": 33.556667
+          },
+          "unlisted_at_t": 0,
+          "v0": 16.501238
+        },
+        "1996435": {
+          "carrier": {
+            "n1": 553,
+            "outside_fill_error": true,
+            "shift": 8.835284,
+            "v1": 24.737676
+          },
+          "fill_error": 0.93175,
+          "n0": 997,
+          "official": {
+            "n1": 559,
+            "outside_fill_error": true,
+            "shift": 8.65416,
+            "v1": 24.556552
+          },
+          "strict": {
+            "n1": 49,
+            "outside_fill_error": true,
+            "shift": 19.040567,
+            "v1": 34.942959
+          },
+          "unlisted_at_t": 0,
+          "v0": 15.902392
+        },
+        "1996436": {
+          "carrier": {
+            "n1": 351,
+            "outside_fill_error": true,
+            "shift": 10.651912,
+            "v1": 27.919259
+          },
+          "fill_error": 1.000244,
+          "n0": 785,
+          "official": {
+            "n1": 353,
+            "outside_fill_error": true,
+            "shift": 10.661782,
+            "v1": 27.929129
+          },
+          "strict": {
+            "n1": 17,
+            "outside_fill_error": true,
+            "shift": 24.304565,
+            "v1": 41.571912
+          },
+          "unlisted_at_t": 0,
+          "v0": 17.267347
+        },
+        "2007448": {
+          "carrier": {
+            "n1": 256,
+            "outside_fill_error": true,
+            "shift": 12.693583,
+            "v1": 30.846797
+          },
+          "fill_error": 0.899899,
+          "n0": 862,
+          "official": {
+            "n1": 258,
+            "outside_fill_error": true,
+            "shift": 12.688288,
+            "v1": 30.841502
+          },
+          "strict": {
+            "n1": 43,
+            "outside_fill_error": true,
+            "shift": 20.256031,
+            "v1": 38.409244
+          },
+          "unlisted_at_t": 0,
+          "v0": 18.153213
+        },
+        "2010085": {
+          "carrier": {
+            "n1": 236,
+            "outside_fill_error": true,
+            "shift": 9.992613,
+            "v1": 28.145201
+          },
+          "fill_error": 0.787278,
+          "n0": 935,
+          "official": {
+            "n1": 238,
+            "outside_fill_error": true,
+            "shift": 9.811718,
+            "v1": 27.964307
+          },
+          "strict": {
+            "n1": 43,
+            "outside_fill_error": true,
+            "shift": 16.970551,
+            "v1": 35.12314
+          },
+          "unlisted_at_t": 0,
+          "v0": 18.152588
+        },
+        "2011166": {
+          "carrier": {
+            "n1": 224,
+            "outside_fill_error": true,
+            "shift": 13.721644,
+            "v1": 30.587065
+          },
+          "fill_error": 0.918818,
+          "n0": 755,
+          "official": {
+            "n1": 228,
+            "outside_fill_error": true,
+            "shift": 13.885161,
+            "v1": 30.750581
+          },
+          "strict": {
+            "n1": 16,
+            "outside_fill_error": true,
+            "shift": 23.599736,
+            "v1": 40.465156
+          },
+          "unlisted_at_t": 0,
+          "v0": 16.865421
+        },
+        "2015213": {
+          "carrier": {
+            "n1": 233,
+            "outside_fill_error": true,
+            "shift": 9.113324,
+            "v1": 21.828026
+          },
+          "fill_error": 1.390989,
+          "n0": 881,
+          "official": {
+            "n1": 239,
+            "outside_fill_error": true,
+            "shift": 8.954336,
+            "v1": 21.669038
+          },
+          "strict": {
+            "n1": 9,
+            "outside_fill_error": true,
+            "shift": 19.069742,
+            "v1": 31.784444
+          },
+          "unlisted_at_t": 0,
+          "v0": 12.714702
+        }
+      },
+      "summary": {
+        "carrier": {
+          "kept_share_max": 0.554664,
+          "kept_share_min": 0.252406,
+          "matches": 10,
+          "n1_below_10": [],
+          "n1_max": 553,
+          "n1_min": 224,
+          "outside_fill_error": 10,
+          "shift_max": 13.721644,
+          "shift_min": 8.835284
+        },
+        "official": {
+          "kept_share_max": 0.560682,
+          "kept_share_min": 0.254545,
+          "matches": 10,
+          "n1_below_10": [],
+          "n1_max": 559,
+          "n1_min": 228,
+          "outside_fill_error": 10,
+          "shift_max": 13.885161,
+          "shift_min": 8.65416
+        },
+        "strict": {
+          "kept_share_max": 0.079048,
+          "kept_share_min": 0.010216,
+          "matches": 10,
+          "n1_below_10": [
+            "2015213"
+          ],
+          "n1_max": 83,
+          "n1_min": 9,
+          "outside_fill_error": 10,
+          "shift_max": 24.304565,
+          "shift_min": 16.970551
+        }
+      }
+    },
+    "line_reaction_m": {
+      "matches": {
+        "1874553": {
+          "carrier": {
+            "n1": 212,
+            "outside_fill_error": true,
+            "shift": 1.423571,
+            "v1": 1.417724
+          },
+          "fill_error": 0.356872,
+          "n0": 936,
+          "official": {
+            "n1": 221,
+            "outside_fill_error": true,
+            "shift": 1.356491,
+            "v1": 1.350645
+          },
+          "strict": {
+            "n1": 25,
+            "outside_fill_error": false,
+            "shift": -0.306453,
+            "v1": -0.3123
+          },
+          "unlisted_at_t": 0,
+          "v0": -0.005847
+        },
+        "1886347": {
+          "carrier": {
+            "n1": 276,
+            "outside_fill_error": true,
+            "shift": 1.257596,
+            "v1": 1.163678
+          },
+          "fill_error": 0.367594,
+          "n0": 971,
+          "official": {
+            "n1": 301,
+            "outside_fill_error": true,
+            "shift": 1.09406,
+            "v1": 1.000141
+          },
+          "strict": {
+            "n1": 24,
+            "outside_fill_error": false,
+            "shift": 0.066939,
+            "v1": -0.026979
+          },
+          "unlisted_at_t": 0,
+          "v0": -0.093919
+        },
+        "1925299": {
+          "carrier": {
+            "n1": 253,
+            "outside_fill_error": true,
+            "shift": 1.488912,
+            "v1": 1.346374
+          },
+          "fill_error": 0.33733,
+          "n0": 1042,
+          "official": {
+            "n1": 283,
+            "outside_fill_error": true,
+            "shift": 1.401708,
+            "v1": 1.25917
+          },
+          "strict": {
+            "n1": 47,
+            "outside_fill_error": false,
+            "shift": 0.163975,
+            "v1": 0.021436
+          },
+          "unlisted_at_t": 0,
+          "v0": -0.142538
+        },
+        "1959846": {
+          "carrier": {
+            "n1": 232,
+            "outside_fill_error": true,
+            "shift": 1.273624,
+            "v1": 1.261067
+          },
+          "fill_error": 0.411965,
+          "n0": 925,
+          "official": {
+            "n1": 256,
+            "outside_fill_error": true,
+            "shift": 1.067381,
+            "v1": 1.054824
+          },
+          "strict": {
+            "n1": 24,
+            "outside_fill_error": true,
+            "shift": -0.661402,
+            "v1": -0.673958
+          },
+          "unlisted_at_t": 0,
+          "v0": -0.012557
+        },
+        "1996435": {
+          "carrier": {
+            "n1": 467,
+            "outside_fill_error": true,
+            "shift": 0.867452,
+            "v1": 0.808731
+          },
+          "fill_error": 0.348119,
+          "n0": 985,
+          "official": {
+            "n1": 498,
+            "outside_fill_error": true,
+            "shift": 0.688294,
+            "v1": 0.629573
+          },
+          "strict": {
+            "n1": 25,
+            "outside_fill_error": false,
+            "shift": -0.230479,
+            "v1": -0.2892
+          },
+          "unlisted_at_t": 0,
+          "v0": -0.058721
+        },
+        "1996436": {
+          "carrier": {
+            "n1": 275,
+            "outside_fill_error": true,
+            "shift": 0.807197,
+            "v1": 1.086345
+          },
+          "fill_error": 0.443838,
+          "n0": 775,
+          "official": {
+            "n1": 292,
+            "outside_fill_error": true,
+            "shift": 0.625321,
+            "v1": 0.904469
+          },
+          "strict": {
+            "n1": 11,
+            "outside_fill_error": false,
+            "shift": -0.362785,
+            "v1": -0.083636
+          },
+          "unlisted_at_t": 0,
+          "v0": 0.279148
+        },
+        "2007448": {
+          "carrier": {
+            "n1": 196,
+            "outside_fill_error": true,
+            "shift": 1.433982,
+            "v1": 1.265918
+          },
+          "fill_error": 0.40983,
+          "n0": 851,
+          "official": {
+            "n1": 206,
+            "outside_fill_error": true,
+            "shift": 1.36537,
+            "v1": 1.197306
+          },
+          "strict": {
+            "n1": 21,
+            "outside_fill_error": false,
+            "shift": -0.197531,
+            "v1": -0.365595
+          },
+          "unlisted_at_t": 0,
+          "v0": -0.168064
+        },
+        "2010085": {
+          "carrier": {
+            "n1": 154,
+            "outside_fill_error": true,
+            "shift": 1.516624,
+            "v1": 1.142094
+          },
+          "fill_error": 0.393484,
+          "n0": 925,
+          "official": {
+            "n1": 169,
+            "outside_fill_error": true,
+            "shift": 1.447976,
+            "v1": 1.073447
+          },
+          "strict": {
+            "n1": 21,
+            "outside_fill_error": true,
+            "shift": -0.511542,
+            "v1": -0.886071
+          },
+          "unlisted_at_t": 0,
+          "v0": -0.37453
+        },
+        "2011166": {
+          "carrier": {
+            "n1": 152,
+            "outside_fill_error": true,
+            "shift": 1.639363,
+            "v1": 1.544013
+          },
+          "fill_error": 0.451493,
+          "n0": 737,
+          "official": {
+            "n1": 169,
+            "outside_fill_error": true,
+            "shift": 1.456755,
+            "v1": 1.361405
+          },
+          "strict": {
+            "n1": 6,
+            "outside_fill_error": true,
+            "shift": -0.507151,
+            "v1": -0.6025
+          },
+          "unlisted_at_t": 0,
+          "v0": -0.095349
+        },
+        "2015213": {
+          "carrier": {
+            "n1": 159,
+            "outside_fill_error": true,
+            "shift": 1.518244,
+            "v1": 1.114119
+          },
+          "fill_error": 0.460941,
+          "n0": 868,
+          "official": {
+            "n1": 176,
+            "outside_fill_error": true,
+            "shift": 1.377335,
+            "v1": 0.97321
+          },
+          "strict": {
+            "n1": 4,
+            "outside_fill_error": true,
+            "shift": 0.917874,
+            "v1": 0.51375
+          },
+          "unlisted_at_t": 0,
+          "v0": -0.404124
+        }
+      },
+      "summary": {
+        "carrier": {
+          "kept_share_max": 0.474112,
+          "kept_share_min": 0.166486,
+          "matches": 10,
+          "n1_below_10": [],
+          "n1_max": 467,
+          "n1_min": 152,
+          "outside_fill_error": 10,
+          "shift_max": 1.639363,
+          "shift_min": 0.807197
+        },
+        "official": {
+          "kept_share_max": 0.505584,
+          "kept_share_min": 0.182703,
+          "matches": 10,
+          "n1_below_10": [],
+          "n1_max": 498,
+          "n1_min": 169,
+          "outside_fill_error": 10,
+          "shift_max": 1.456755,
+          "shift_min": 0.625321
+        },
+        "strict": {
+          "kept_share_max": 0.045106,
+          "kept_share_min": 0.004608,
+          "matches": 10,
+          "n1_below_10": [
+            "2011166",
+            "2015213"
+          ],
+          "n1_max": 47,
+          "n1_min": 4,
+          "outside_fill_error": 4,
+          "shift_max": 0.917874,
+          "shift_min": -0.661402
+        }
+      }
+    },
+    "nearest_rival_m": {
+      "matches": {
+        "1874553": {
+          "carrier": {
+            "n1": 927,
+            "outside_fill_error": false,
+            "shift": -0.174764,
+            "v1": 6.948397
+          },
+          "fill_error": 0.205047,
+          "n0": 956,
+          "official": {
+            "n1": 937,
+            "outside_fill_error": false,
+            "shift": -0.015784,
+            "v1": 7.107377
+          },
+          "strict": {
+            "n1": 32,
+            "outside_fill_error": true,
+            "shift": -1.808091,
+            "v1": 5.31507
+          },
+          "unlisted_at_t": 0,
+          "v0": 7.123161
+        },
+        "1886347": {
+          "carrier": {
+            "n1": 954,
+            "outside_fill_error": false,
+            "shift": 0.006675,
+            "v1": 6.547086
+          },
+          "fill_error": 0.415862,
+          "n0": 987,
+          "official": {
+            "n1": 962,
+            "outside_fill_error": false,
+            "shift": -0.012321,
+            "v1": 6.528091
+          },
+          "strict": {
+            "n1": 41,
+            "outside_fill_error": true,
+            "shift": -2.017711,
+            "v1": 4.522701
+          },
+          "unlisted_at_t": 0,
+          "v0": 6.540412
+        },
+        "1925299": {
+          "carrier": {
+            "n1": 988,
+            "outside_fill_error": true,
+            "shift": -0.368954,
+            "v1": 7.126992
+          },
+          "fill_error": 0.203206,
+          "n0": 1050,
+          "official": {
+            "n1": 1020,
+            "outside_fill_error": false,
+            "shift": -0.013668,
+            "v1": 7.482278
+          },
+          "strict": {
+            "n1": 83,
+            "outside_fill_error": true,
+            "shift": -2.441855,
+            "v1": 5.05409
+          },
+          "unlisted_at_t": 0,
+          "v0": 7.495946
+        },
+        "1959846": {
+          "carrier": {
+            "n1": 897,
+            "outside_fill_error": false,
+            "shift": -0.042687,
+            "v1": 6.629576
+          },
+          "fill_error": 0.310369,
+          "n0": 945,
+          "official": {
+            "n1": 899,
+            "outside_fill_error": false,
+            "shift": -0.047153,
+            "v1": 6.62511
+          },
+          "strict": {
+            "n1": 48,
+            "outside_fill_error": true,
+            "shift": -0.385931,
+            "v1": 6.286332
+          },
+          "unlisted_at_t": 0,
+          "v0": 6.672263
+        },
+        "1996435": {
+          "carrier": {
+            "n1": 967,
+            "outside_fill_error": false,
+            "shift": -0.003,
+            "v1": 6.370808
+          },
+          "fill_error": 0.262992,
+          "n0": 997,
+          "official": {
+            "n1": 977,
+            "outside_fill_error": false,
+            "shift": -0.032843,
+            "v1": 6.340964
+          },
+          "strict": {
+            "n1": 49,
+            "outside_fill_error": true,
+            "shift": -1.493666,
+            "v1": 4.880142
+          },
+          "unlisted_at_t": 0,
+          "v0": 6.373808
+        },
+        "1996436": {
+          "carrier": {
+            "n1": 760,
+            "outside_fill_error": false,
+            "shift": -0.015407,
+            "v1": 6.025052
+          },
+          "fill_error": 0.37579,
+          "n0": 785,
+          "official": {
+            "n1": 762,
+            "outside_fill_error": false,
+            "shift": -0.00835,
+            "v1": 6.032109
+          },
+          "strict": {
+            "n1": 17,
+            "outside_fill_error": true,
+            "shift": -1.654816,
+            "v1": 4.385643
+          },
+          "unlisted_at_t": 0,
+          "v0": 6.040459
+        },
+        "2007448": {
+          "carrier": {
+            "n1": 824,
+            "outside_fill_error": true,
+            "shift": -0.402453,
+            "v1": 6.569025
+          },
+          "fill_error": 0.382809,
+          "n0": 862,
+          "official": {
+            "n1": 838,
+            "outside_fill_error": false,
+            "shift": -0.146717,
+            "v1": 6.824761
+          },
+          "strict": {
+            "n1": 43,
+            "outside_fill_error": true,
+            "shift": -2.25176,
+            "v1": 4.719718
+          },
+          "unlisted_at_t": 0,
+          "v0": 6.971478
+        },
+        "2010085": {
+          "carrier": {
+            "n1": 903,
+            "outside_fill_error": false,
+            "shift": -0.116847,
+            "v1": 7.141418
+          },
+          "fill_error": 0.278968,
+          "n0": 935,
+          "official": {
+            "n1": 912,
+            "outside_fill_error": false,
+            "shift": -0.042144,
+            "v1": 7.216122
+          },
+          "strict": {
+            "n1": 43,
+            "outside_fill_error": true,
+            "shift": -1.692947,
+            "v1": 5.565318
+          },
+          "unlisted_at_t": 0,
+          "v0": 7.258266
+        },
+        "2011166": {
+          "carrier": {
+            "n1": 708,
+            "outside_fill_error": false,
+            "shift": -0.152995,
+            "v1": 5.48534
+          },
+          "fill_error": 0.324532,
+          "n0": 755,
+          "official": {
+            "n1": 721,
+            "outside_fill_error": false,
+            "shift": -0.062246,
+            "v1": 5.57609
+          },
+          "strict": {
+            "n1": 16,
+            "outside_fill_error": true,
+            "shift": -0.561444,
+            "v1": 5.076892
+          },
+          "unlisted_at_t": 0,
+          "v0": 5.638336
+        },
+        "2015213": {
+          "carrier": {
+            "n1": 816,
+            "outside_fill_error": false,
+            "shift": 0.061021,
+            "v1": 6.595402
+          },
+          "fill_error": 0.498957,
+          "n0": 881,
+          "official": {
+            "n1": 831,
+            "outside_fill_error": false,
+            "shift": 0.043775,
+            "v1": 6.578157
+          },
+          "strict": {
+            "n1": 9,
+            "outside_fill_error": false,
+            "shift": -0.455848,
+            "v1": 6.078533
+          },
+          "unlisted_at_t": 0,
+          "v0": 6.534382
+        }
+      },
+      "summary": {
+        "carrier": {
+          "kept_share_max": 0.96991,
+          "kept_share_min": 0.92622,
+          "matches": 10,
+          "n1_below_10": [],
+          "n1_max": 988,
+          "n1_min": 708,
+          "outside_fill_error": 2,
+          "shift_max": 0.061021,
+          "shift_min": -0.402453
+        },
+        "official": {
+          "kept_share_max": 0.980126,
+          "kept_share_min": 0.943246,
+          "matches": 10,
+          "n1_below_10": [],
+          "n1_max": 1020,
+          "n1_min": 721,
+          "outside_fill_error": 0,
+          "shift_max": 0.043775,
+          "shift_min": -0.146717
+        },
+        "strict": {
+          "kept_share_max": 0.079048,
+          "kept_share_min": 0.010216,
+          "matches": 10,
+          "n1_below_10": [
+            "2015213"
+          ],
+          "n1_max": 83,
+          "n1_min": 9,
+          "outside_fill_error": 9,
+          "shift_max": -0.385931,
+          "shift_min": -2.441855
+        }
+      }
+    },
+    "pressure_index": {
+      "matches": {
+        "1874553": {
+          "carrier": {
+            "n1": 918,
+            "outside_fill_error": false,
+            "shift": -0.000711,
+            "v1": 0.409337
+          },
+          "fill_error": 0.029571,
+          "n0": 956,
+          "official": {
+            "n1": 934,
+            "outside_fill_error": false,
+            "shift": -0.005501,
+            "v1": 0.404547
+          },
+          "strict": {
+            "n1": 32,
+            "outside_fill_error": true,
+            "shift": 0.176186,
+            "v1": 0.586234
+          },
+          "unlisted_at_t": 0,
+          "v0": 0.410048
+        },
+        "1886347": {
+          "carrier": {
+            "n1": 931,
+            "outside_fill_error": false,
+            "shift": -0.012039,
+            "v1": 0.435636
+          },
+          "fill_error": 0.028646,
+          "n0": 987,
+          "official": {
+            "n1": 947,
+            "outside_fill_error": false,
+            "shift": -0.01451,
+            "v1": 0.433165
+          },
+          "strict": {
+            "n1": 41,
+            "outside_fill_error": true,
+            "shift": 0.295226,
+            "v1": 0.742902
+          },
+          "unlisted_at_t": 0,
+          "v0": 0.447676
+        },
+        "1925299": {
+          "carrier": {
+            "n1": 975,
+            "outside_fill_error": false,
+            "shift": -0.005089,
+            "v1": 0.38657
+          },
+          "fill_error": 0.019241,
+          "n0": 1050,
+          "official": {
+            "n1": 1010,
+            "outside_fill_error": false,
+            "shift": -0.01362,
+            "v1": 0.378038
+          },
+          "strict": {
+            "n1": 83,
+            "outside_fill_error": true,
+            "shift": 0.260103,
+            "v1": 0.651761
+          },
+          "unlisted_at_t": 0,
+          "v0": 0.391658
+        },
+        "1959846": {
+          "carrier": {
+            "n1": 872,
+            "outside_fill_error": false,
+            "shift": -0.01896,
+            "v1": 0.432611
+          },
+          "fill_error": 0.043657,
+          "n0": 945,
+          "official": {
+            "n1": 884,
+            "outside_fill_error": false,
+            "shift": -0.023511,
+            "v1": 0.428061
+          },
+          "strict": {
+            "n1": 48,
+            "outside_fill_error": false,
+            "shift": 0.017768,
+            "v1": 0.469339
+          },
+          "unlisted_at_t": 0,
+          "v0": 0.451571
+        },
+        "1996435": {
+          "carrier": {
+            "n1": 949,
+            "outside_fill_error": false,
+            "shift": -0.005773,
+            "v1": 0.435931
+          },
+          "fill_error": 0.029552,
+          "n0": 997,
+          "official": {
+            "n1": 966,
+            "outside_fill_error": false,
+            "shift": -0.007575,
+            "v1": 0.434129
+          },
+          "strict": {
+            "n1": 49,
+            "outside_fill_error": true,
+            "shift": 0.343499,
+            "v1": 0.785203
+          },
+          "unlisted_at_t": 0,
+          "v0": 0.441704
+        },
+        "1996436": {
+          "carrier": {
+            "n1": 742,
+            "outside_fill_error": false,
+            "shift": -0.023162,
+            "v1": 0.498361
+          },
+          "fill_error": 0.040563,
+          "n0": 785,
+          "official": {
+            "n1": 747,
+            "outside_fill_error": false,
+            "shift": -0.026057,
+            "v1": 0.495465
+          },
+          "strict": {
+            "n1": 17,
+            "outside_fill_error": true,
+            "shift": 0.418805,
+            "v1": 0.940327
+          },
+          "unlisted_at_t": 0,
+          "v0": 0.521522
+        },
+        "2007448": {
+          "carrier": {
+            "n1": 806,
+            "outside_fill_error": false,
+            "shift": -0.01555,
+            "v1": 0.432557
+          },
+          "fill_error": 0.035594,
+          "n0": 862,
+          "official": {
+            "n1": 829,
+            "outside_fill_error": false,
+            "shift": -0.025654,
+            "v1": 0.422452
+          },
+          "strict": {
+            "n1": 43,
+            "outside_fill_error": true,
+            "shift": 0.442961,
+            "v1": 0.891067
+          },
+          "unlisted_at_t": 0,
+          "v0": 0.448107
+        },
+        "2010085": {
+          "carrier": {
+            "n1": 890,
+            "outside_fill_error": false,
+            "shift": -0.007821,
+            "v1": 0.40508
+          },
+          "fill_error": 0.023308,
+          "n0": 935,
+          "official": {
+            "n1": 902,
+            "outside_fill_error": false,
+            "shift": -0.011291,
+            "v1": 0.40161
+          },
+          "strict": {
+            "n1": 43,
+            "outside_fill_error": true,
+            "shift": 0.249985,
+            "v1": 0.662886
+          },
+          "unlisted_at_t": 0,
+          "v0": 0.412901
+        },
+        "2011166": {
+          "carrier": {
+            "n1": 685,
+            "outside_fill_error": false,
+            "shift": -0.005175,
+            "v1": 0.560254
+          },
+          "fill_error": 0.047211,
+          "n0": 755,
+          "official": {
+            "n1": 699,
+            "outside_fill_error": false,
+            "shift": -0.009608,
+            "v1": 0.555821
+          },
+          "strict": {
+            "n1": 16,
+            "outside_fill_error": true,
+            "shift": 0.165889,
+            "v1": 0.731317
+          },
+          "unlisted_at_t": 0,
+          "v0": 0.565429
+        },
+        "2015213": {
+          "carrier": {
+            "n1": 776,
+            "outside_fill_error": false,
+            "shift": -0.038528,
+            "v1": 0.41727
+          },
+          "fill_error": 0.049455,
+          "n0": 881,
+          "official": {
+            "n1": 796,
+            "outside_fill_error": false,
+            "shift": -0.040599,
+            "v1": 0.415198
+          },
+          "strict": {
+            "n1": 9,
+            "outside_fill_error": false,
+            "shift": -0.046467,
+            "v1": 0.40933
+          },
+          "unlisted_at_t": 0,
+          "v0": 0.455798
+        }
+      },
+      "summary": {
+        "carrier": {
+          "kept_share_max": 0.960251,
+          "kept_share_min": 0.880817,
+          "matches": 10,
+          "n1_below_10": [],
+          "n1_max": 975,
+          "n1_min": 685,
+          "outside_fill_error": 0,
+          "shift_max": -0.000711,
+          "shift_min": -0.038528
+        },
+        "official": {
+          "kept_share_max": 0.976987,
+          "kept_share_min": 0.903519,
+          "matches": 10,
+          "n1_below_10": [],
+          "n1_max": 1010,
+          "n1_min": 699,
+          "outside_fill_error": 0,
+          "shift_max": -0.005501,
+          "shift_min": -0.040599
+        },
+        "strict": {
+          "kept_share_max": 0.079048,
+          "kept_share_min": 0.010216,
+          "matches": 10,
+          "n1_below_10": [
+            "2015213"
+          ],
+          "n1_max": 83,
+          "n1_min": 9,
+          "outside_fill_error": 8,
+          "shift_max": 0.442961,
+          "shift_min": -0.046467
+        }
+      }
+    }
+  },
+  "variants": {
+    "carrier": "official plus the carrier (the possession's player) for the four reception metrics; the block metrics have no carrier and are the official ones",
+    "official": "the players that fix the metric's value, as in reliability.csv",
+    "strict": "carrier plus every player of the defending team (team other than the event's) listed at one frame of the window at least, goalkeeper included"
+  }
+}

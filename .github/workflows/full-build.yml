@@ -115,6 +115,8 @@ jobs:
         run: FTBASE_DATA_ROOT="$FULL_ROOT" uv run ac2fb reliability --check
       - name: ac2fb situation --check
         run: FTBASE_DATA_ROOT="$FULL_ROOT" uv run ac2fb situation --check
+      - name: ac2fb strict --check
+        run: FTBASE_DATA_ROOT="$FULL_ROOT" uv run ac2fb strict --check
       - name: ac2fb layer2 --check
         run: FTBASE_DATA_ROOT="$FULL_ROOT" uv run ac2fb layer2 --check
       - name: ac2fb amputation --check
