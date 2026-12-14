@@ -4,9 +4,9 @@
 the sidecar cites, so each test builds a small repository (README, sidecar, a reports file, a
 pyproject, a note, a CI citation) that passes, then changes ONE thing: that change must flip the
 verdict and name what broke. A test that only shows the good case passes by construction; every
-rule has its mutation here (the four of task 31: 1001 words, a third table, an invented number,
-the sentence deleted; the three of task 33: a number with no entry, an entry with no number, the
-two out of order; and one per extra rule).
+rule has its mutation here (those of task 31: 1001 words, a third table, an invented number;
+its required sentence left the README and the gate on 2026-12-14; the three of task 33: a number
+with no entry, an entry with no number, the two out of order; and one per extra rule).
 """
 
 from __future__ import annotations
@@ -29,7 +29,7 @@ rc: ModuleType = importlib.util.module_from_spec(_spec)
 sys.modules["readme_check"] = rc
 _spec.loader.exec_module(rc)
 
-SENTENCE = "Synthetic fixtures are used only for tests and produce no figure in this README."
+LAST = "Pinned at tag `v0.1.0` on Python 3.13 and tool 3.19.1."
 DATA = {
     "stats": {"det": {"median": 0.562}, "n": 214, "p": 0.0005, "half": {"v": 0.5625}},
     "summary": {"line.detected": {"median": 0.5}},  # an object key that holds a dot
@@ -53,8 +53,7 @@ BODY = (
     "# Demo\n\n"
     "![Figure 1](figures/f1.png)\n\n"
     "Rows detected: 56.2%, over 214 items. Line 50.0% of the line.\n\n"
-    "Pinned at tag `v0.1.0` on Python 3.13 and tool 3.19.1.\n\n"
-    f"{SENTENCE}\n"
+    f"{LAST}\n"
 )
 ENTRIES: list[tuple[str, str]] = [
     ("56.2", DET),
@@ -108,8 +107,8 @@ def mutate(tmp: Path, old: str, new: str, both: bool = True) -> list[str]:
 
 
 def added(tmp: Path, line: str, *pairs: tuple[str, str]) -> list[str]:
-    """The baseline plus ``line`` before the required sentence and ``pairs`` at the end."""
-    build(tmp, BODY.replace("\n\n" + SENTENCE, f"\n{line}\n\n{SENTENCE}"), ENTRIES + list(pairs))
+    """The baseline plus ``line`` at the end, with its ``pairs``."""
+    build(tmp, BODY + f"\n{line}\n", ENTRIES + list(pairs))
     return failures(tmp)
 
 
@@ -195,16 +194,6 @@ def test_invented_number_fails_and_names_it(tmp_path: Path) -> None:
     build(tmp_path, BODY + "\n```bash\nuv run tool --top 42\n```\n")
     found = failures(tmp_path)
     assert len(found) == 1 and "'42'" in found[0] and "has no entry" in found[0]
-
-
-def test_sentence_deleted_fails(tmp_path: Path) -> None:
-    assert mutate(tmp_path, SENTENCE, "") == [f"missing sentence: {SENTENCE!r}"]
-    # Changed by one word is a deletion of the literal sentence.
-    assert len(mutate(tmp_path, "produce no figure", "produce a figure")) == 1
-
-
-def test_sentence_may_wrap_across_lines(tmp_path: Path) -> None:
-    assert mutate(tmp_path, "only for tests and", "only for tests\nand") == []
 
 
 # --- the three mutations of task 33: README and sidecar out of step ---------------------------
@@ -418,10 +407,10 @@ def test_command_exit_codes_and_output(tmp_path: Path) -> None:
     assert "words: " in good.stdout and "figures + tables: 1 + 0 = 1" in good.stdout
     assert "numbers: 7 checked" in good.stdout and good.stdout.rstrip().endswith("readme_check: OK")
     entries = [("215" if n == "214" else n, s) for n, s in ENTRIES]
-    build(tmp_path, BODY.replace(SENTENCE, "").replace("over 214", "over 215"), entries)
+    build(tmp_path, BODY.replace("over 214", "over 215") + "\nPENDING(task 9)\n", entries)
     bad = run(tmp_path)
     assert bad.returncode == 1
-    assert "FAIL missing sentence" in bad.stdout and "FAIL number: '215'" in bad.stdout
+    assert "FAIL pending" in bad.stdout and "FAIL number: '215'" in bad.stdout
     assert "readme_check: FAILED (2 failures)" in bad.stdout
 
 

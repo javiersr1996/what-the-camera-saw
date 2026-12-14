@@ -95,7 +95,7 @@ SOURCES = (
 README_SRC = ROOT / "README.src.json"
 #: The README's numbers the page quotes, each read by the very key README.src.json cites for it
 #: (the build refuses a key the README does not cite), and which candidate of the key it is: the
-#: value or a ratio's size.
+#: value, the seconds in a band's name ("gt_20s"), or a ratio's size.
 FINDINGS = (
     ("seen_cal", "reports/layer2.json:summary.detection.player_detected.median", "value"),
     ("seen_held", "reports/heldout/layer2.json:summary.detection.player_detected.median", "value"),
@@ -103,6 +103,21 @@ FINDINGS = (
     ("block_whole_held", "reports/heldout/layer2.json:summary.block.all_detected.median", "value"),
     ("line_whole_cal", "reports/layer2.json:summary.line.all_detected.median", "value"),
     ("line_whole_held", "reports/heldout/layer2.json:summary.line.all_detected.median", "value"),
+    (
+        "gap_s",
+        "reports/layer2.json:summary.reacquisition.by_band.gt_20s.closed_jump_median.median",
+        "band",
+    ),
+    (
+        "jump_cal",
+        "reports/layer2.json:summary.reacquisition.by_band.gt_20s.closed_jump_median.median",
+        "value",
+    ),
+    (
+        "jump_held",
+        "reports/heldout/layer2.json:summary.reacquisition.by_band.gt_20s.closed_jump_median.median",
+        "value",
+    ),
     ("window_s", "protocol/protocol.json:window.seconds", "value"),
     ("effect_sd", "reports/calibration.json:criteria.D3.values.effect", "value"),
     ("pretrend_sd", "reports/calibration.json:criteria.D3.values.pretrend", "value"),
@@ -571,6 +586,8 @@ def finding(src: str, which: str, reports: Mapping[str, bytes]) -> float:
         value = abs(a / b) if which == "size" else a / b
     else:
         value = rc.key_values(data, expr.strip(), cand)
+    if which == "band":
+        value = cand.numbers[0]
     return round(float(value), 6)
 
 

@@ -293,11 +293,7 @@ def _mutated(doc: dict[str, Any], path: str, change: Any) -> dict[str, Any]:
             lambda v: v + 0.01,
             "findings.numbers.effect_sd.value is",
         ),
-        (
-            "findings.numbers.window_s.value",
-            lambda v: v + 1,
-            "findings.numbers.window_s.value is",
-        ),
+        ("findings.numbers.gap_s.value", lambda v: v + 1, "findings.numbers.gap_s.value is"),
         (
             "findings.signs.block_width_m.calibration",
             lambda v: v + 1,

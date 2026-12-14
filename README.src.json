@@ -42,6 +42,21 @@
    "note": "fill check, block length, worst match over both halves (held-out, 5.95)"
   },
   {
+   "number": "20",
+   "src": "reports/layer2.json:summary.reacquisition.by_band.gt_20s.closed_jump_median.median",
+   "note": "a gap over 20 s, the band's name"
+  },
+  {
+   "number": "0.19",
+   "src": "reports/heldout/layer2.json:summary.reacquisition.by_band.gt_20s.closed_jump_median.median",
+   "note": "0.19 m, held-out"
+  },
+  {
+   "number": "0.20",
+   "src": "reports/layer2.json:summary.reacquisition.by_band.gt_20s.closed_jump_median.median",
+   "note": "0.20 m, calibration"
+  },
+  {
    "number": "2",
    "src": "reports/layer2.json:summary.block.all_detected.median",
    "note": "block seen whole in 2% of phases, calibration median"
@@ -190,6 +205,16 @@
    "number": "4",
    "src": "reports/situation.json:metrics.line_height_m.summary.outside_fill_error",
    "note": "line depth outside its match's fill check error at the same ball zone"
+  },
+  {
+   "number": "2",
+   "src": "reports/situation.json:metrics.block_length_m.summary.within_max",
+   "note": "same ball zone, block_length_m, smallest shift"
+  },
+  {
+   "number": "9",
+   "src": "reports/situation.json:metrics.block_length_m.summary.within_min",
+   "note": "same ball zone, block_length_m, largest shift"
   },
   {
    "number": "8",
