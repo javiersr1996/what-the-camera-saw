@@ -125,6 +125,8 @@ jobs:
         run: FTBASE_DATA_ROOT="$FULL_ROOT" uv run ac2fb strict --check
       - name: ac2fb ranking --check
         run: FTBASE_DATA_ROOT="$FULL_ROOT" uv run ac2fb ranking --check
+      - name: ac2fb robustness --check
+        run: uv run ac2fb robustness --check
       - name: ac2fb layer2 --check
         run: FTBASE_DATA_ROOT="$FULL_ROOT" uv run ac2fb layer2 --check
       - name: ac2fb amputation --check

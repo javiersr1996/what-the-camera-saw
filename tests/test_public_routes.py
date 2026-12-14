@@ -62,6 +62,7 @@ from ac2fb.reliability import (
     metrics,
     ranking,
     report,
+    robustness,
     runs,
     situation,
     strict,
@@ -509,6 +510,11 @@ def built(m: int) -> match_module.MatchData:
         data.read_events([m]),
         data.read_dim("dim_team_period", [m]),
     )
+
+
+def robustness_inputs() -> dict[str, bytes]:
+    """The committed reports the robustness report reads: no match id, nothing of the data."""
+    return {name: (ROOT / "reports" / name).read_bytes() for name in robustness.INPUTS}
 
 
 def figure_inputs() -> dict[str, bytes]:
@@ -1129,6 +1135,15 @@ FUNCTION_ROUTES: dict[str, Route] = {
     "ac2fb.reliability.ranking.check": by_match(
         lambda m: served(m, ranking.check([m], b"{}", None).values == 0)
     ),
+    "ac2fb.reliability.robustness.robustness_report": without_match(
+        lambda: robustness.robustness_report(robustness_inputs())
+    ),
+    "ac2fb.reliability.robustness.write_report": without_match(
+        lambda: robustness.write_report(robustness_inputs(), Path(OUT))
+    ),
+    "ac2fb.reliability.robustness.check": without_match(
+        lambda: robustness.check(robustness_inputs(), None)
+    ),
     "ac2fb.reliability.sensitivity.sensitivity": by_match(
         lambda m: served(m, m in sensitivity(one_unit, long_of(m)))
     ),
@@ -1181,6 +1196,7 @@ CLI_ROUTES: dict[tuple[str, ...], Route] = {
     ),
     ("protocol",): without_match(lambda: cli.main(["protocol", "--check"])),
     ("figures",): without_match(lambda: cli.main(["figures", "--check"])),
+    ("robustness",): without_match(lambda: cli.main(["robustness", "--check"])),
     ("clip",): by_match(clip_command, clip_check_command),
     ("heldout",): without_match(lambda: cli.main(["heldout", "read", "--reports-dir", OUT])),
     ("heldout", "read"): without_match(lambda: cli.main(["heldout", "read", "--reports-dir", OUT])),

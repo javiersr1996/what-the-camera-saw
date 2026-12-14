@@ -27,7 +27,16 @@ from ac2fb.protocol.data import (
     load_split,
     read_heldout,
 )
-from ac2fb.reliability import amputate, cadence, ranking, report, situation, strict, table
+from ac2fb.reliability import (
+    amputate,
+    cadence,
+    ranking,
+    report,
+    robustness,
+    situation,
+    strict,
+    table,
+)
 from ac2fb.reliability.cadence import write_cadence_report
 from ac2fb.reliability.long import write_long
 from ac2fb.reliability.match import load_match
@@ -200,6 +209,27 @@ def build_parser() -> argparse.ArgumentParser:
         help="where ranking.json goes, or is read from with --check (default: reports/)",
     )
     ranking_parser.add_argument(
+        "--check", action="store_true", help="compare the file with a recomputation, write nothing"
+    )
+    robustness_parser = commands.add_parser(
+        "robustness",
+        help="write reports/robustness.json: the verdict without empty units, and hidden-only",
+        description=(
+            "Layer 2, exploratory and not pre-registered, both halves: from the committed "
+            "reliability.csv and amputation.csv of reports/ and reports/heldout/ only (no match "
+            "is read), the shift without the units whose metric names no player, and the "
+            "README's verdict rule with the fill check's error over the hidden units only. "
+            "--check recomputes the report and compares every value with the file, and says how "
+            "many it verified (exit 1 if any differs); it writes nothing."
+        ),
+    )
+    robustness_parser.add_argument(
+        "--reports-dir",
+        type=Path,
+        default=_REPORTS,
+        help="where the reports are read from and robustness.json goes (default: reports/)",
+    )
+    robustness_parser.add_argument(
         "--check", action="store_true", help="compare the file with a recomputation, write nothing"
     )
     figs = commands.add_parser(
@@ -804,6 +834,24 @@ def _ranking(match_ids: Sequence[int] | None, reports_dir: Path, do_check: bool)
     return _verdict("ranking", result, ids, why=why)
 
 
+def _robustness(reports_dir: Path, do_check: bool) -> int:
+    sources = {name: _committed(reports_dir / name) for name in robustness.INPUTS}
+    absent = [name for name, content in sources.items() if content is None]
+    if absent:
+        print(f"missing in {reports_dir}: {', '.join(absent)}", file=sys.stderr)
+        return 2
+    files = {name: content for name, content in sources.items() if content is not None}
+    if not do_check:
+        print(f"wrote {robustness.write_report(files, reports_dir)}")
+        return 0
+    result = robustness.check(files, _committed(reports_dir / robustness.REPORT_NAME))
+    print(f"verified: {result.values} values, recomputed from {len(files)} committed reports")
+    for problem in result.problems:
+        print(f"  - {problem}")
+    print("robustness: OK" if result.ok else "robustness: FAILED")
+    return 0 if result.ok else 1
+
+
 def _figures(reports_dir: Path, out_dir: Path, do_check: bool) -> int:
     sources = {name: _committed(reports_dir / name) for name in figures.INPUTS}
     absent = [name for name, content in sources.items() if content is None]
@@ -897,6 +945,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _strict(args.match, args.reports_dir, args.check)
     if args.command == "ranking":
         return _ranking(args.match, args.reports_dir, args.check)
+    if args.command == "robustness":
+        return _robustness(args.reports_dir, args.check)
     if args.command == "figures":
         return _figures(args.reports_dir, args.out_dir or args.reports_dir / "figures", args.check)
     if args.command == "clip":
