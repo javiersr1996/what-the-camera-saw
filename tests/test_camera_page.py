@@ -293,7 +293,11 @@ def _mutated(doc: dict[str, Any], path: str, change: Any) -> dict[str, Any]:
             lambda v: v + 0.01,
             "findings.numbers.effect_sd.value is",
         ),
-        ("findings.numbers.gap_s.value", lambda v: v + 1, "findings.numbers.gap_s.value is"),
+        (
+            "findings.numbers.window_s.value",
+            lambda v: v + 1,
+            "findings.numbers.window_s.value is",
+        ),
         (
             "findings.signs.block_width_m.calibration",
             lambda v: v + 1,
@@ -493,9 +497,9 @@ def test_findings_refuse_a_readme_whose_lead_opens_two_paragraphs(committed: Any
     [
         "follows the camera",
         "holds up, sign mixed",
-        "nearest rival nearer in 9 of 10",
+        "nearest rival is nearer in 18 of 20",
         "mostly the camera",
-        "|Line reaction|0.6 to 1.9 m larger|0.1 to 0.6 m larger|0.5 m|follows",
+        "|Line reaction|0.6 to 1.9 m larger|0.5 m|follows",
     ],
 )
 def test_findings_refuse_a_verdict_the_readme_does_not_say(committed: Any, words: str) -> None:

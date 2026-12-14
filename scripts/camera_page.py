@@ -95,7 +95,7 @@ SOURCES = (
 README_SRC = ROOT / "README.src.json"
 #: The README's numbers the page quotes, each read by the very key README.src.json cites for it
 #: (the build refuses a key the README does not cite), and which candidate of the key it is: the
-#: value, the seconds in a band's name ("gt_20s"), or a ratio's size.
+#: value or a ratio's size.
 FINDINGS = (
     ("seen_cal", "reports/layer2.json:summary.detection.player_detected.median", "value"),
     ("seen_held", "reports/heldout/layer2.json:summary.detection.player_detected.median", "value"),
@@ -103,22 +103,6 @@ FINDINGS = (
     ("block_whole_held", "reports/heldout/layer2.json:summary.block.all_detected.median", "value"),
     ("line_whole_cal", "reports/layer2.json:summary.line.all_detected.median", "value"),
     ("line_whole_held", "reports/heldout/layer2.json:summary.line.all_detected.median", "value"),
-    (
-        "gap_s",
-        "reports/layer2.json:summary.reacquisition.by_band.gt_20s.closed_jump_median.median",
-        "band",
-    ),
-    (
-        "jump_cal",
-        "reports/layer2.json:summary.reacquisition.by_band.gt_20s.closed_jump_median.median",
-        "value",
-    ),
-    (
-        "jump_held",
-        "reports/heldout/layer2.json:summary.reacquisition.by_band.gt_20s.closed_jump_median.median",
-        "value",
-    ),
-    ("step", "reports/layer2.json:summary.steps.detected_to_detected.p50.median", "value"),
     ("window_s", "protocol/protocol.json:window.seconds", "value"),
     ("effect_sd", "reports/calibration.json:criteria.D3.values.effect", "value"),
     ("pretrend_sd", "reports/calibration.json:criteria.D3.values.pretrend", "value"),
@@ -145,8 +129,8 @@ README = ROOT / "README.md"
 #: row of the README's table with its group's verdict (``TABLE``; a README that says otherwise
 #: fails the check), and what the README says of
 #: their signs: line depth, block length, area, reaction and pressure keep theirs in every match
-#: of both halves, width does not, nearest rival in 9 of 10 (by the README's keys,
-#: ``nearest_below_*``).
+#: of both halves, width does not, nearest rival in 9 of 10 per half, the README's 18 of 20 (by
+#: the README's keys, ``nearest_below_*``).
 VERDICT = (
     (
         "chosen",
@@ -170,8 +154,8 @@ TABLE = {
     "mixed": "holds up, sign mixed",
 }
 README_SAYS = (
-    "Holds up: inside the fill check's error in every match",
-    "nearest rival nearer in 9 of 10",
+    "A metric holds up when its shift stays inside the fill check's error in every match",
+    "nearest rival is nearer in 18 of 20",
 )
 #: The README's closing sentence, printed under the verdict in its words.
 KEEP = "Keep the fill-in; never report only what was seen."
@@ -564,8 +548,13 @@ def _readme_check() -> Any:
 
 
 def readme_keys() -> set[str]:
-    """Every key README.src.json cites."""
-    return {n["src"] for n in json.loads(README_SRC.read_text(encoding="utf-8"))["numbers"]}
+    """Every key README.src.json cites; a citation of several keys of one file (``file:a,b``,
+    whose sum the README may write) cites each of them."""
+    keys = set()
+    for n in json.loads(README_SRC.read_text(encoding="utf-8"))["numbers"]:
+        path, _, expr = n["src"].partition(":")
+        keys |= {n["src"], *(f"{path}:{part.strip()}" for part in expr.split(","))}
+    return keys
 
 
 def finding(src: str, which: str, reports: Mapping[str, bytes]) -> float:
@@ -582,8 +571,6 @@ def finding(src: str, which: str, reports: Mapping[str, bytes]) -> float:
         value = abs(a / b) if which == "size" else a / b
     else:
         value = rc.key_values(data, expr.strip(), cand)
-    if which == "band":
-        value = cand.numbers[0]
     return round(float(value), 6)
 
 

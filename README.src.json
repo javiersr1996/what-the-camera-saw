@@ -42,26 +42,6 @@
    "note": "fill check, block length, worst match over both halves (held-out, 5.95)"
   },
   {
-   "number": "20",
-   "src": "reports/layer2.json:summary.reacquisition.by_band.gt_20s.closed_jump_median.median",
-   "note": "a gap over 20 s, the band's name"
-  },
-  {
-   "number": "0.19",
-   "src": "reports/heldout/layer2.json:summary.reacquisition.by_band.gt_20s.closed_jump_median.median",
-   "note": "0.19 m, held-out"
-  },
-  {
-   "number": "0.20",
-   "src": "reports/layer2.json:summary.reacquisition.by_band.gt_20s.closed_jump_median.median",
-   "note": "0.20 m, calibration"
-  },
-  {
-   "number": "0.20",
-   "src": "reports/layer2.json:summary.steps.detected_to_detected.p50.median",
-   "note": "a step between two detections, 0.20 m; the held-out rounds to 0.20 too"
-  },
-  {
    "number": "2",
    "src": "reports/layer2.json:summary.block.all_detected.median",
    "note": "block seen whole in 2% of phases, calibration median"
@@ -87,11 +67,6 @@
    "note": "the 20 matches of the table"
   },
   {
-   "number": "10",
-   "src": "reports/situation.json:metrics.block_length_m.summary.matches",
-   "note": "the 10 calibration matches of the column"
-  },
-  {
    "number": "0.004",
    "src": "reports/figures/fig1_layer2.json:series.47.points.0.of.*(max)",
    "note": "pressure, smallest drop over both halves (held-out)"
@@ -100,16 +75,6 @@
    "number": "0.04",
    "src": "reports/figures/fig1_layer2.json:series.45.points.0.of.*(min)",
    "note": "pressure, largest drop over both halves (calibration)"
-  },
-  {
-   "number": "0.003",
-   "src": "reports/situation.json:metrics.pressure_index.summary.within_max",
-   "note": "same ball zone, pressure_index, smallest shift"
-  },
-  {
-   "number": "0.02",
-   "src": "reports/situation.json:metrics.pressure_index.summary.within_min",
-   "note": "same ball zone, pressure_index, largest shift"
   },
   {
    "number": "0.05",
@@ -127,16 +92,6 @@
    "note": "nearest rival, most positive match (calibration)"
   },
   {
-   "number": "0.14",
-   "src": "reports/situation.json:metrics.nearest_rival_m.summary.within_min",
-   "note": "same ball zone, nearest rival, most negative match"
-  },
-  {
-   "number": "0.03",
-   "src": "reports/situation.json:metrics.nearest_rival_m.summary.within_max",
-   "note": "same ball zone, nearest rival, most positive match"
-  },
-  {
    "number": "0.5",
    "src": "reports/figures/fig1_layer2.json:series.59.points.0.of.*(max)",
    "note": "fill check, nearest rival, worst match (held-out, 0.51)"
@@ -150,16 +105,6 @@
    "number": "14",
    "src": "reports/figures/fig1_layer2.json:series.61.points.0.of.*(max)",
    "note": "line depth, largest shift (calibration)"
-  },
-  {
-   "number": "0.2",
-   "src": "reports/situation.json:metrics.line_height_m.summary.within_max",
-   "note": "same ball zone, line_height_m, smallest shift"
-  },
-  {
-   "number": "2.0",
-   "src": "reports/situation.json:metrics.line_height_m.summary.within_min",
-   "note": "same ball zone, line_height_m, largest shift"
   },
   {
    "number": "1.4",
@@ -177,16 +122,6 @@
    "note": "line reaction, largest shift (held-out)"
   },
   {
-   "number": "0.1",
-   "src": "reports/situation.json:metrics.line_reaction_m.summary.within_min",
-   "note": "same ball zone, line_reaction_m, smallest shift"
-  },
-  {
-   "number": "0.6",
-   "src": "reports/situation.json:metrics.line_reaction_m.summary.within_max",
-   "note": "same ball zone, line_reaction_m, largest shift"
-  },
-  {
    "number": "0.5",
    "src": "reports/figures/fig1_layer2.json:series.75.points.0.of.*(max)",
    "note": "fill check, line reaction, worst match (held-out, 0.49)"
@@ -200,16 +135,6 @@
    "number": "0.7",
    "src": "reports/figures/fig1_layer2.json:series.77.points.0.of.*(max)",
    "note": "block width, most positive match (calibration)"
-  },
-  {
-   "number": "1.7",
-   "src": "reports/situation.json:metrics.block_width_m.summary.within_min",
-   "note": "same ball zone, block width, most negative match"
-  },
-  {
-   "number": "1.0",
-   "src": "reports/situation.json:metrics.block_width_m.summary.within_max",
-   "note": "same ball zone, block width, most positive match"
   },
   {
    "number": "3.3",
@@ -227,16 +152,6 @@
    "note": "block length, largest shortening (held-out)"
   },
   {
-   "number": "2",
-   "src": "reports/situation.json:metrics.block_length_m.summary.within_max",
-   "note": "same ball zone, block_length_m, smallest shift"
-  },
-  {
-   "number": "9",
-   "src": "reports/situation.json:metrics.block_length_m.summary.within_min",
-   "note": "same ball zone, block_length_m, largest shift"
-  },
-  {
    "number": "6",
    "src": "reports/figures/fig1_layer2.json:series.91.points.0.of.*(max)",
    "note": "fill check, block length, worst match"
@@ -252,29 +167,24 @@
    "note": "block area, largest shrink (held-out)"
   },
   {
-   "number": "65",
-   "src": "reports/situation.json:metrics.block_area_m2.summary.within_max",
-   "note": "same ball zone, block_area_m2, smallest shift"
-  },
-  {
-   "number": "336",
-   "src": "reports/situation.json:metrics.block_area_m2.summary.within_min",
-   "note": "same ball zone, block_area_m2, largest shift"
-  },
-  {
    "number": "246",
    "src": "reports/figures/fig1_layer2.json:series.97.points.0.of.*(max)",
    "note": "fill check, block area, worst match (calibration)"
   },
   {
-   "number": "9",
-   "src": "reports/figures/fig1_layer2.json:series.55.points.0.of.*(count below zero)",
-   "note": "nearest rival nearer in 9 of 10, held-out; calibration (series.53) is 9 of 10 too"
+   "number": "18",
+   "src": "reports/figures/fig1_layer2.json:series.53.points.0.of.*(count below zero),series.55.points.0.of.*(count below zero)",
+   "note": "nearest rival nearer in 9 of 10 calibration matches (series.53) plus 9 of 10 held-out (series.55)"
+  },
+  {
+   "number": "20",
+   "src": "protocol/split.json:calibration,heldout",
+   "note": "of the 20 matches"
   },
   {
    "number": "10",
-   "src": "reports/figures/fig1_layer2.json:series.53.points.0.of.*(count below zero)",
-   "note": "of 10 matches per half"
+   "src": "reports/situation.json:metrics.line_height_m.summary.matches",
+   "note": "the 10 calibration matches"
   },
   {
    "number": "4",
@@ -282,19 +192,39 @@
    "note": "line depth outside its match's fill check error at the same ball zone"
   },
   {
-   "number": "10",
-   "src": "reports/situation.json:metrics.line_height_m.summary.matches",
-   "note": "of the 10 calibration matches"
-  },
-  {
    "number": "8",
    "src": "reports/situation.json:metrics.block_length_m.summary.outside_fill_error",
    "note": "block length outside its match's fill check error at the same ball zone"
   },
   {
+   "number": "2",
+   "src": "reports/strict.json:metrics.nearest_rival_m.summary.carrier.outside_fill_error",
+   "note": "carrier required too: nearest rival outside its fill check error"
+  },
+  {
+   "number": "8",
+   "src": "reports/strict.json:metrics.line_height_m.summary.strict.kept_share_max",
+   "note": "carrier and every defender: the largest share of receptions kept in a match (pressure, nearest rival and line depth share it; line reaction keeps less)"
+  },
+  {
+   "number": "8",
+   "src": "reports/strict.json:metrics.pressure_index.summary.strict.outside_fill_error",
+   "note": "strict: pressure outside its fill check error"
+  },
+  {
+   "number": "9",
+   "src": "reports/strict.json:metrics.nearest_rival_m.summary.strict.outside_fill_error",
+   "note": "strict: nearest rival outside"
+  },
+  {
    "number": "6",
-   "src": "reports/situation.json:metrics.block_area_m2.summary.outside_fill_error",
-   "note": "block area outside its match's fill check error at the same ball zone"
+   "src": "reports/strict.json:metrics.block_width_m.summary.strict.outside_fill_error",
+   "note": "strict: block width outside"
+  },
+  {
+   "number": "4",
+   "src": "reports/strict.json:metrics.line_reaction_m.summary.strict.outside_fill_error",
+   "note": "strict: line reaction outside"
   },
   {
    "number": "1.3",
@@ -307,24 +237,44 @@
    "note": "the effect, -0.19 sd, on every reception"
   },
   {
-   "number": "8",
-   "src": "reports/calibration.json:variants.V0.bar.agreeing",
-   "note": "matches whose effect has the pooled sign"
-  },
-  {
-   "number": "10",
-   "src": "reports/calibration.json:variants.V0.bar.matches",
-   "note": "of the 10 calibration matches"
+   "number": "0.18",
+   "src": "reports/calibration.json:criteria.D3.values.pretrend",
+   "note": "the pooled difference beforehand, in sd, of the sign opposite to the effect's"
   },
   {
    "number": "95",
    "src": "reports/calibration.json:criteria.D3.values.pretrend / criteria.D3.values.effect",
-   "note": "the difference beforehand as a share of the effect"
+   "note": "the difference beforehand as a share of the effect's size"
   },
   {
-   "number": "0.18",
-   "src": "reports/calibration.json:criteria.D3.values.pretrend",
-   "note": "the pooled difference beforehand, in sd"
+   "number": "12",
+   "src": "reports/ranking.json:metrics.line_height_m.teams.*.rank_v0(max)",
+   "note": "the 12 teams of the calibration matches (the count, and the last rank)"
+  },
+  {
+   "number": "0.90",
+   "src": "reports/ranking.json:metrics.line_height_m.summary.spearman",
+   "note": "line depth, Spearman of the teams' pooled means, V0 against V1 (0.895)"
+  },
+  {
+   "number": "0.78",
+   "src": "reports/ranking.json:metrics.line_height_m.summary.spearman_low",
+   "note": "its bootstrap interval, low end"
+  },
+  {
+   "number": "0.94",
+   "src": "reports/ranking.json:metrics.line_height_m.summary.spearman_high",
+   "note": "its bootstrap interval, high end"
+  },
+  {
+   "number": "2",
+   "src": "reports/ranking.json:metrics.block_length_m.summary.v1_confirms_v0",
+   "note": "block length: matches where V1 has V0's order and both intervals exclude zero"
+  },
+  {
+   "number": "10",
+   "src": "reports/ranking.json:metrics.block_length_m.summary.matches",
+   "note": "of the 10 calibration matches"
   },
   {
    "number": "3.13",
