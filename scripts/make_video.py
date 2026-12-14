@@ -197,7 +197,7 @@ STORYBOARD: dict[int, Scene] = {
             ("plain", "The tag says"),
             ("title", "how much a metric changes"),
             ("title", "on the moments seen whole"),
-            ("small", "seen whole: the camera saw every player the metric uses"),
+            ("small", "seen whole: the camera saw the players that fix the metric's value"),
         ),
     ),
     9: Scene(
@@ -303,10 +303,11 @@ STORYBOARD: dict[int, Scene] = {
     23: Scene(
         "card",
         card=(
-            ("plain", "With only what was seen"),
-            ("title", "compare at the"),
-            ("title", "same ball zone"),
-            ("small", "it mostly fixes line depth, the block partly"),
+            ("plain", "To compare teams"),
+            ("title", "Line depth: either way"),
+            ("title", "Block: keep the fill-in"),
+            ("small", "seen whole, block length confirms a match's order"),
+            ("small", "in 2 of 10 working matches"),
         ),
     ),
     24: Scene(

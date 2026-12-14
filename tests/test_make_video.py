@@ -12,6 +12,7 @@ own stderr (the one test here that runs ffmpeg, on a file that is not audio).
 from __future__ import annotations
 
 import importlib.util
+import json
 import sys
 from pathlib import Path
 from types import ModuleType
@@ -279,6 +280,15 @@ def test_the_teleprompter_says_the_script() -> None:
     for line, sentence in zip(spoken, SENTENCES, strict=True):
         assert mv.tokens_of(line) == mv.tokens_of(sentence), line
         assert not any(c.isdigit() for c in line), line  # numerals written as they are read
+
+
+def test_the_team_comparison_card_says_what_ranking_json_holds() -> None:
+    # row 23 speaks no number; its card's count is the report's, on the calibration matches
+    ranking = json.loads((ROOT / "reports" / "ranking.json").read_text(encoding="utf-8"))
+    block = ranking["metrics"]["block_length_m"]["summary"]
+    small = mv.STORYBOARD[23].card[-1][1]
+    assert f"in {block['v1_confirms_v0']} of {block['matches']} working matches" in small
+    assert "compare teams" in ROWS[22].sentence
 
 
 # --- the command and the tools it runs ------------------------------------------------------------

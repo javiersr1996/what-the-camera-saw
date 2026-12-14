@@ -37,7 +37,7 @@
 
 ## Part of that is where the ball was: at the same ball zone, with set plays apart, the line's shift almost disappears.
 
-## The block's shrinks but stays: two to nine metres shorter, beyond the fill check's error in eight of ten working matches.
+## The block's shift shrinks but stays: two to nine metres shorter, beyond the fill check's error in eight of ten working matches.
 
 ## Pressure and nearest rival move less than the fill check's error. Those two hold up.
 
@@ -49,7 +49,7 @@
 
 ## and report each metric with its tag.
 
-## With only what was seen, compare at the same ball zone: it mostly fixes the line, the block partly.
+## To compare teams, line depth works either way; block compactness needs the fill-in.
 
 ## It is all open source under MIT, and a script checks the numbers you just heard.
 
