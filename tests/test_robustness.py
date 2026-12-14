@@ -8,7 +8,9 @@ Mutations, each run on a copy of the module and seen to fail, then restored:
 * the empty units dropped from V1 only: ``test_an_empty_stratum_that_hides_a_shift``;
 * ``n_units`` for ``n`` in the hidden-only rescale: ``test_the_hidden_only_error_on_a_known_case``;
 * ``>=`` for ``>`` against the error: ``test_a_rule_that_changes_at_the_boundary``;
-* no check that band ``none`` has error 0: ``test_a_none_band_with_an_error_raises``.
+* no check that band ``none`` has error 0: ``test_a_none_band_with_an_error_raises``;
+* ``outside >= 1`` for ``outside == matches`` in the rule:
+  ``test_some_matches_outside_and_some_inside_is_mixed``.
 """
 
 from __future__ import annotations
@@ -192,6 +194,21 @@ def test_a_missing_input_is_refused_and_nothing_is_written(
     assert not (reports / robustness.REPORT_NAME).exists()
 
 
+def test_some_matches_outside_and_some_inside_is_mixed() -> None:
+    """Match 1 shifts 0.5 against an error of 0.25 (outside), match 2 shifts 0.125 (inside); nobody
+    unhidden, so the hidden-only error is the official one: mixed by both, no range margin."""
+    k = "line_height_m"
+    rel = [("1", k, "V0", 20, 10.0), ("1", k, "V1", 8, 10.5)]
+    rel_held = [("2", k, "V0", 20, 10.0), ("2", k, "V1", 8, 10.125)]
+    files = planted(rel, bands("1", k, "0.25", 8, 0, 8), rel_held, bands("2", k, "0.25", 8, 0, 8))
+    summary = robustness.robustness_report(files)["hidden"][k]["summary"]  # type: ignore[index]
+    assert (summary["matches"], summary["outside_fill_error"], summary["outside_hidden_error"]) == (
+        2, 1, 1,
+    )  # fmt: skip
+    assert (summary["rule"], summary["rule_hidden"]) == ("mixed", "mixed")
+    assert summary["rule_changes"] is False and summary["range_margin"] is None
+
+
 # --- the committed file ---------------------------------------------------------------------------
 
 REPORTS = Path(__file__).resolve().parent.parent / "reports"
@@ -211,3 +228,13 @@ def test_the_committed_robustness_is_what_the_code_writes_from_the_committed_rep
     empty = report["empty"]
     assert empty[P]["summary"]["all"]["n_empty"] > 0
     assert all(per["summary"]["all"]["n_empty"] == 0 for k, per in empty.items() if k != P)
+    # what the README says of it: no verdict of the table changes, pressure holds without empties
+    inside = {P, "nearest_rival_m", "block_width_m"}
+    for k, per in report["hidden"].items():
+        s = per["summary"]
+        assert s["rule_changes"] is False, k
+        assert s["rule"] == ("inside_every_match" if k in inside else "outside_every_match"), k
+        assert s["outside_hidden_error"] == s["outside_fill_error"] == (0 if k in inside else 20)
+    for half in ("all", "calibration", "heldout"):
+        s = empty[P]["summary"][half]
+        assert s["outside_fill_error_without_empty"] == s["outside_fill_error"] == 0, half

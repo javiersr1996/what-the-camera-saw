@@ -393,11 +393,16 @@ def test_the_rankings_show_the_12_teams_and_the_two_spearman_of_ranking_json() -
     drawn = mv.panels.draw_all(REPORTS)["ranking"]
     texts = shown(drawn.fig)
     assert "Spearman 0.90" in texts and "Spearman 0.47" in texts
+    assert "no team moves more than 2 places" in texts  # line depth; block length: 10
+    assert "no team moves more than 10 places" in texts
     assert any(t.startswith("exploratory, 10 working matches") for t in texts)
     for metric, words in (("line_height_m", "Line depth"), ("block_length_m", "Block length")):
         report = ranking["metrics"][metric]
         assert f"Spearman {report['summary']['spearman']:.2f}" in texts and words in texts
         assert report["summary"]["matches"] == 10 and len(report["teams"]) == 12
+        moves = max(abs(t["rank_move"]) for t in report["teams"].values())
+        assert moves == report["summary"]["max_rank_move"]
+        assert f"no team moves more than {moves:.0f} places" in texts
         ax = drawn.axes[metric]
         lines = {tuple(line.get_ydata()) for line in ax.get_lines()}
         assert lines == {(t["rank_v0"], t["rank_v1"]) for t in report["teams"].values()}

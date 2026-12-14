@@ -41,7 +41,7 @@ from ac2fb.figures import CAL, HELD, MARKER, STYLE
 from ac2fb.reliability.metrics import LINE_SIZE
 
 SIZE = (15.2, 8.55)  # inches: the stage of the video at 100 px per inch
-BG, PANEL, BORDER = "#0B0F0D", "#0A0E0C", "#26302A"
+BG, PANEL = "#0B0F0D", "#0A0E0C"
 TEXT, MUTED, FAINT = "#DDE5DF", "#93A198", "#7D8C83"
 AXES = "#5F6E65"
 GREEN, ORANGE = "#32FE6B", "#FF8A3D"
@@ -368,7 +368,16 @@ def ranking(doc: Mapping[str, Any]) -> Drawn:
             color=colour,
             ha="right",
         )
-        ax = _axes(fig, left + 2.55, 0.5, 3.3, 5.05)
+        _text(
+            fig,
+            left + 6.3,
+            5.88,
+            f"no team moves more than {summary['max_rank_move']:.0f} places",
+            fontsize=21,
+            color=MUTED,
+            ha="right",
+        )
+        ax = _axes(fig, left + 2.55, 0.5, 3.3, 4.7)
         ax.set_axis_off()
         ax.set_xlim(-0.04, 1.04)
         ax.set_ylim(n + 0.6, 0.4)
