@@ -262,9 +262,11 @@ def test_the_storyboard_is_consistent() -> None:
                 assert left <= scene.mark[0] < scene.mark[2] <= right, number
                 assert top <= scene.mark[1] < scene.mark[3] <= bottom, number
     # The claim, the why, the tag, its code and its use are cards; the last one carries the
-    # repository and names the data, in words only.
+    # closing line (not spoken), the repository and names the data, in words only.
     assert all(mv.STORYBOARD[k].source == "card" for k in (1, 6, 7, 13, 22, 26))
     last = [t for _, t in mv.STORYBOARD[26].card]
+    closing = "Before trusting what the data says about the defence, ask what the camera saw."
+    assert " ".join(last[:2]) == closing and closing not in SENTENCES
     assert any("github.com/javiersr1996/what-the-camera-saw" in t for t in last)
     assert any(t.startswith("Data: SkillCorner open data") for t in last)
     # The reception plays on row 2, frozen and counted on 3, and frozen again on 21.

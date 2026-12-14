@@ -22,7 +22,7 @@ drawn again from the figure's sidecar (the committed SVGs are not touched); line
 clip's match by how many of the back four the camera saw, from ``reports/reliability.csv``
 (row 8); the teams' two rankings, from ``reports/ranking.json`` (row 23); and typographic cards
 whose words are the script's plus the repository URL, the licence, the author, the data's
-name, the seven metrics' names and, on row 13, the README's call to
+name, the seven metrics' names, the closing line and, on row 13, the README's call to
 ``sensitivity`` with the two means of the clip's match as ``reports/camera/camera.json`` holds
 them (``match.rows``: ``V0``, every phase, and ``V1``, both ends seen). The look is a dark
 theme in two Google
@@ -103,8 +103,10 @@ CARD_STYLE = {  # style: face, size in px, colour
     "title": ("heading", 84, INK),
     "url": ("heading", 56, GREEN),
     "plain": ("label", 60, INK),
+    "lead": ("label", 52, INK),  # a line too long for plain, leading into a title
     "small": ("label", 40, GREY),
     "faint": ("label", 36, FAINT),
+    "space": ("label", 30, BG),  # an empty line between two parts of a card
     "code": ("mono", 34, INK),
     "codehl": ("mono", 34, GREEN),
     "codedim": ("mono", 34, GREY),
@@ -313,6 +315,9 @@ STORYBOARD: dict[int, Scene] = {
     26: Scene(
         "card",
         card=(
+            ("lead", "Before trusting what the data says about the defence,"),
+            ("title", "ask what the camera saw."),
+            ("space", ""),
             ("plain", "Clone it, run one match, tag your metrics"),
             ("url", "github.com/javiersr1996/what-the-camera-saw"),
             ("small", "Code and protocol under MIT"),
