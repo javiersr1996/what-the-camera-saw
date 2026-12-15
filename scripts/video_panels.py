@@ -4,7 +4,8 @@ The committed figures are drawn for a page: at 1080p their 8 pt labels are 20 px
 panel fills half the frame. Each shot of the video gets its own panel at the stage's size
 (15.2 x 8.55 in, 100 px per inch) with 22 pt type: the same values, read from
 ``reports/figures/*.json`` (the contract of the figures, every plotted value with its source),
-the same markers and wording, and no neighbour cut at an edge. The theme is the video's: a
+the same markers and wording, and no neighbour cut at an edge; a strip of one metric can carry its
+shift in large type above it, the least to the most of its matches. The theme is the video's: a
 near-black ground, light text, neon green for the calibration half and orange for the held-out
 half (circles and squares as in the figures; the two keep a clear lightness gap under a
 deuteranopia simulation, which green and the palette's light orange do not).
@@ -149,9 +150,27 @@ def panel_a(doc: Mapping[str, Any]) -> Drawn:
     return Drawn(fig, {"a": ax})
 
 
-def strips(doc: Mapping[str, Any], keys: Sequence[str]) -> Drawn:
+# The words of a shift, as the script says it: (when every match is above zero, when below).
+SHIFT = {"line_height_m": ("deeper", "higher"), "block_length_m": ("longer", "shorter")}
+
+
+def shift_words(key: str, values: Sequence[float]) -> str:
+    """The least to the most shift of the matches, in whole metres, and which way it goes:
+    "7 to 14 m deeper". Refused when the matches do not all go the same way."""
+    if all(v > 0 for v in values):
+        word = SHIFT[key][0]
+    elif all(v < 0 for v in values):
+        word = SHIFT[key][1]
+    else:
+        raise ValueError(f"{key}: the matches shift both ways, no single headline")
+    size = [abs(v) for v in values]
+    return f"{min(size):.0f} to {max(size):.0f} m {word}"
+
+
+def strips(doc: Mapping[str, Any], keys: Sequence[str], headline: bool = False) -> Drawn:
     """Figure 1, panel c, the strips of ``keys``: V1 minus V0 per match, calibration above, over a
-    grey band of panel d's fill-in error (amputation), from 0 to its worst match of the split."""
+    grey band of panel d's fill-in error (amputation), from 0 to its worst match of the split.
+    With ``headline`` (one key), the shift of its matches in large type above the strip."""
     fig = Figure(figsize=SIZE)
     names = dict(figures.METRICS)
     height, gap = 2.0, 1.2  # the strip, then its tick labels
@@ -212,6 +231,10 @@ def strips(doc: Mapping[str, Any], keys: Sequence[str]) -> Drawn:
                     zorder=2,
                 )
         _text(fig, 4.4, bottom + height / 2, names[key], ha="right", va="center", fontsize=26)
+        if headline:
+            matches = [p["value"] for s in mine if s["kind"] != "median" for p in s["points"]]
+            words = shift_words(key, matches)
+            _text(fig, 9.7, top + 0.45, words, ha="center", fontsize=72, weight="bold")
         axes[key] = ax
     return Drawn(fig, axes)
 
@@ -699,8 +722,8 @@ def draw_all(reports: Path, fonts: Mapping[str, Path] | None = None) -> dict[str
     with matplotlib.style.context("default"), matplotlib.rc_context(cast("Any", _rc(fonts))):
         return {
             "panel_a": panel_a(doc1),
-            "line_height": strips(doc1, ["line_height_m"]),
-            "block_length": strips(doc1, ["block_length_m"]),
+            "line_height": strips(doc1, ["line_height_m"], headline=True),
+            "block_length": strips(doc1, ["block_length_m"], headline=True),
             "pressure_rival": strips(doc1, ["pressure_index", "nearest_rival_m"]),
             "ladder": ladder(cells, int(clip["match_id"])),
             "ranking": ranking(ranked),

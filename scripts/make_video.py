@@ -102,6 +102,7 @@ BG, GREEN = _rgb(panels.BG), _rgb(panels.GREEN)  # the panels' theme
 INK, GREY, FAINT = _rgb(panels.TEXT), _rgb(panels.MUTED), _rgb(panels.FAINT)
 MARK_EDGE = (*GREEN, 240)
 CARD_STYLE = {  # style: face, size in px, colour
+    "big": ("heading", 140, INK),  # the number a result sentence says
     "title": ("heading", 84, INK),
     "url": ("heading", 56, GREEN),
     "plain": ("label", 60, INK),
@@ -267,17 +268,18 @@ STORYBOARD: dict[int, Scene] = {
     16: Scene(
         "card",
         card=(
-            ("plain", "Ball zone and set plays matched"),
-            ("title", "Line depth:"),
-            ("title", "the shift reverses, under 2 m"),
-            ("small", "it was mostly where the ball was"),
+            ("plain", "Ball zone and set plays matched: line depth"),
+            ("title", "The shift reverses"),
+            ("big", "under 2 m"),
+            ("small", "part of the shift was where the ball was"),
         ),
     ),
     17: Scene(
         "card",
         card=(
             ("plain", "Ball zone and set plays matched: block length"),
-            ("title", "2 to 9 m shorter"),
+            ("title", "The shift shrinks but stays"),
+            ("big", "2 to 9 m shorter"),
             ("small", "beyond each match's fill check error in 8 of 10 working matches"),
         ),
     ),

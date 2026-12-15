@@ -546,6 +546,40 @@ def test_the_rankings_show_the_12_teams_and_the_two_spearman_of_ranking_json() -
     assert "compare teams" in ROWS[18].sentence and mv.STORYBOARD[19].source == "ranking"
 
 
+def test_rows_14_to_17_show_their_numbers_large_as_the_sentence_says_them() -> None:
+    """Each result sentence's numbers stand large on its shot: on the strips of rows 14 and 15,
+    the least to the most shift of the 20 matches the strip plots, which way it goes; on the
+    cards of rows 16 and 17, one big line. Read with "m" as "metres", each is in its sentence,
+    whose numbers ``video_script_check`` holds to their sources."""
+    drawn = mv.panels.draw_all(REPORTS)
+    doc = json.loads((REPORTS / "figures" / "fig1_layer2.json").read_text(encoding="utf-8"))
+    for row, (panel, key, big) in {
+        14: ("line_height", "line_height_m", "7 to 14 m deeper"),
+        15: ("block_length", "block_length_m", "17 to 37 m shorter"),
+    }.items():
+        assert mv.STORYBOARD[row].source == panel
+        fig = drawn[panel].fig
+        assert big in shown(fig) and overlapping(fig) == []
+        (headline,) = [t for t in fig.findobj(matplotlib.text.Text) if t.get_text() == big]
+        strip = drawn[panel].axes[key].get_window_extent()
+        assert headline.get_window_extent().y0 > strip.y1  # above the strip, not over its marks
+        assert big.replace(" m ", " metres ") in SENTENCES[row - 1]
+        values = [
+            p["value"]
+            for s in doc["series"]
+            if (s["panel"], s["match"]) == ("c", key) and s["kind"] == "match"
+            for p in s["points"]
+        ]
+        assert len(values) == 20 and mv.panels.shift_words(key, values) == big
+    for row, big in {16: "under 2 m", 17: "2 to 9 m shorter"}.items():
+        lines = [text for style, text in mv.STORYBOARD[row].card if style == "big"]
+        assert lines == [big] and big.replace(" m", " metres") in SENTENCES[row - 1]
+    assert mv.CARD_STYLE["big"][1] == max(size for _, size, _ in mv.CARD_STYLE.values())
+    with pytest.raises(ValueError, match="both ways"):
+        mv.panels.shift_words("line_height_m", [7.2, -0.4, 13.9])
+    assert mv.panels.shift_words("line_height_m", [-7.2, -13.9]) == "7 to 14 m higher"
+
+
 def test_a_report_with_a_value_moved_moves_what_is_drawn(tmp_path: Path) -> None:
     """The pinned numbers above are read, not typed: a copy of the reports with one ladder mean
     and one Spearman moved draws the moved values, so the pinned tests would fail on it."""
@@ -560,10 +594,19 @@ def test_a_report_with_a_value_moved_moves_what_is_drawn(tmp_path: Path) -> None
     ranking = json.loads((tmp_path / "ranking.json").read_text(encoding="utf-8"))
     ranking["metrics"]["line_height_m"]["summary"]["spearman"] = 0.795105
     (tmp_path / "ranking.json").write_text(json.dumps(ranking), encoding="utf-8")
+    fig1 = json.loads((tmp_path / "figures/fig1_layer2.json").read_text(encoding="utf-8"))
+    strip = [
+        s
+        for s in fig1["series"]
+        if (s["panel"], s["match"], s["kind"]) == ("c", "line_height_m", "match")
+    ]
+    strip[0]["points"][0]["value"] = 15.2  # one match's line depth shift, beyond the most
+    (tmp_path / "figures/fig1_layer2.json").write_text(json.dumps(fig1), encoding="utf-8")
     drawn = mv.panels.draw_all(tmp_path)
     ladder, ranks = shown(drawn["ladder"].fig), shown(drawn["ranking"].fig)
     assert "17.0 m" in ladder and "16.0 m" not in ladder
     assert "Spearman 0.80" in ranks and "Spearman 0.90" not in ranks
+    assert "7 to 15 m deeper" in shown(drawn["line_height"].fig)
 
 
 # --- the command and the tools it runs ------------------------------------------------------------
