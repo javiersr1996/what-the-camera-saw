@@ -263,20 +263,20 @@ def test_the_storyboard_is_consistent() -> None:
                 assert top <= scene.mark[1] < scene.mark[3] <= bottom, number
     # The claim, the why, the tag, its code and its use are cards; the last one carries the
     # closing line (not spoken), the repository and names the data, in words only.
-    assert all(mv.STORYBOARD[k].source == "card" for k in (1, 6, 7, 13, 22, 26))
+    assert all(mv.STORYBOARD[k].source == "card" for k in (1, 6, 7, 13, 23, 26))
     last = [t for _, t in mv.STORYBOARD[26].card]
     closing = "Before trusting what the data says about the defence, ask what the camera saw."
     assert " ".join(last[:2]) == closing and closing not in SENTENCES
     assert any("github.com/javiersr1996/what-the-camera-saw" in t for t in last)
     assert any(t.startswith("Data: SkillCorner open data") for t in last)
-    # The reception plays on row 2, frozen and counted on 3, and frozen again on 21.
-    assert [mv.STORYBOARD[k].source for k in (2, 3, 21)] == [
+    # The reception plays on row 2, frozen and counted on 3, and frozen again on 22.
+    assert [mv.STORYBOARD[k].source for k in (2, 3, 22)] == [
         "camera",
         "camera_count",
         "camera_keep",
     ]
     assert mv.STORYBOARD[2].clip_stop is None
-    assert mv.STORYBOARD[3].clip_stop == mv.STORYBOARD[21].clip_stop == reception
+    assert mv.STORYBOARD[3].clip_stop == mv.STORYBOARD[22].clip_stop == reception
 
 
 def face(name: str, size: int) -> mv.ImageFont.FreeTypeFont:
@@ -325,7 +325,7 @@ def shown(fig: Figure) -> list[str]:
 
 
 def test_the_reception_counts_7_filled_in_and_4_seen_as_its_reports_say() -> None:
-    """Rows 2, 3 and 21: the camera plan counts the reception's own flags; the counts are the
+    """Rows 2, 3 and 22: the camera plan counts the reception's own flags; the counts are the
     sentence's 7 of 11 and 4, ``camera.json``'s key and ``clip.json``'s, and as many rings and
     discs are drawn as the counter says."""
     plan = mv.panels.CameraPlan(CAMERA)
@@ -387,7 +387,7 @@ def test_the_ladder_shows_line_depth_in_the_clip_match_as_reliability_csv_holds_
 
 
 def test_the_rankings_show_the_12_teams_and_the_two_spearman_of_ranking_json() -> None:
-    """Row 23: per metric, a line per team from its rank on all moments to seen whole, the team's
+    """Row 19: per metric, a line per team from its rank on all moments to seen whole, the team's
     name at its left end, and the Spearman; the scope is the report's 10 working matches."""
     ranking = json.loads((REPORTS / "ranking.json").read_text(encoding="utf-8"))
     drawn = mv.panels.draw_all(REPORTS)["ranking"]
@@ -408,7 +408,7 @@ def test_the_rankings_show_the_12_teams_and_the_two_spearman_of_ranking_json() -
         assert lines == {(t["rank_v0"], t["rank_v1"]) for t in report["teams"].values()}
         names = {t.get_text(): t.get_position()[1] for t in ax.texts if t.get_position()[0] < 0}
         assert names == {club: t["rank_v0"] for club, t in report["teams"].items()}
-    assert "compare teams" in ROWS[22].sentence
+    assert "compare teams" in ROWS[18].sentence and mv.STORYBOARD[19].source == "ranking"
 
 
 def test_a_report_with_a_value_moved_moves_what_is_drawn(tmp_path: Path) -> None:

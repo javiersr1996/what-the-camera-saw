@@ -16,11 +16,11 @@ atempo, off by default. Output: 1920x1080, 30 fps, H.264 + AAC, yuv420p, faststa
 What is on screen comes from the repository and nothing else, drawn by
 ``scripts/video_panels.py`` at the stage's size in large type: the clip's reception from above
 with the camera's frame on the pitch, from ``reports/camera/camera.json`` (rows 2 and 3: the
-frame moving with the ball, then the reception's defenders counted; row 21: the reception again
+frame moving with the ball, then the reception's defenders counted; row 22: the reception again
 beside the analyst's advice in the card's words); the panels of figure 1
 drawn again from the figure's sidecar (the committed SVGs are not touched); line depth in the
 clip's match by how many of the back four the camera saw, from ``reports/reliability.csv``
-(row 8); the teams' two rankings, from ``reports/ranking.json`` (row 23); and typographic cards
+(row 8); the teams' two rankings, from ``reports/ranking.json`` (row 19); and typographic cards
 whose words are the script's plus the repository URL, the licence, the author, the data's
 name, the seven metrics' names, the closing line and, on row 13, the README's call to
 ``sensitivity`` with the two means of the clip's match as ``reports/camera/camera.json`` holds
@@ -95,7 +95,7 @@ def _rgb(colour: str) -> tuple[int, int, int]:
 
 WIDTH, HEIGHT, FPS = 1920, 1080, 30
 STAGE = (200, 24, 1720, 879)  # left, top, right, bottom: the plan, the figures and the cards
-CAPTION_SIZE, CAPTION_WIDTH, CAPTION_BOTTOM, CAPTION_LEADING = 48, 1500, 1024, 60
+CAPTION_SIZE, CAPTION_WIDTH, CAPTION_BOTTOM, CAPTION_LEADING = 48, 1600, 1024, 60
 BG, GREEN = _rgb(panels.BG), _rgb(panels.GREEN)  # the panels' theme
 INK, GREY, FAINT = _rgb(panels.TEXT), _rgb(panels.MUTED), _rgb(panels.FAINT)
 MARK_EDGE = (*GREEN, 240)
@@ -253,7 +253,7 @@ STORYBOARD: dict[int, Scene] = {
     16: Scene(
         "card",
         card=(
-            ("plain", "Same ball zone, set plays apart"),
+            ("plain", "Ball zone and set plays matched"),
             ("title", "Line depth:"),
             ("title", "the shift reverses, under 2 m"),
             ("small", "it was mostly where the ball was"),
@@ -262,13 +262,14 @@ STORYBOARD: dict[int, Scene] = {
     17: Scene(
         "card",
         card=(
-            ("plain", "Same ball zone, set plays apart: block length"),
+            ("plain", "Ball zone and set plays matched: block length"),
             ("title", "2 to 9 m shorter"),
             ("small", "beyond each match's fill check error in 8 of 10 working matches"),
         ),
     ),
     18: Scene("pressure_rival", box=INSET, start=FULL),
-    19: Scene(
+    19: Scene("ranking", box=INSET, start=FULL),
+    20: Scene(
         "card",
         card=(
             ("plain", "One question, its kill rule written first"),
@@ -276,7 +277,7 @@ STORYBOARD: dict[int, Scene] = {
             ("title", "the ball's advance?"),
         ),
     ),
-    20: Scene(
+    21: Scene(
         "card",
         card=(
             ("title", "My own rule killed it."),
@@ -284,8 +285,8 @@ STORYBOARD: dict[int, Scene] = {
             ("plain", "before the reception."),
         ),
     ),
-    21: Scene("camera_keep", clip_from=3.0, clip_stop=3.0),  # the reception again: its rings
-    22: Scene(
+    22: Scene("camera_keep", clip_from=3.0, clip_stop=3.0),  # the reception again: its rings
+    23: Scene(
         "card",
         card=(
             ("title", "Report each metric"),
@@ -293,7 +294,6 @@ STORYBOARD: dict[int, Scene] = {
             ("small", "the tag: how much it changes on the moments seen whole"),
         ),
     ),
-    23: Scene("ranking", box=INSET, start=FULL),
     24: Scene(
         "card",
         card=(

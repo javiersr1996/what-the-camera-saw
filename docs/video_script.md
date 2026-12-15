@@ -12,15 +12,15 @@ checked.
 **390 spoken words, 156 s at 150 words per minute**; the margin to three minutes is for the
 pauses between sentences and a slower narrator.
 
-Rows 1 to 5, the problem; 6, why; 7 and 8, what; 9 to 13, how; 14 to 18, the results (16 and 17,
-the same ball zone, on the calibration matches); 19 and 20, the one question the entry killed; 21
-to 23, the implications; 24 to 26, open source.
+Rows 1 to 5, the problem; 6, why; 7 and 8, what; 9 to 13, how; 14 to 19, the results (16, 17 and
+19, the same ball zone and the teams' ranking, on the calibration matches); 20 and 21, the one
+question the entry killed; 22 and 23, the implications; 24 to 26, open source.
 
 Shots: the reception is the one `reports/clip/clip.json` picks (match 1874553), drawn from above
 by `scripts/video_panels.py` from the page's sidecar, `reports/camera/camera.json` (10 s at
 10 fps, the reception at second 3.0); the rendered `reports/clip/clip.mp4` is no longer on
 screen. The same script draws figure 1 again (`reports/figures/fig1_layer2.svg`, panels a to d),
-the bars of row 8 and the slope charts of row 23. Numerals are read as words; `37` is "thirty-seven".
+the bars of row 8 and the slope charts of row 19. Numerals are read as words; `37` is "thirty-seven".
 
 | # | Time | Shot | Sentence | Sources |
 |---|---|---|---|---|
@@ -39,14 +39,14 @@ the bars of row 8 and the slope charts of row 23. Numerals are read as words; `3
 | 13 | 1:13 to 1:18 | Code card: the README's call to `sensitivity` and its two means for block length in the reception's match, as `reports/camera/camera.json` holds them (`match.rows`) | The code computes each metric twice, on all moments and on those seen whole. |  |
 | 14 | 1:18 to 1:24 | Figure 1, panel c, the line depth strip; the panel's title says "seen whole minus all moments" and its grey band is the fill check's error | Seen whole, the back four sit 7 to 14 metres deeper than on all moments, | `reports/figures/fig1_layer2.json:series.63.points.0.of.*(min)`, `reports/figures/fig1_layer2.json:series.61.points.0.of.*(max)` |
 | 15 | 1:24 to 1:29 | Figure 1, panel c, the block length strip | the block is 17 to 37 metres shorter, in all 20 matches. | `reports/figures/fig1_layer2.json:series.87.points.0.of.*(max)`, `reports/figures/fig1_layer2.json:series.87.points.0.of.*(min)`, `protocol/split.json:calibration,heldout` |
-| 16 | 1:29 to 1:39 | Typographic card: the same ball zone, line depth | Part of that is where the ball was: at the same ball zone, set plays apart, the line's shift reverses and falls under 2 metres. | `reports/situation.json:metrics.line_height_m.summary.within_min` |
+| 16 | 1:29 to 1:39 | Typographic card: the same ball zone, line depth | Part of that is where the ball was. With the ball zone and set plays matched, the line's shift reverses and falls under 2 metres. | `reports/situation.json:metrics.line_height_m.summary.within_min` |
 | 17 | 1:39 to 1:48 | Typographic card: the same ball zone, block length (`reports/situation.json`, the calibration matches) | The block's shift shrinks but stays: 2 to 9 metres shorter, beyond the fill check's error in 8 of 10 working matches. | `reports/situation.json:metrics.block_length_m.summary.within_max`, `reports/situation.json:metrics.block_length_m.summary.within_min`, `reports/situation.json:metrics.block_length_m.summary.outside_fill_error`, `reports/situation.json:metrics.block_length_m.summary.matches` |
 | 18 | 1:48 to 1:55 | Figure 1, panel c, the pressure and nearest rival strips: every match inside the fill check's band (`tests/test_claims.py` holds it) | Pressure and nearest rival move less than the fill check's error. By my pre-registered definition, both hold up. |  |
-| 19 | 1:55 to 2:02 | Typographic card: the one tactical question and its rule, written before the data | I also asked one question, with a kill rule written first: does pressure reduce the ball's advance? |  |
-| 20 | 2:02 to 2:07 | Typographic card: what killed it | My own rule killed it: the ball's advance already differed before the reception. |  |
-| 21 | 2:07 to 2:12 | The reception plan again, frozen, beside "For an analyst: Keep the fill-in. Don't filter it out." | What this means for an analyst: keep the fill-in, don't filter it out, |  |
-| 22 | 2:12 to 2:15 | Typographic card: the recommendation, the tag | and report each metric with its tag. |  |
-| 23 | 2:15 to 2:21 | Two slope charts of the 12 teams' rank on all moments and seen whole (`reports/ranking.json`, exploratory, 10 working matches): line depth, Spearman 0.90, beside block length, Spearman 0.47 | To compare teams, line depth keeps its order; block length, seen whole, reorders them. |  |
+| 19 | 1:55 to 2:01 | Two slope charts of the 12 teams' rank on all moments and seen whole (`reports/ranking.json`, exploratory, 10 working matches): line depth, Spearman 0.90, beside block length, Spearman 0.47 | To compare teams, line depth keeps its order; block length, seen whole, reorders them. |  |
+| 20 | 2:01 to 2:08 | Typographic card: the one tactical question and its rule, written before the data | I also asked one question, with a kill rule written first: does pressure reduce the ball's advance? |  |
+| 21 | 2:08 to 2:13 | Typographic card: what killed it | My own rule killed it: the ball's advance already differed before the reception. |  |
+| 22 | 2:13 to 2:18 | The reception plan again, frozen, beside "For an analyst: Keep the fill-in. Don't filter it out." | What this means for an analyst: keep the fill-in, don't filter it out, |  |
+| 23 | 2:18 to 2:21 | Typographic card: the recommendation, the tag | and report each metric with its tag. |  |
 | 24 | 2:21 to 2:27 | Typographic card: open source, the licence and the two scripts that check the numbers | It is all open source under MIT, and a script checks the numbers you just heard. |  |
 | 25 | 2:27 to 2:33 | Typographic card: the open-source potential, a metric is a function | A metric is just a function: plug in your own and get its tag. |  |
 | 26 | 2:33 to 2:36 | Card: the closing line "Before trusting what the data says about the defence, ask what the camera saw." (shown, not spoken), then the call to action, the repo URL, "Code and protocol under MIT", "Presented by" and the author, the data's name | Clone it, run one match, tag your metrics. |  |
