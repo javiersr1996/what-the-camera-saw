@@ -47,6 +47,7 @@ SENTENCES = [r.sentence for r in ROWS]
 REPORTS = ROOT / "reports"
 CAMERA = json.loads((ROOT / mv.CAMERA).read_text(encoding="utf-8"))
 CLIP = json.loads((REPORTS / "clip" / "clip.json").read_text(encoding="utf-8"))
+FILL_UNIT = json.loads((ROOT / mv.FILL_CHECK).read_text(encoding="utf-8"))
 
 
 def heard(
@@ -252,6 +253,8 @@ def test_the_storyboard_is_consistent() -> None:
             if number > 2:  # rows 1 and 2: the claim, then on; test_row_1_sets_the_claim...
                 assert scene.clip_from == reception, number  # each starts at the reception
             assert scene.clip_stop in (None, reception), number  # and freezes there, if it does
+        elif scene.source in mv.FILL:
+            assert scene.box is None and not scene.card, number
         else:
             assert scene.source in drawn and isinstance(scene.box, tuple), number
             left, top, right, bottom = scene.box
@@ -302,6 +305,7 @@ def bare_pictures() -> Any:
     pictures = object.__new__(mv.Pictures)
     pictures.fonts = {name: font_path(name) for name in (*mv.FONTS, "mono")}
     pictures.plan = mv.panels.CameraPlan(CAMERA)
+    pictures.fill = mv.panels.FillCheck(CAMERA, FILL_UNIT)
     pictures.size = (mv.STAGE[2] - mv.STAGE[0], mv.STAGE[3] - mv.STAGE[1])
     pictures.scenes = mv.STORYBOARD
     blank = mv.Image.new("RGB", pictures.size, mv.BG)
@@ -475,6 +479,80 @@ def test_the_reception_counts_7_filled_in_and_4_seen_as_its_reports_say() -> Non
     assert "+2.5 s" in shown(plan.fig) and "7" not in shown(plan.fig)
     plan.draw(plan.reception + 2.5, "bare")  # under row 1's claim: the key and the side only
     assert shown(plan.fig) == ["camera side", "the camera's\nframe"]
+
+
+def test_rows_10_and_11_draw_one_fill_check_unit_as_it_ran_step_by_step() -> None:
+    """Row 10 plays one unit of the fill check (``reports/fill_check.json``) in the order its
+    sentence says the steps: the back four seen; one hidden, his disc gone and a ghost where the
+    camera saw him; the fill's straight line between his detections and the ring where it puts
+    him; line depth measured again, and the error. Row 11 keeps the last step beside the error
+    per match in its sentence's words. Every point lies in the view; a moved copy of the sidecar
+    moves what is said."""
+    assert [mv.STORYBOARD[k].source for k in (10, 11)] == ["fill_check", "fill_error"]
+    sentence = SENTENCES[9]
+    shares = (0.0, 0.32, 0.64, 0.85)  # hide, fill and measure are its words 7, 13 and 17 of 19
+    assert [mv.fill_step(sentence, x) for x in shares] == list(mv.panels.FILL_STEPS)
+    assert mv.fill_step(sentence, 0.31) == "seen" and mv.fill_step(sentence, 0.84) == "filled"
+    with pytest.raises(ValueError, match="does not say 'measure' in order"):
+        mv.fill_step(sentence.replace("measure", "gauge"), 0.5)
+    fill = mv.panels.FillCheck(CAMERA, FILL_UNIT)
+    (hidden,) = FILL_UNIT["hidden"]
+
+    def dots() -> list[list[float]]:
+        return mv.np.asarray(fill.seen_dots.get_offsets()).tolist()
+
+    fill.draw_step("seen")
+    assert hidden["seen_xy"] in dots() and "hidden" not in shown(fill.fig)
+    assert "The fill check" in shown(fill.fig) and "1. hide a seen player" not in shown(fill.fig)
+    fill.draw_step("hidden")
+    assert hidden["seen_xy"] not in dots() and "hidden" in shown(fill.fig)
+    assert "2. fill him back in" not in shown(fill.fig)
+    fill.draw_step("filled")
+    line, ring = fill.steps["filled"]
+    assert list(line.get_xdata()) == [hidden["before"]["xy"][0], hidden["after"]["xy"][0]]
+    assert mv.np.asarray(ring.get_offsets()).tolist() == [hidden["filled_xy"]]
+    assert "3. measure the error" not in shown(fill.fig)
+    fill.draw_step("measured")
+    texts = shown(fill.fig)
+    assert (FILL_UNIT["seen"]["value"], FILL_UNIT["filled"]["value"]) == (46.19, 45.155)
+    assert {"46.2 → 45.2 m", "error 1.0 m", "3. measure the error"} <= set(texts)
+    fill.draw_step("measured", summary=True)
+    texts = shown(fill.fig)
+    assert {"about 1 m", "at most 6 m", "this moment: 1.0 m"} <= set(texts)
+    assert (
+        "error 1.0 m" not in texts and "about 1 metre on line depth, at most 6 on" in SENTENCES[10]
+    )
+    (x0, x1), (y0, y1) = fill.view
+    points = [*fill.seen_xy.values(), *fill.filled_xy.values(), hidden["seen_xy"]]
+    assert all(x0 < x < x1 and y0 < y < y1 for x, y in points)
+    moved = _moved(FILL_UNIT, lambda doc: doc["filled"].update(value=45.6))
+    other = mv.panels.FillCheck(CAMERA, moved)
+    other.draw_step("measured")
+    assert {"46.2 → 45.6 m", "error 0.6 m"} <= set(shown(other.fig))
+    # The shots draw these steps at their share of the sentence, and row 11 the summary.
+    pictures, shots = bare_pictures(), mv.planned(ROWS)
+    for k, share, step, summary in ((9, 0.7, "filled", False), (10, 0.5, "measured", True)):
+        frame = pictures.stage(shots[k], share * shots[k].length).crop(mv.STAGE)
+        drawn = mv.Image.fromarray(mv.panels.FillCheck(CAMERA, FILL_UNIT).draw_step(step, summary))
+        assert ImageChops.difference(frame, drawn).getbbox() is None, k + 1
+
+
+def test_a_fill_check_unit_that_is_not_the_page_s_is_refused() -> None:
+    """The unit must be the page's second reception: its frame, its back four, and each hidden
+    player where the page saw him."""
+
+    def frame(doc: dict[str, Any]) -> None:
+        doc["frame"] += 1
+
+    def four(doc: dict[str, Any]) -> None:
+        doc["seen"]["players"] = doc["seen"]["players"][::-1]
+
+    def where(doc: dict[str, Any]) -> None:
+        doc["hidden"][0]["seen_xy"][0] += 0.5
+
+    for change, words in ((frame, "frame"), (four, "back four"), (where, "where the page saw")):
+        with pytest.raises(ValueError, match=words):
+            mv.panels.FillCheck(CAMERA, _moved(FILL_UNIT, change))
 
 
 def _moved(doc: dict[str, Any], change: Callable[[dict[str, Any]], None]) -> dict[str, Any]:

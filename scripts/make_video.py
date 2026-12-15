@@ -17,7 +17,9 @@ What is on screen comes from the repository and nothing else, drawn by
 ``scripts/video_panels.py`` at the stage's size in large type: the clip's reception from above
 with the camera's frame on the pitch, from ``reports/camera/camera.json`` (rows 1 to 3: the
 frame moving with the ball under the claim, then on, then the reception's defenders counted; row
-22: the reception again beside the analyst's advice in the card's words); the panels of figure 1
+22: the reception again beside the analyst's advice in the card's words); one unit of the fill
+check as it ran, on the page's second reception, from ``reports/fill_check.json`` (rows 10 and
+11: its steps as the sentence says them, then the error per match); the panels of figure 1
 drawn again from the figure's sidecar (the committed SVGs are not touched); line depth in the
 clip's match by how many of the back four the camera saw, from ``reports/reliability.csv``
 (row 8); the teams' two rankings, from ``reports/ranking.json`` (row 19); and typographic cards
@@ -61,6 +63,7 @@ panels: Any = importlib.import_module("video_panels")
 SCRIPT = Path("docs") / "video_script.md"
 REPORTS = Path("reports")
 CAMERA = REPORTS / "camera" / "camera.json"
+FILL_CHECK = REPORTS / "fill_check.json"
 BUILD = Path("build") / "video"
 # The faces, fetched once into build/fonts (never committed) from pinned commits of their
 # repositories: Chakra Petch (OFL) for headings, labels and cards, Roboto (Apache 2.0) for the
@@ -126,6 +129,9 @@ LANCZOS = Image.Resampling.LANCZOS  # the figures only shrink
 # The shots of the camera's plan (scripts/video_panels.py, CameraPlan) and its right column.
 PLAN = {"camera_claim": "bare", "camera": "frame", "camera_count": "count", "camera_keep": "keep"}
 DIM = 0.55  # how far a plan under card lines is darkened towards the ground
+# The fill check's shots (scripts/video_panels.py, FillCheck): its steps, or the error per match.
+FILL = {"fill_check": False, "fill_error": True}  # source: summary
+FILL_WORDS = ("hide", "fill", "measure")  # the word of row 10 each step after the first starts on
 FADE, MOVE, MARK_IN = 0.25, 0.6, 0.35  # seconds: cross-fade, camera glide, highlight fade-in
 LEAD, PAD, TAIL = 0.3, 0.4, 1.2  # seconds kept before the first word, after the last, then held
 LIMIT = 180.0
@@ -224,24 +230,10 @@ STORYBOARD: dict[int, Scene] = {
             ("title", "a hidden player"),
         ),
     ),
-    10: Scene(
-        "card",
-        card=(
-            ("plain", "The fill check"),
-            ("title", "Hide seen players,"),
-            ("title", "fill them back in,"),
-            ("title", "measure the error"),
-        ),
-    ),
-    11: Scene(
-        "card",
-        card=(
-            ("plain", "The fill check's error"),
-            ("title", "line depth: about 1 metre"),
-            ("title", "block length: 6 at most"),
-            ("small", "mean absolute error per match, on the moments seen whole"),
-        ),
-    ),
+    # One unit of the fill check as it ran (reports/fill_check.json), step by step as row 10
+    # says them; then the same, the error per match beside it.
+    10: Scene("fill_check"),
+    11: Scene("fill_error"),
     12: Scene(
         "card",
         card=(
@@ -426,6 +418,20 @@ def shots_of(
             clip_from = shots[k - 1].clip_from + shots[k - 1].length
         shots[k] = replace(shot, clip_from=clip_from)
     return shots
+
+
+def fill_step(sentence: str, share: float) -> str:
+    """The fill check's step ``share`` of the way through the shot of ``sentence``: each step
+    after the first starts at the share of the words said before its word (``FILL_WORDS``, in
+    order), as if the words were evenly spaced."""
+    words = [w.strip(",.:;").lower() for w in sentence.split()]
+    at, starts = -1, []
+    for word in FILL_WORDS:
+        if word not in words[at + 1 :]:
+            raise ValueError(f"the fill check's sentence does not say {word!r} in order")
+        at = words.index(word, at + 1)
+        starts.append(at / len(words))
+    return panels.FILL_STEPS[sum(1 for start in starts if share >= start)]
 
 
 def planned(rows: Sequence[Row], scenes: Mapping[int, Scene] = STORYBOARD) -> list[Shot]:
@@ -801,6 +807,8 @@ class Pictures:
         self.fig, self.scenes = render_panels(root, build, self.fonts)
         camera = json.loads((root / CAMERA).read_text(encoding="utf-8"))
         self.plan = panels.CameraPlan(camera, self.fonts)
+        unit = json.loads((root / FILL_CHECK).read_text(encoding="utf-8"))
+        self.fill = panels.FillCheck(camera, unit, self.fonts)
         self.size = (STAGE[2] - STAGE[0], STAGE[3] - STAGE[1])
         self._cards: dict[int, Image.Image] = {}
         self._captions: dict[str, Image.Image] = {}
@@ -823,6 +831,14 @@ class Pictures:
             if scene.card:  # the claim over the plan: darkened so the words read
                 canvas = Image.blend(canvas, Image.new("RGB", canvas.size, BG), DIM)
                 self._lines(canvas, scene.card)
+        elif scene.source in FILL:
+            summary = FILL[scene.source]
+            step = (
+                panels.FILL_STEPS[-1]
+                if summary
+                else fill_step(shot.row.sentence, second / shot.length)
+            )
+            canvas.paste(Image.fromarray(self.fill.draw_step(step, summary)), STAGE[:2])
         else:
             if box is None:
                 box = camera(scene, second, shot.length)

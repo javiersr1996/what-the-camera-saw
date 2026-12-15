@@ -10,10 +10,11 @@ near-black ground, light text, neon green for the calibration half and orange fo
 half (circles and squares as in the figures; the two keep a clear lightness gap under a
 deuteranopia simulation, which green and the palette's light orange do not).
 
-Three panels have no committed figure and read a report: the clip's reception from above with
-the camera's frame (``reports/camera/camera.json``, the companion page's sidecar), line depth in
-the clip's match by how many of the back four the camera saw (``reports/reliability.csv``) and
-the teams' two rankings (``reports/ranking.json``). The committed SVGs are not touched.
+Four panels have no committed figure and read a report: the clip's reception from above with
+the camera's frame (``reports/camera/camera.json``, the companion page's sidecar), one unit of
+the fill check on the page's second reception (``reports/fill_check.json``), line depth in the
+clip's match by how many of the back four the camera saw (``reports/reliability.csv``) and the
+teams' two rankings (``reports/ranking.json``). The committed SVGs are not touched.
 """
 
 from __future__ import annotations
@@ -669,6 +670,13 @@ class CameraPlan:
             raise ValueError(f"mode {mode!r} is not one of {FRAME_MODES}")
         if self._last is not None and self._last[:2] == (second, mode):
             return self._last[2]
+        self._place(second, mode)
+        image = self._render()
+        self._last = (second, mode, image)
+        return image
+
+    def _place(self, second: float, mode: str) -> None:
+        """Every artist moved to ``second`` of the clip, the right column's ``mode`` shown."""
         i0, i1, i, a = self._at(second)
 
         def blend(series: np.ndarray) -> np.ndarray:
@@ -699,11 +707,240 @@ class CameraPlan:
         for name, group in self.groups.items():
             for artist in group:
                 artist.set_visible(name == mode)
+
+    def _render(self) -> np.ndarray:
         with matplotlib.style.context("default"), matplotlib.rc_context(cast("Any", self.rc)):
             canvas = cast("Any", self.canvas)  # matplotlib's Agg canvas is untyped
             canvas.draw()
-        image = np.ascontiguousarray(np.asarray(canvas.buffer_rgba())[:, :, :3])
-        self._last = (second, mode, image)
+        return np.ascontiguousarray(np.asarray(canvas.buffer_rgba())[:, :, :3])
+
+
+#: The fill check's steps, as row 10 says them; row 11 adds the error per match (``summary``).
+FILL_STEPS = ("seen", "hidden", "filled", "measured")
+
+
+class FillCheck(CameraPlan):
+    """Rows 10 and 11: one unit of the fill check as it ran (``reports/fill_check.json``), on the
+    page's second reception from above (``camera.json``'s ``second``, its back four all seen),
+    frozen at the reception and closer in.
+
+    Step by step (:data:`FILL_STEPS`): the back four seen, ringed, their line depth a dashed
+    green line; a player hidden, a grey dashed ghost where the camera saw him; the fill's
+    straight line between his two detections and the orange ring where it puts him; the line
+    depth measured again on the four deepest after the fill, a dashed orange line, and the error.
+    The right column says each step; in ``summary`` it gives the error per match instead, the
+    words of row 11. Every position, value and player is the sidecar's, checked against the
+    page's: the reception's frame, the back four, where the camera saw each hidden player.
+    """
+
+    def __init__(
+        self,
+        page: Mapping[str, Any],
+        unit: Mapping[str, Any],
+        fonts: Mapping[str, Path] | None = None,
+    ) -> None:
+        second = page["second"]
+        k = second["frames"].index(unit["frame"]) if unit["frame"] in second["frames"] else -1
+        ids = list(second["entities"]["rivals"]["ids"])
+        line = second["units"]["line"]
+        problems = [
+            what
+            for what, bad in (
+                ("its frame is not the second reception's", k != second["key"]["index"]),
+                ("its back four are not the page's", unit["seen"]["players"] != line["player_ids"]),
+                (
+                    "a hidden player is not where the page saw him",
+                    any(
+                        h["player"] not in unit["seen"]["players"]
+                        or second["entities"]["rivals"]["xy"][k][ids.index(h["player"])]
+                        != h["seen_xy"]
+                        for h in unit["hidden"]
+                    ),
+                ),
+            )
+            if bad
+        ]
+        if problems:
+            raise ValueError(f"fill_check.json: {'; '.join(problems)}")
+        self.unit = unit
+        xy = {p: list(v) for p, v in zip(ids, second["entities"]["rivals"]["xy"][k], strict=True)}
+        self.seen_xy = {p: xy[p] for p in unit["seen"]["players"]}
+        self.hidden = {h["player"]: h for h in unit["hidden"]}
+        self.filled_xy = {
+            p: self.hidden[p]["filled_xy"] if p in self.hidden else xy[p]
+            for p in unit["filled"]["players"]
+        }
+        super().__init__({**second, "fps": page["fps"]}, fonts)
+        with matplotlib.style.context("default"), matplotlib.rc_context(cast("Any", self.rc)):
+            self._build_fill()
+
+    def _view(self) -> tuple[tuple[float, float], tuple[float, float]]:
+        """The plan's limits: the back fours, the fill and the ball, 6 m around, at the axes'
+        aspect, inside the pitch's margin."""
+        points = np.array(
+            [*self.seen_xy.values(), *self.filled_xy.values(), self.ball_xy[self.key]]
+        )
+        (x0, y0), (x1, y1) = points.min(axis=0) - 6.0, points.max(axis=0) + 6.0
+        aspect = PLAN_AXES[2] / PLAN_AXES[3]
+        if (x1 - x0) / (y1 - y0) < aspect:  # too narrow: wider, keeping the centre
+            half = (y1 - y0) * aspect / 2
+            x0, x1 = (x0 + x1) / 2 - half, (x0 + x1) / 2 + half
+        else:
+            half = (x1 - x0) / aspect / 2
+            y0, y1 = (y0 + y1) / 2 - half, (y0 + y1) / 2 + half
+        dx = max(0.0, PLAN_X[0] - x0) + min(0.0, PLAN_X[1] - x1)  # shifted back inside
+        dy = max(0.0, PLAN_Y[0] - y0) + min(0.0, PLAN_Y[1] - y1)
+        return (x0 + dx, x1 + dx), (y0 + dy, y1 + dy)
+
+    def _build_fill(self) -> None:
+        ax = self.edge.axes
+        assert ax is not None
+        self.view = self._view()
+        ax.set_xlim(*self.view[0])
+        ax.set_ylim(self.view[1][1], self.view[1][0])  # y down, as the plan
+        for ray in self.rays:  # they reach the panel's foot of the whole pitch, not of this view
+            ray.set_visible(False)
+        (x0, x1), (y0, y1) = self.view  # the frame on the grass of this view only
+        x0, x1, y0, y1 = max(x0, -105 / 2), min(x1, 105 / 2), max(y0, -68 / 2), min(y1, 68 / 2)
+        grass = Rectangle((x0, y0), x1 - x0, y1 - y0, transform=ax.transData)
+        for patch in (self.frame, self.edge):
+            patch.set_clip_path(grass)
+        seen, filled = self.unit["seen"]["value"], self.unit["filled"]["value"]
+        top = self.view[1][0] + 0.8
+        self.steps: dict[str, list[Any]] = {step: [] for step in FILL_STEPS}
+        dashed: dict[str, Any] = {"lw": 3, "ls": (0, (5, 4)), "zorder": 3.5}
+        name: dict[str, Any] = {
+            "fontsize": 22,
+            "weight": "bold",
+            "va": "top",
+            "zorder": 6,
+            "path_effects": [patheffects.withStroke(linewidth=5, foreground=BG)],
+        }
+        halo: dict[str, Any] = {"s": 1500, "facecolors": "none", "lw": 2.5, "zorder": 4.5}
+        self.seen_line = [
+            ax.axvline(seen, color=GREEN, **dashed),
+            ax.text(seen + 0.4, top, "seen", color=GREEN, ha="left", **name),
+            ax.scatter(*np.array(list(self.seen_xy.values())).T, edgecolors=GREEN, **halo),
+        ]
+        ghost = [
+            ax.scatter(
+                *np.array([h["seen_xy"] for h in self.hidden.values()]).T,
+                s=420,
+                facecolors=BG,
+                edgecolors=MUTED,
+                lw=2.5,
+                linestyle=(0, (2, 2)),
+                zorder=5.5,
+            ),
+            *(
+                ax.text(
+                    h["seen_xy"][0] + 1.0,
+                    h["seen_xy"][1],
+                    "hidden",
+                    color=MUTED,
+                    ha="left",
+                    **{**name, "va": "center", "fontsize": 20},
+                )
+                for h in self.hidden.values()
+            ),
+        ]
+        fill = [
+            *(
+                ax.plot(
+                    [h["before"]["xy"][0], h["after"]["xy"][0]],
+                    [h["before"]["xy"][1], h["after"]["xy"][1]],
+                    color=ORANGE,
+                    lw=2.2,
+                    ls=(0, (2, 3)),
+                    zorder=3.6,
+                )[0]
+                for h in self.hidden.values()
+            ),
+            ax.scatter(
+                *np.array([h["filled_xy"] for h in self.hidden.values()]).T,
+                s=420,
+                facecolors=BG,
+                edgecolors=ORANGE,
+                lw=3.6,
+                zorder=6,
+            ),
+        ]
+        measured = [
+            ax.axvline(filled, color=ORANGE, **dashed),
+            ax.text(filled - 0.4, top, "filled", color=ORANGE, ha="right", **name),
+            ax.scatter(*np.array(list(self.filled_xy.values())).T, edgecolors=ORANGE, **halo),
+        ]
+        self.steps["seen"] = self.seen_line
+        self.steps["hidden"] = ghost
+        self.steps["filled"] = fill
+        self.steps["measured"] = measured
+        fig, (w, h), x = self.fig, SIZE, 11.1
+        error = abs(filled - seen)
+
+        def say(y: float, words: str, size: int, colour: str = TEXT, bold: bool = False) -> Any:
+            return fig.text(
+                (x - 0.2) / w,
+                y / h,
+                words,
+                fontsize=size,
+                color=colour,
+                weight="bold" if bold else "normal",
+            )
+
+        self.column: dict[str, list[Any]] = {
+            "seen": [
+                say(6.25, "The fill check", 32, bold=True),
+                say(5.85, "another reception, same match:", 19, MUTED),
+                say(5.55, "its back four all seen", 19, MUTED),
+            ],
+            "hidden": [say(4.85, "1. hide a seen player", 26)],
+            "filled": [
+                say(4.25, "2. fill him back in", 26),
+                say(3.95, "on the straight line between", 19, MUTED),
+                say(3.68, "his two detections", 19, MUTED),
+            ],
+            "measured": [
+                say(3.0, "3. measure the error", 26),
+                say(2.45, "line depth", 22, MUTED),
+                say(1.85, f"{seen:.1f} → {filled:.1f} m", 34, bold=True),
+                say(0.95, f"error {error:.1f} m", 44, ORANGE, bold=True),
+            ],
+            "summary": [
+                say(6.25, "The fill check's error", 28, bold=True),
+                say(5.85, f"this moment: {error:.1f} m", 22, MUTED),
+                say(5.0, "per match, on average:", 22, MUTED),
+                say(4.4, "line depth", 30),
+                say(3.6, "about 1 m", 46, bold=True),
+                say(2.75, "block length", 30),
+                say(1.95, "at most 6 m", 46, bold=True),
+                say(1.2, "mean absolute error,", 19, MUTED),
+                say(0.9, "moments seen whole", 19, MUTED),
+            ],
+        }
+
+    def draw_step(self, step: str, summary: bool = False) -> np.ndarray:
+        """The unit at ``step`` (every step before it shown too); with ``summary`` all of them,
+        the right column giving the error per match. RGB, stage-sized."""
+        if step not in FILL_STEPS:
+            raise ValueError(f"step {step!r} is not one of {FILL_STEPS}")
+        key = (FILL_STEPS.index(step) + (len(FILL_STEPS) if summary else 0), "fill")
+        if self._last is not None and self._last[:2] == key:
+            return self._last[2]
+        self._place(self.reception, "bare")
+        upto = FILL_STEPS[: FILL_STEPS.index(step) + 1]
+        if "hidden" in upto:  # the hidden players' discs go; their ghosts stay
+            gone = [h["seen_xy"] for h in self.hidden.values()]
+            dots = np.asarray(self.seen_dots.get_offsets()).tolist()
+            self.seen_dots.set_offsets(np.array([xy for xy in dots if xy not in gone]))
+        for name, artists in self.steps.items():
+            for artist in artists:
+                artist.set_visible(name in upto)
+        self.seen_line[2].set_visible("measured" not in upto)  # the halos move to the new four
+        for name, texts in self.column.items():
+            for text in texts:
+                text.set_visible(name == "summary" if summary else name in upto)
+        image = self._render()
+        self._last = (*key, image)
         return image
 
 
