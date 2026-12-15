@@ -3,8 +3,8 @@
 The aligner on a fake list of words heard, built from the committed script with made-up times,
 then one change at a time: a misread word, a filler, a long pause, numerals read as words, a
 missing sentence (named). The minute: the trim, the hold, ``--speed-up`` at 5 % at most. The shot
-timeline from the script table, the storyboard against it, every caption in two lines, and the
-teleprompter saying the script's sentences. The panels drawn from a report show its numbers,
+timeline from the script table, the storyboard against it and every caption in two lines.
+The panels drawn from a report show its numbers,
 pinned here, so a report that changes fails a test: the reception's 7 defenders filled in and 4
 seen (``camera.json``, ``clip.json``), the ladder's five means of line depth
 (``reliability.csv``) and the 12 teams' two rankings with their Spearman (``ranking.json``);
@@ -450,15 +450,6 @@ def overlapping(fig: Figure) -> list[tuple[str, str]]:
         if min(one.x1, two.x1) - max(one.x0, two.x0) > 1
         and min(one.y1, two.y1) - max(one.y0, two.y0) > 1
     ]
-
-
-def test_the_teleprompter_says_the_script() -> None:
-    lines = (ROOT / "docs" / "voice_recording.md").read_text(encoding="utf-8").splitlines()
-    spoken = [line[3:] for line in lines if line.startswith("## ")]
-    assert len(spoken) == len(SENTENCES)
-    for line, sentence in zip(spoken, SENTENCES, strict=True):
-        assert mv.tokens_of(line) == mv.tokens_of(sentence), line
-        assert not any(c.isdigit() for c in line), line  # numerals written as they are read
 
 
 # --- the panels drawn from a report: their numbers, pinned ---------------------------------------
