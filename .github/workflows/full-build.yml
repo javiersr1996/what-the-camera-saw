@@ -97,6 +97,9 @@ jobs:
       # The camera page reads one match, the quick block's, from the data root that block built.
       - name: Camera page --check (the quick block's match)
         run: FTBASE_DATA_ROOT="$QUICK_ROOT" uv run python scripts/camera_page.py --check
+      # The video's fill check unit is replayed on the same match and held to its sidecar.
+      - name: Fill check unit --check (the quick block's match)
+        run: FTBASE_DATA_ROOT="$QUICK_ROOT" uv run python scripts/fill_check_unit.py --check
       - name: README block full
         shell: bash
         run: |

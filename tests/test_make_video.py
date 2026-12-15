@@ -374,6 +374,7 @@ def test_the_theme_is_named_in_the_margin_until_the_row_that_says_it(
     sentence names the theme, on cards, the plan and figures alike; from row 7 it is gone. The
     label is what a frame gains over the same frame drawn without it."""
     assert "defensive positioning" in SENTENCES[mv.THEME_UNTIL - 1].lower()
+    assert " ".join(mv.THEME).lower() == "defensive positioning"  # the label says it too
     shots = mv.planned(ROWS)
     sources = set()
     for shot in shots[: mv.THEME_UNTIL + 1]:
@@ -420,6 +421,12 @@ def test_row_7_defines_line_depth_and_block_length_and_row_8_seen_whole() -> Non
     assert [term for term, _ in defined] == ["line depth", "block length"]
     assert all(term in named and len(words.split()) >= 5 for term, words in defined)
     assert all(term in " ".join(SENTENCES[10:]) for term, _ in defined)  # said after row 7
+    # checked by hand against ac2fb.reliability.metrics: x by the attack's sign, zero at the
+    # halfway line (so not a distance to goal); block length's x extent, keeper included
+    assert dict(defined) == {
+        "line depth": "how deep in their own half the back four stand",
+        "block length": "the defending team, end to end, keeper included",
+    }
     ladder = mv.panels.draw_all(REPORTS)["ladder"].fig
     assert f"seen whole: the camera saw all {mv.panels.LINE_SIZE} of the back four" in shown(ladder)
     assert overlapping(ladder) == []
@@ -528,7 +535,12 @@ def test_rows_10_and_11_draw_one_fill_check_unit_as_it_ran_step_by_step() -> Non
         "error 1.0 m" not in texts and "about 1 metre on line depth, at most 6 on" in SENTENCES[10]
     )
     (x0, x1), (y0, y1) = fill.view
-    points = [*fill.seen_xy.values(), *fill.filled_xy.values(), hidden["seen_xy"]]
+    points = [
+        *fill.seen_xy.values(),
+        *fill.filled_xy.values(),
+        hidden["seen_xy"],
+        hidden["filled_xy"],
+    ]
     assert all(x0 < x < x1 and y0 < y < y1 for x, y in points)
     moved = _moved(FILL_UNIT, lambda doc: doc["filled"].update(value=45.6))
     other = mv.panels.FillCheck(CAMERA, moved)
@@ -654,9 +666,18 @@ def test_rows_14_to_17_show_their_numbers_large_as_the_sentence_says_them() -> N
             for p in s["points"]
         ]
         assert len(values) == 20 and mv.panels.shift_words(key, values) == big
-    for row, big in {16: "under 2 m", 17: "2 to 9 m shorter"}.items():
-        lines = [text for style, text in mv.STORYBOARD[row].card if style == "big"]
+    situation = json.loads((REPORTS / "situation.json").read_text(encoding="utf-8"))
+    for row, big, key in (
+        (16, "under 2 m", "line_height_m"),
+        (17, "2 to 9 m shorter", "block_length_m"),
+    ):
+        card = mv.STORYBOARD[row].card
+        lines = [text for style, text in card if style == "big"]
         assert lines == [big] and big.replace(" m", " metres") in SENTENCES[row - 1]
+        assert card[0][1].lower().startswith("ball zone and set plays matched")
+        beyond = situation["metrics"][key]["summary"]["outside_fill_error"]
+        assert card[-1][1].endswith(f"error in {beyond} of 10 working matches")
+    assert "set plays matched" in SENTENCES[15] and "8 of 10 working matches" in SENTENCES[16]
     assert mv.CARD_STYLE["big"][1] == max(size for _, size, _ in mv.CARD_STYLE.values())
     with pytest.raises(ValueError, match="both ways"):
         mv.panels.shift_words("line_height_m", [7.2, -0.4, 13.9])

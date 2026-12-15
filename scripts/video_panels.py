@@ -775,10 +775,12 @@ class FillCheck(CameraPlan):
             self._build_fill()
 
     def _view(self) -> tuple[tuple[float, float], tuple[float, float]]:
-        """The plan's limits: the back fours, the fill and the ball, 6 m around, at the axes'
-        aspect, inside the pitch's margin."""
+        """The plan's limits: the back fours, the fill (the hidden players' rings too, in or
+        out of the four) and the ball, 6 m around, at the axes' aspect, inside the pitch's
+        margin."""
+        fill = [h["filled_xy"] for h in self.hidden.values()]
         points = np.array(
-            [*self.seen_xy.values(), *self.filled_xy.values(), self.ball_xy[self.key]]
+            [*self.seen_xy.values(), *self.filled_xy.values(), *fill, self.ball_xy[self.key]]
         )
         (x0, y0), (x1, y1) = points.min(axis=0) - 6.0, points.max(axis=0) + 6.0
         aspect = PLAN_AXES[2] / PLAN_AXES[3]

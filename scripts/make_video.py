@@ -217,7 +217,7 @@ STORYBOARD: dict[int, Scene] = {
             ("small", "block width · block length · block area"),
             ("space", ""),
             # ac2fb.reliability.metrics: line_height_m and block_length_m, in plain words
-            ("define", "line depth: how close to their own goal the back four stand"),
+            ("define", "line depth: how deep in their own half the back four stand"),
             ("define", "block length: the defending team, end to end, keeper included"),
         ),
     ),
@@ -263,7 +263,7 @@ STORYBOARD: dict[int, Scene] = {
             ("plain", "Ball zone and set plays matched: line depth"),
             ("title", "The shift reverses"),
             ("big", "under 2 m"),
-            ("small", "part of the shift was where the ball was"),
+            ("small", "beyond each match's fill check error in 4 of 10 working matches"),
         ),
     ),
     17: Scene(
