@@ -2,7 +2,7 @@
 
 **If you keep only what the camera saw, your block length describes the camera, not your team.** Broadcast tracking shows about half the player positions; SkillCorner fills in the rest. This entry tags seven metrics of Defensive Positioning with how much each changes on the moments the camera saw whole. Keep the fill-in; report the tag.
 
-Video: https://youtu.be/bOCRMyBU_D8
+Video: https://youtu.be/U9xoQJvvjXQ
 
 ## Why this problem
 
@@ -83,7 +83,7 @@ After the quick block, `uv run python examples/one_match.py` runs it; `examples/
 
 ## Reproduce
 
-Needs [uv](https://docs.astral.sh/uv/), git, Python 3.13+ and ffmpeg. The full build (1.9 GB, about 3 min with data cached):
+Needs [uv](https://docs.astral.sh/uv/), git, Python 3.13+ and ffmpeg. The full build (1.9 GB, about 3.5 min with data cached):
 
 <!-- clean-clone:full:start -->
 ```bash

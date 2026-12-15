@@ -18,12 +18,12 @@
   },
   {
    "number": "96",
-   "src": "Full build run 39782141426, step README block quick, sum of the `downloaded:` lines = 95,624,493 B",
+   "src": "Full build run 48310994273, step README block quick, sum of the `downloaded:` lines = 95,624,493 B",
    "note": "96 MB of SkillCorner data"
   },
   {
    "number": "9",
-   "src": "same run, step README block quick, `CLEAN CLONE OK in 9 s`",
+   "src": "Full build run 39782141426, step README block quick, `CLEAN CLONE OK in 9 s`",
    "note": "9 s on a GitHub runner"
   },
   {
@@ -363,13 +363,13 @@
   },
   {
    "number": "1.9",
-   "src": "Full build run 39782141426, step README block full, sum of the `downloaded:` lines = 1,919,842,163 B; the manifest lists 1,823,448,331 B of it in the 20 Git LFS files",
+   "src": "Full build run 48310994273, step README block full, sum of the `downloaded:` lines = 1,919,842,163 B; the manifest lists 1,823,448,331 B of it in the 20 Git LFS files",
    "note": "...The full build ( 1.9 GB of data"
   },
   {
-   "number": "3",
+   "number": "3.5",
    "src": "Full build run 49330614335, step README block full, `CLEAN CLONE OK in 202 s` with the raw data cached, `ac2fb strict`, `ranking` and `robustness` in the block (the cold run 48310994273, before them, downloaded 1.9 GB: 284 s)",
-   "note": "...about 3 min on a GitHub runner"
+   "note": "...about 3.5 min on a GitHub runner"
   },
   {
    "number": "v0.1.2",
