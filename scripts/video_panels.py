@@ -896,8 +896,8 @@ class FillCheck(CameraPlan):
             "hidden": [say(4.85, "1. hide a seen player", 26)],
             "filled": [
                 say(4.25, "2. fill him back in", 26),
-                say(3.95, "on the straight line between", 19, MUTED),
-                say(3.68, "his two detections", 19, MUTED),
+                say(3.94, "on the straight line between", 19, MUTED),
+                say(3.62, "his two detections", 19, MUTED),
             ],
             "measured": [
                 say(3.0, "3. measure the error", 26),
