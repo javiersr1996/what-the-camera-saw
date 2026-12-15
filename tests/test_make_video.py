@@ -382,6 +382,60 @@ def test_the_theme_is_named_in_the_margin_until_the_row_that_says_it(
     assert {"card", "plan", "panel_a"} <= sources
 
 
+def test_every_card_is_drawn_inside_the_stage() -> None:
+    """Every shot with card lines draws them, none wider or taller than the stage: what the card
+    adds to the frame lies inside the stage."""
+    pictures = bare_pictures()
+    for shot in mv.planned(ROWS):
+        if not shot.scene.card:
+            continue
+        canvas = mv.Image.new("RGB", (mv.WIDTH, mv.HEIGHT), mv.BG)
+        pictures._lines(canvas, shot.scene.card)
+        left, top, right, bottom = ImageChops.difference(
+            canvas, blank((0, 0, *canvas.size))
+        ).getbbox()
+        assert mv.STAGE[0] <= left and right <= mv.STAGE[2], shot.row.number
+        assert mv.STAGE[1] <= top and bottom <= mv.STAGE[3], shot.row.number
+    tall = (("title", "a line"),) * 8
+    with pytest.raises(ValueError, match="card taller than the stage"):
+        pictures._lines(mv.Image.new("RGB", (mv.WIDTH, mv.HEIGHT), mv.BG), tall)
+
+
+def test_row_7_defines_line_depth_and_block_length_and_row_8_seen_whole() -> None:
+    """The two metrics the results speak of are defined on row 7's card, in a line each that
+    starts with the name the card's list gives them; row 8's bars say what seen whole means for
+    line depth, all of the back four (``LINE_SIZE``), with no text of the panel over another."""
+    card = mv.STORYBOARD[7].card
+    named = " · ".join(text for style, text in card if style == "small").split(" · ")
+    defined = [text.split(": ", 1) for style, text in card if style == "define"]
+    assert [term for term, _ in defined] == ["line depth", "block length"]
+    assert all(term in named and len(words.split()) >= 5 for term, words in defined)
+    assert all(term in " ".join(SENTENCES[10:]) for term, _ in defined)  # said after row 7
+    ladder = mv.panels.draw_all(REPORTS)["ladder"].fig
+    assert f"seen whole: the camera saw all {mv.panels.LINE_SIZE} of the back four" in shown(ladder)
+    assert overlapping(ladder) == []
+
+
+def overlapping(fig: Figure) -> list[tuple[str, str]]:
+    """The pairs of texts of a drawn figure whose boxes overlap by more than a pixel."""
+    canvas = mv.panels.FigureCanvasAgg(fig)
+    with matplotlib.style.context("default"), matplotlib.rc_context(mv.panels.RC):
+        canvas.draw()
+        renderer = canvas.get_renderer()
+        boxes = [
+            (t.get_text(), t.get_window_extent(renderer))
+            for t in fig.findobj(matplotlib.text.Text)
+            if t.get_visible() and t.get_text().strip()
+        ]
+    return [
+        (a, b)
+        for k, (a, one) in enumerate(boxes)
+        for b, two in boxes[k + 1 :]
+        if min(one.x1, two.x1) - max(one.x0, two.x0) > 1
+        and min(one.y1, two.y1) - max(one.y0, two.y0) > 1
+    ]
+
+
 def test_the_teleprompter_says_the_script() -> None:
     lines = (ROOT / "docs" / "voice_recording.md").read_text(encoding="utf-8").splitlines()
     spoken = [line[3:] for line in lines if line.startswith("## ")]

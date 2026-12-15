@@ -107,6 +107,7 @@ CARD_STYLE = {  # style: face, size in px, colour
     "plain": ("label", 60, INK),
     "lead": ("label", 52, INK),  # a line too long for plain, leading into a title
     "small": ("label", 40, GREY),
+    "define": ("label", 44, INK),  # a term defined in one line
     "faint": ("label", 36, FAINT),
     "space": ("label", 30, BG),  # an empty line between two parts of a card
     "code": ("mono", 34, INK),
@@ -207,6 +208,10 @@ STORYBOARD: dict[int, Scene] = {
             ("title", "for 7 defensive metrics"),
             ("small", "pressure on the receiver · nearest rival · line depth · line reaction"),
             ("small", "block width · block length · block area"),
+            ("space", ""),
+            # ac2fb.reliability.metrics: line_height_m and block_length_m, in plain words
+            ("define", "line depth: how close to their own goal the back four stand"),
+            ("define", "block length: the defending team, end to end, keeper included"),
         ),
     ),
     8: Scene("ladder", box=INSET, start=FULL),
@@ -891,6 +896,8 @@ class Pictures:
         ]
         heights = [round(size * 1.35) for _, _, style in faces for size in [CARD_STYLE[style][1]]]
         total = sum(heights) + 36  # the accent bar and its gap
+        if total > self.size[1]:
+            raise ValueError(f"card taller than the stage: {total} px")
         y = STAGE[1] + (self.size[1] - total) // 2
         draw.rectangle((WIDTH // 2 - 60, y, WIDTH // 2 + 60, y + 8), fill=GREEN)
         y += 36

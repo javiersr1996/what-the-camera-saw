@@ -251,7 +251,9 @@ def ladder(rows: Sequence[Mapping[str, str]], match_id: int) -> Drawn:
         fontsize=22,
         color=MUTED,
     )
-    ax = _axes(fig, 1.3, 1.95, 12.2, 4.6)
+    # what seen whole means here (metrics.line_height: the line's players are the back four)
+    _text(fig, 0.7, SIZE[1] - 1.85, f"seen whole: the camera saw all {LINE_SIZE} of the back four")
+    ax = _axes(fig, 1.3, 1.95, 12.2, 4.3)
     ax.spines["left"].set_visible(False)
     ax.set_yticks([])
     top = max(steps) * 1.16
