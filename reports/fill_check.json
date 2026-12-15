@@ -1,0 +1,57 @@
+{
+ "about": "One unit of the fill check (ac2fb amputation) as it ran, drawn by the video on rows 10 and 11: line depth at the page's second reception. hidden: the players the fill check hid there, where the camera saw each (seen_xy), where the straight line between its detections before and after puts it (filled_xy). seen, filled: line depth and its players, then error = filled minus seen, in metres. match: the run's units and mean absolute error, equal to reports/amputation.csv's. Positions are metres in the page's clip frame (the provider's x and y times sign). Written by scripts/fill_check_unit.py.",
+ "match_id": 1874553,
+ "metric": "line_height_m",
+ "sign": -1,
+ "frame": 48216,
+ "seen": {
+  "value": 46.19,
+  "players": [
+   51005,
+   809759,
+   560895,
+   50949
+  ]
+ },
+ "filled": {
+  "value": 45.155,
+  "players": [
+   809759,
+   560895,
+   50949,
+   26766
+  ]
+ },
+ "error": -1.035,
+ "hidden": [
+  {
+   "player": 51005,
+   "seen_xy": [
+    47.57,
+    24.63
+   ],
+   "filled_xy": [
+    40.52,
+    26.88
+   ],
+   "before": {
+    "frame": 48185,
+    "xy": [
+     45.61,
+     26.01
+    ]
+   },
+   "after": {
+    "frame": 48399,
+    "xy": [
+     10.49,
+     32.02
+    ]
+   }
+  }
+ ],
+ "match": {
+  "units": 301,
+  "mean_abs_error": 0.850652
+ }
+}
