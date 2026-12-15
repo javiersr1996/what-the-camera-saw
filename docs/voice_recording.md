@@ -41,7 +41,7 @@
 
 ## Pressure and nearest rival move less than the fill check's error. By my pre-registered definition, both hold up.
 
-## To compare teams, line depth keeps its order; block length, seen whole, reorders them.
+## To compare teams, line depth mostly keeps its order; block length, seen whole, reorders them.
 
 ## I also asked one question, with a kill rule written first: does pressure reduce the ball's advance?
 
