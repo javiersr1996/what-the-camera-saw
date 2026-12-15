@@ -368,7 +368,7 @@
   },
   {
    "number": "3",
-   "src": "Full build run 48320161354, step README block full, `CLEAN CLONE OK in 182 s` with the raw data cached, `ac2fb situation` in the block (the cold run 48310994273 downloaded 1.9 GB: 284 s)",
+   "src": "Full build run 49330614335, step README block full, `CLEAN CLONE OK in 202 s` with the raw data cached, `ac2fb strict`, `ranking` and `robustness` in the block (the cold run 48310994273, before them, downloaded 1.9 GB: 284 s)",
    "note": "...about 3 min on a GitHub runner"
   },
   {

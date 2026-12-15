@@ -6,6 +6,7 @@ authors:
   - family-names: "Sánchez Rueda"
     given-names: "Javier"
 version: 0.1.0
+date-released: 2026-12-15
 license: MIT
 repository-code: "https://github.com/javiersr1996/what-the-camera-saw"
 abstract: >-

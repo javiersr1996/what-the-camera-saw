@@ -2,6 +2,8 @@
 
 **If you keep only what the camera saw, your block length describes the camera, not your team.** Broadcast tracking shows about half the player positions; SkillCorner fills in the rest. This entry tags seven metrics of Defensive Positioning with how much each changes on the moments the camera saw whole. Keep the fill-in; report the tag.
 
+Video: https://youtu.be/bOCRMyBU_D8
+
 ## Why this problem
 
 Defending happens away from the ball, where the camera sees least (Figure 1a): in the Cup's 20 A-League 2024/25 matches it saw 56% and 57% of player positions (per-match medians: my ten working matches, the ten held out).
