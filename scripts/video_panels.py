@@ -44,7 +44,7 @@ from ac2fb.reliability.metrics import LINE_SIZE
 
 SIZE = (15.2, 8.55)  # inches: the stage of the video at 100 px per inch
 BG, PANEL = "#0B0F0D", "#0A0E0C"
-TEXT, MUTED, FAINT = "#DDE5DF", "#93A198", "#7D8C83"
+TEXT, MUTED, FAINT = "#DDE5DF", "#AAB7AF", "#7D8C83"
 AXES = "#5F6E65"
 GREEN, ORANGE = "#32FE6B", "#FF8A3D"
 COLOUR = {CAL: GREEN, HELD: ORANGE}
@@ -179,13 +179,13 @@ def strips(doc: Mapping[str, Any], keys: Sequence[str], headline: bool = False) 
     head, foot = 2.3, 0.5  # the four title lines above the strips; the last tick labels below
     top = SIZE[1] - head - (SIZE[1] - head - foot - total) / 2  # centred between the two
     _text(fig, 0.7, SIZE[1] - 0.7, "Seen whole minus all moments, per match", weight="bold")
-    # The definition the sentence leans on, in the text colour (21 pt here is 29 px on screen).
+    # The definition the sentence leans on, in the text colour (24 pt here is 33 px on screen).
     _text(
         fig,
         0.7,
-        SIZE[1] - 1.15,
+        SIZE[1] - 1.2,
         "seen whole: every player of the metric seen · all moments: the fill-in kept",
-        fontsize=21,
+        fontsize=24,
     )
     for line, words in enumerate(
         (
@@ -193,7 +193,7 @@ def strips(doc: Mapping[str, Any], keys: Sequence[str], headline: bool = False) 
             "upper strip: calibration, lower strip: held-out, tick: median, line: no change",
         )
     ):
-        _text(fig, 0.7, SIZE[1] - 1.55 - 0.4 * line, words, fontsize=21, color=MUTED)
+        _text(fig, 0.7, SIZE[1] - 1.65 - 0.45 * line, words, fontsize=24, color=MUTED)
     axes = {}
     for i, key in enumerate(keys):
         bottom = top - height - i * (height + gap)
@@ -376,7 +376,7 @@ def ranking(doc: Mapping[str, Any]) -> Drawn:
         SIZE[1] - 1.4,
         f"exploratory, {matches.pop()} working matches  ·  "
         "rank 1: the deepest line, the shortest block",
-        fontsize=22,
+        fontsize=25,
         color=MUTED,
     )
     axes = {}
@@ -399,7 +399,7 @@ def ranking(doc: Mapping[str, Any]) -> Drawn:
             left + 6.3,
             5.88,
             f"no team moves more than {summary['max_rank_move']:.0f} places",
-            fontsize=21,
+            fontsize=24,
             color=MUTED,
             ha="right",
         )
@@ -408,7 +408,7 @@ def ranking(doc: Mapping[str, Any]) -> Drawn:
         ax.set_xlim(-0.04, 1.04)
         ax.set_ylim(n + 0.6, 0.4)
         for x, words in ((0, "all moments"), (1, "seen whole")):
-            ax.text(x, 0.15, words, ha="center", va="bottom", fontsize=21, color=MUTED)
+            ax.text(x, 0.15, words, ha="center", va="bottom", fontsize=24, color=MUTED)
         for club, v in team.items():
             ax.plot(
                 [0, 1],
