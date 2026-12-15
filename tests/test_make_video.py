@@ -31,6 +31,7 @@ import matplotlib.text
 import pytest
 from matplotlib.figure import Figure
 from matplotlib.patches import Rectangle
+from PIL import ImageChops
 
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = ROOT / "scripts" / "make_video.py"
@@ -279,15 +280,33 @@ def test_the_storyboard_is_consistent() -> None:
     assert mv.STORYBOARD[3].clip_stop == mv.STORYBOARD[22].clip_stop == reception
 
 
-def face(name: str, size: int) -> mv.ImageFont.FreeTypeFont:
+def font_path(name: str) -> Path:
     """The video's face when a render fetched it into build/fonts, else DejaVu Sans, which is
     wider than Chakra Petch and Roboto at the same size, so a width that passes here passes."""
     if name not in mv.FONTS:  # the code card's face ships with matplotlib
-        return mv.font(mv.MONO, size)
+        return Path(mv.MONO)
     fetched = ROOT / "build" / "fonts" / mv.FONTS[name][0].rsplit("/", 1)[1]
     dejavu = Path(matplotlib.get_data_path()) / "fonts" / "ttf"
     stand_in = dejavu / ("DejaVuSans-Bold.ttf" if name == "heading" else "DejaVuSans.ttf")
-    return mv.font(fetched if fetched.exists() else stand_in, size)
+    return fetched if fetched.exists() else stand_in
+
+
+def face(name: str, size: int) -> mv.ImageFont.FreeTypeFont:
+    return mv.font(font_path(name), size)
+
+
+def bare_pictures() -> Any:
+    """A ``Pictures`` with no font fetched and no figure drawn: the faces of ``font_path``, the
+    camera plan, and every figure a blank panel of the stage's size, enough to draw any shot."""
+    pictures = object.__new__(mv.Pictures)
+    pictures.fonts = {name: font_path(name) for name in (*mv.FONTS, "mono")}
+    pictures.plan = mv.panels.CameraPlan(CAMERA)
+    pictures.size = (mv.STAGE[2] - mv.STAGE[0], mv.STAGE[3] - mv.STAGE[1])
+    pictures.scenes = mv.STORYBOARD
+    blank = mv.Image.new("RGB", pictures.size, mv.BG)
+    pictures.fig = {s.source: (blank, 100) for s in mv.STORYBOARD.values()}
+    pictures._cards, pictures._captions = {}, {}
+    return pictures
 
 
 def test_every_caption_fits_in_two_lines_and_every_card_line_in_the_stage() -> None:
@@ -301,6 +320,30 @@ def test_every_caption_fits_in_two_lines_and_every_card_line_in_the_stage() -> N
         for style, text in scene.card:
             name, size, _ = mv.CARD_STYLE[style]
             assert size >= 28 and face(name, size).getlength(text) <= stage, text
+
+
+def test_the_theme_is_named_in_the_margin_until_the_row_that_says_it(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """ "Defensive Positioning" stands left of the stage from the first frame to row 6, whose
+    sentence names the theme, on cards, the plan and figures alike; from row 7 it is gone. The
+    label is what a frame gains over the same frame drawn without it."""
+    assert "defensive positioning" in SENTENCES[mv.THEME_UNTIL - 1].lower()
+    shots = mv.planned(ROWS)
+    sources = set()
+    for shot in shots[: mv.THEME_UNTIL + 1]:
+        labelled = bare_pictures().stage(shot, 1.0)
+        with monkeypatch.context() as m:
+            m.setattr(mv, "THEME_UNTIL", 0)
+            plain = bare_pictures().stage(shot, 1.0)
+        label = ImageChops.difference(labelled, plain).getbbox()
+        if shot.row.number > mv.THEME_UNTIL:
+            assert label is None, shot.row.number
+            continue
+        assert label is not None, shot.row.number
+        assert label[2] <= mv.STAGE[0] and label[3] <= mv.STAGE[3], (shot.row.number, label)
+        sources.add("plan" if shot.scene.source in mv.PLAN else shot.scene.source)
+    assert {"card", "plan", "panel_a"} <= sources
 
 
 def test_the_teleprompter_says_the_script() -> None:

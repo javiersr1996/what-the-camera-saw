@@ -24,7 +24,9 @@ clip's match by how many of the back four the camera saw, from ``reports/reliabi
 whose words are the script's plus the repository URL, the licence, the author, the data's
 name, the seven metrics' names, the closing line and, on row 13, the README's call to
 ``sensitivity`` with the two means of the clip's match as ``reports/camera/camera.json`` holds
-them (``match.rows``: ``V0``, every phase, and ``V1``, both ends seen). The look is a dark
+them (``match.rows``: ``V0``, every phase, and ``V1``, both ends seen). The Cup's theme,
+"Defensive Positioning", stands in the left margin from the first frame to row 6, which names
+it. The look is a dark
 theme in two Google
 Fonts, Chakra Petch for headings, labels and cards and Roboto for the captions, fetched once into
 ``build/`` from pinned commits and checked by hash; no logo and no image but the repository's own.
@@ -111,6 +113,9 @@ CARD_STYLE = {  # style: face, size in px, colour
     "codehl": ("mono", 34, GREEN),
     "codedim": ("mono", 34, GREY),
 }
+# The Cup's theme, named in the left margin from the first frame until the row that says it.
+THEME, THEME_UNTIL, THEME_SIZE = ("Defensive", "Positioning"), 6, 26
+THEME_AT = (24, 40)  # the accent bar's top left; the words under it, left of the stage
 # The panels are drawn at the stage's size (100 px per inch) and rendered at 150, never upscaled.
 PANEL_DPI = 150
 FULL = (0.0, 0.0, *panels.SIZE)  # a whole panel, and the same inset by 3 %: a slow zoom in
@@ -794,15 +799,27 @@ class Pictures:
             if scene.clip_stop is not None:
                 shown = min(shown, scene.clip_stop)
             canvas.paste(Image.fromarray(self.plan.draw(shown, PLAN[scene.source])), STAGE[:2])
-            return canvas
-        if box is None:
-            box = camera(scene, second, shot.length)
-        if mark_alpha is None:
-            mark_alpha = _smooth((second - (MOVE if scene.enter == "move" else 0.0)) / MARK_IN)
-        assert not isinstance(scene.mark, Window), "a scene is resolved before it is drawn"
-        image, dpi = self.fig[scene.source]
-        self._figure(canvas, image, dpi, box, scene.mark, mark_alpha)
+        else:
+            if box is None:
+                box = camera(scene, second, shot.length)
+            if mark_alpha is None:
+                mark_alpha = _smooth((second - (MOVE if scene.enter == "move" else 0.0)) / MARK_IN)
+            assert not isinstance(scene.mark, Window), "a scene is resolved before it is drawn"
+            image, dpi = self.fig[scene.source]
+            self._figure(canvas, image, dpi, box, scene.mark, mark_alpha)
+        self._theme(canvas, shot.row.number)
         return canvas
+
+    def _theme(self, canvas: Image.Image, number: int) -> None:
+        """The Cup's theme in the left margin, outside the stage, on rows 1 to ``THEME_UNTIL``."""
+        if number > THEME_UNTIL:
+            return
+        draw = ImageDraw.Draw(canvas)
+        x, y = THEME_AT
+        draw.rectangle((x, y, x + 48, y + 6), fill=GREEN)
+        face = self.face("heading", THEME_SIZE)
+        for k, word in enumerate(THEME):
+            draw.text((x, y + 18 + k * round(THEME_SIZE * 1.25)), word, font=face, fill=GREEN)
 
     def _figure(
         self,
@@ -861,6 +878,7 @@ class Pictures:
                     raise ValueError(f"card line wider than the stage: {text!r}")
                 draw.text(((WIDTH - width) / 2, y), text, font=face, fill=CARD_STYLE[style][2])
                 y += height
+            self._theme(canvas, shot.row.number)
             self._cards[shot.row.number] = canvas
         return self._cards[shot.row.number]
 
