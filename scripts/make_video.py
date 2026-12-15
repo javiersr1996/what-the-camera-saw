@@ -15,9 +15,9 @@ atempo, off by default. Output: 1920x1080, 30 fps, H.264 + AAC, yuv420p, faststa
 
 What is on screen comes from the repository and nothing else, drawn by
 ``scripts/video_panels.py`` at the stage's size in large type: the clip's reception from above
-with the camera's frame on the pitch, from ``reports/camera/camera.json`` (rows 2 and 3: the
-frame moving with the ball, then the reception's defenders counted; row 22: the reception again
-beside the analyst's advice in the card's words); the panels of figure 1
+with the camera's frame on the pitch, from ``reports/camera/camera.json`` (rows 1 to 3: the
+frame moving with the ball under the claim, then on, then the reception's defenders counted; row
+22: the reception again beside the analyst's advice in the card's words); the panels of figure 1
 drawn again from the figure's sidecar (the committed SVGs are not touched); line depth in the
 clip's match by how many of the back four the camera saw, from ``reports/reliability.csv``
 (row 8); the teams' two rankings, from ``reports/ranking.json`` (row 19); and typographic cards
@@ -122,7 +122,8 @@ FULL = (0.0, 0.0, *panels.SIZE)  # a whole panel, and the same inset by 3 %: a s
 INSET = (0.03 * panels.SIZE[0], 0.03 * panels.SIZE[1], 0.97 * panels.SIZE[0], 0.97 * panels.SIZE[1])
 LANCZOS = Image.Resampling.LANCZOS  # the figures only shrink
 # The shots of the camera's plan (scripts/video_panels.py, CameraPlan) and its right column.
-PLAN = {"camera": "frame", "camera_count": "count", "camera_keep": "keep"}
+PLAN = {"camera_claim": "bare", "camera": "frame", "camera_count": "count", "camera_keep": "keep"}
+DIM = 0.55  # how far a plan under card lines is darkened towards the ground
 FADE, MOVE, MARK_IN = 0.25, 0.6, 0.35  # seconds: cross-fade, camera glide, highlight fade-in
 LEAD, PAD, TAIL = 0.3, 0.4, 1.2  # seconds kept before the first word, after the last, then held
 LIMIT = 180.0
@@ -156,8 +157,9 @@ class Scene:
     where the shot ends; it starts ``zoom`` times wider (or at ``start``) and closes in slowly.
     ``mark`` is the element the sentence talks about. ``enter`` is ``fade`` (cross-fade), ``move``
     (the camera glides over the same panel) or ``cut``. Shots of the camera's plan (``PLAN``)
-    play the clip's reception in real time from its second ``clip_from`` and freeze at
-    ``clip_stop``; card shots are ``card`` lines of (style, text).
+    play the clip's reception in real time from its second ``clip_from`` (``None``: where the
+    previous shot left it) and freeze at ``clip_stop``; card shots are ``card`` lines of (style,
+    text), and a plan shot with ``card`` lines sets them over the plan, dimmed, with no caption.
     """
 
     source: str
@@ -166,24 +168,26 @@ class Scene:
     start: Box | None = None
     zoom: float = 1.0
     mark: Box | Window | None = None
-    clip_from: float = 0.0
+    clip_from: float | None = 0.0
     clip_stop: float | None = None
     card: tuple[tuple[str, str], ...] = ()
 
 
 # The panels are those of scripts/video_panels.py.
 STORYBOARD: dict[int, Scene] = {
+    # The claim over the clip, held 2 s on its first frame, then in real time; row 2 goes on
+    # where row 1 leaves it (the two last about 12 s, the clip 10: it ends with row 2); then back
+    # to the reception (second 3.0 of the clip), frozen, its defenders counted.
     1: Scene(
-        "card",
+        "camera_claim",
+        clip_from=-2.0,
         card=(
             ("plain", "If you keep only what the camera saw,"),
             ("title", "your block length describes"),
             ("title", "the camera, not your team."),
         ),
     ),
-    # From the reception (second 3.0 of the clip) on, the frame follows the ball; then back to
-    # the reception, frozen, its defenders counted.
-    2: Scene("camera", enter="cut", clip_from=3.0),
+    2: Scene("camera", clip_from=None),
     3: Scene("camera_count", clip_from=3.0, clip_stop=3.0),
     4: Scene("panel_a", box=INSET, start=FULL),
     5: Scene("panel_a", enter="cut", box=INSET),
@@ -382,6 +386,7 @@ class Shot:
     scene: Scene
     start: float
     end: float
+    clip_from: float = 0.0  # a plan shot: the second of the clip it starts at
 
     @property
     def length(self) -> float:
@@ -404,6 +409,15 @@ def shots_of(
     for one, two in zip(shots, shots[1:], strict=False):
         if two.scene.enter == "move" and one.scene.source != two.scene.source:
             raise ValueError(f"row {two.row.number} moves the camera from another source")
+    for k, shot in enumerate(shots):  # where each plan shot starts in the clip
+        if shot.scene.source not in PLAN:
+            continue
+        clip_from = shot.scene.clip_from
+        if clip_from is None:
+            if k == 0 or shots[k - 1].scene.source not in PLAN:
+                raise ValueError(f"row {shot.row.number} goes on with the clip of no plan shot")
+            clip_from = shots[k - 1].clip_from + shots[k - 1].length
+        shots[k] = replace(shot, clip_from=clip_from)
     return shots
 
 
@@ -795,10 +809,13 @@ class Pictures:
             return self._card(shot)
         canvas = Image.new("RGB", (WIDTH, HEIGHT), BG)
         if scene.source in PLAN:
-            shown = scene.clip_from + second
+            shown = shot.clip_from + second
             if scene.clip_stop is not None:
                 shown = min(shown, scene.clip_stop)
             canvas.paste(Image.fromarray(self.plan.draw(shown, PLAN[scene.source])), STAGE[:2])
+            if scene.card:  # the claim over the plan: darkened so the words read
+                canvas = Image.blend(canvas, Image.new("RGB", canvas.size, BG), DIM)
+                self._lines(canvas, scene.card)
         else:
             if box is None:
                 box = camera(scene, second, shot.length)
@@ -860,27 +877,29 @@ class Pictures:
     def _card(self, shot: Shot) -> Image.Image:
         if shot.row.number not in self._cards:
             canvas = Image.new("RGB", (WIDTH, HEIGHT), BG)
-            draw = ImageDraw.Draw(canvas)
-            faces = [
-                (self.face(CARD_STYLE[style][0], CARD_STYLE[style][1]), text, style)
-                for style, text in shot.scene.card
-            ]
-            heights = [
-                round(size * 1.35) for _, _, style in faces for size in [CARD_STYLE[style][1]]
-            ]
-            total = sum(heights) + 36  # the accent bar and its gap
-            y = STAGE[1] + (self.size[1] - total) // 2
-            draw.rectangle((WIDTH // 2 - 60, y, WIDTH // 2 + 60, y + 8), fill=GREEN)
-            y += 36
-            for (face, text, style), height in zip(faces, heights, strict=True):
-                width = face.getlength(text)
-                if width > self.size[0]:
-                    raise ValueError(f"card line wider than the stage: {text!r}")
-                draw.text(((WIDTH - width) / 2, y), text, font=face, fill=CARD_STYLE[style][2])
-                y += height
+            self._lines(canvas, shot.scene.card)
             self._theme(canvas, shot.row.number)
             self._cards[shot.row.number] = canvas
         return self._cards[shot.row.number]
+
+    def _lines(self, canvas: Image.Image, card: Sequence[tuple[str, str]]) -> None:
+        """A card's lines centred on the stage under the accent bar."""
+        draw = ImageDraw.Draw(canvas)
+        faces = [
+            (self.face(CARD_STYLE[style][0], CARD_STYLE[style][1]), text, style)
+            for style, text in card
+        ]
+        heights = [round(size * 1.35) for _, _, style in faces for size in [CARD_STYLE[style][1]]]
+        total = sum(heights) + 36  # the accent bar and its gap
+        y = STAGE[1] + (self.size[1] - total) // 2
+        draw.rectangle((WIDTH // 2 - 60, y, WIDTH // 2 + 60, y + 8), fill=GREEN)
+        y += 36
+        for (face, text, style), height in zip(faces, heights, strict=True):
+            width = face.getlength(text)
+            if width > self.size[0]:
+                raise ValueError(f"card line wider than the stage: {text!r}")
+            draw.text(((WIDTH - width) / 2, y), text, font=face, fill=CARD_STYLE[style][2])
+            y += height
 
     def caption(self, text: str) -> Image.Image:
         if text not in self._captions:
@@ -915,7 +934,7 @@ def compose(second: float, shots: Sequence[Shot], pictures: Pictures) -> Image.I
         canvas = pictures.stage(shot, u)
         if prev is not None and shot.scene.enter == "fade" and u < FADE:
             canvas = Image.blend(pictures.stage(prev, second - prev.start), canvas, u / FADE)
-    if shot.scene.source != "card":
+    if not shot.scene.card:  # a shot with card lines shows its words, not a caption
         caption = pictures.caption(shot.row.sentence)
         canvas.paste(caption, (0, CAPTION_BOTTOM - caption.height), caption)
     return canvas

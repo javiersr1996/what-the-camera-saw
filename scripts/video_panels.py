@@ -442,8 +442,8 @@ def _pitch(ax: Axes, colour: str) -> None:
 GRASS = "#0F1913"  # the pitch, a shade off the ground
 PLAN_X, PLAN_Y = (-54.5, 54.5), (-36.0, 36.0)  # metres shown: the pitch and a margin
 PLAN_AXES = (0.3, 0.75, 10.3, 6.8)  # inches: left, bottom, width, height (10.6 px per metre)
-# the right column: the frame named, the reception counted, or what an analyst keeps of it
-FRAME_MODES = ("frame", "count", "keep")
+# the right column: the frame named, the reception counted, what an analyst keeps of it, or none
+FRAME_MODES = ("frame", "count", "keep", "bare")
 
 
 def _signed_area(points: np.ndarray) -> float:
@@ -452,7 +452,7 @@ def _signed_area(points: np.ndarray) -> float:
 
 
 class CameraPlan:
-    """Rows 2, 3 and 22: the clip's reception from above, with the camera's frame on the pitch.
+    """Rows 1, 2, 3 and 22: the clip's reception from above, with the camera's frame on the pitch.
 
     Read from ``reports/camera/camera.json``, the companion page's sidecar: per frame of the clip,
     the four corners of the camera's image on the pitch, where its side edges meet, and every
@@ -462,8 +462,9 @@ class CameraPlan:
     in orange rings; the receiver's team small grey dots, hollow when filled in; the ball white.
     ``draw`` moves everything to a second of the clip, a straight line between two frames as the
     page's markers glide, with the flags of the nearest frame. The right column names the frame
-    (``frame``), counts the defenders (``count``) or gives the analyst's advice in row 22's words
-    (``keep``); the counts are the reception's flags, checked against the sidecar's key.
+    (``frame``), counts the defenders (``count``), gives the analyst's advice in row 22's words
+    (``keep``) or is empty (``bare``, under row 1's claim); the counts are the reception's flags,
+    checked against the sidecar's key.
     """
 
     def __init__(self, doc: Mapping[str, Any], fonts: Mapping[str, Path] | None = None) -> None:

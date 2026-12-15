@@ -247,9 +247,10 @@ def test_the_storyboard_is_consistent() -> None:
         if scene.source == "card":
             assert scene.card and scene.box is None, number
         elif scene.source in mv.PLAN:
-            assert scene.box is None and not scene.card, number
+            assert scene.box is None and (not scene.card or number == 1), number
             assert mv.PLAN[scene.source] in mv.panels.FRAME_MODES, number
-            assert scene.clip_from == reception, number  # each starts at the reception
+            if number > 2:  # rows 1 and 2: the claim, then on; test_row_1_sets_the_claim...
+                assert scene.clip_from == reception, number  # each starts at the reception
             assert scene.clip_stop in (None, reception), number  # and freezes there, if it does
         else:
             assert scene.source in drawn and isinstance(scene.box, tuple), number
@@ -262,9 +263,9 @@ def test_the_storyboard_is_consistent() -> None:
                 assert isinstance(scene.mark, tuple), number
                 assert left <= scene.mark[0] < scene.mark[2] <= right, number
                 assert top <= scene.mark[1] < scene.mark[3] <= bottom, number
-    # The claim, the why, the tag, its code and its use are cards; the last one carries the
+    # The why, the tag, its code and its use are cards; the last one carries the
     # closing line (not spoken), the repository and names the data, in words only.
-    assert all(mv.STORYBOARD[k].source == "card" for k in (1, 6, 7, 13, 23, 26))
+    assert all(mv.STORYBOARD[k].source == "card" for k in (6, 7, 13, 23, 26))
     last = [t for _, t in mv.STORYBOARD[26].card]
     closing = "Before trusting what the data says about the defence, ask what the camera saw."
     assert " ".join(last[:2]) == closing and closing not in SENTENCES
@@ -307,6 +308,41 @@ def bare_pictures() -> Any:
     pictures.fig = {s.source: (blank, 100) for s in mv.STORYBOARD.values()}
     pictures._cards, pictures._captions = {}, {}
     return pictures
+
+
+def test_row_1_sets_the_claim_over_the_plan_in_motion_and_row_2_goes_on() -> None:
+    """The video opens on the reception from above, not on a card: the claim, row 1's sentence
+    word for word, over the plan with its right column empty, held on the clip's first frame and
+    then moving; row 2 goes on from the second of the clip where row 1 ends, planned or voiced,
+    and only row 2 has a caption, the claim being on screen."""
+    one, two = mv.STORYBOARD[1], mv.STORYBOARD[2]
+    assert one.source in mv.PLAN and mv.PLAN[one.source] == "bare"
+    assert " ".join(text for _, text in one.card) == SENTENCES[0]
+    assert two.source in mv.PLAN and two.clip_from is None and not two.card
+    reception = mv.panels.CameraPlan(CAMERA).reception
+    spans = spans_lasting(52.0)
+    for shots in (mv.planned(ROWS), mv.voiced(ROWS, spans, mv.fit(spans, SENTENCES))):
+        assert shots[0].clip_from == one.clip_from < 0  # a still first frame, then real time
+        assert shots[1].clip_from == pytest.approx(shots[0].clip_from + shots[0].length)
+        assert shots[2].clip_from == reception  # row 3 goes back to the reception
+    pictures = bare_pictures()
+    shots = mv.planned(ROWS)
+    still, moving = (mv.compose(t, shots, pictures) for t in (0.0, shots[0].length - 0.5))
+    assert ImageChops.difference(still, moving).getbbox() is not None
+    # The claim in the text colour: no pixel of the dimmed plan is that bright.
+    ink = int((mv.np.asarray(still.crop(mv.STAGE)).min(axis=2) >= min(mv.INK) - 8).sum())
+    assert ink > 5000
+    below = (0, mv.STAGE[3], mv.WIDTH, mv.HEIGHT)  # the caption's band, under the stage
+    assert ImageChops.difference(still.crop(below), blank(below)).getbbox() is None
+    caption = mv.compose(shots[1].start + 1.0, shots, pictures).crop(below)
+    assert ImageChops.difference(caption, blank(below)).getbbox() is not None
+    for k in (1, 5):  # the first shot, and one after a figure
+        with pytest.raises(ValueError, match=f"row {k} goes on with the clip of no plan shot"):
+            mv.shots_of(ROWS, [r.start for r in ROWS], 200.0, {**mv.STORYBOARD, k: two})
+
+
+def blank(box: tuple[int, int, int, int]) -> mv.Image.Image:
+    return mv.Image.new("RGB", (box[2] - box[0], box[3] - box[1]), mv.BG)
 
 
 def test_every_caption_fits_in_two_lines_and_every_card_line_in_the_stage() -> None:
@@ -383,6 +419,8 @@ def test_the_reception_counts_7_filled_in_and_4_seen_as_its_reports_say() -> Non
     assert "after the reception" not in shown(plan.fig)  # the clock is row 2's
     plan.draw(plan.reception + 2.5, "frame")
     assert "+2.5 s" in shown(plan.fig) and "7" not in shown(plan.fig)
+    plan.draw(plan.reception + 2.5, "bare")  # under row 1's claim: the key and the side only
+    assert shown(plan.fig) == ["camera side", "the camera's\nframe"]
 
 
 def _moved(doc: dict[str, Any], change: Callable[[dict[str, Any]], None]) -> dict[str, Any]:

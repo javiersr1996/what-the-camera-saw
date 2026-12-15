@@ -24,8 +24,8 @@ the bars of row 8 and the slope charts of row 19. Numerals are read as words; `3
 
 | # | Time | Shot | Sentence | Sources |
 |---|---|---|---|---|
-| 1 | 0:00 to 0:07 | Typographic card: the claim in large type, aimed at the filter, not at the fill-in | If you keep only what the camera saw, your block length describes the camera, not your team. |  |
-| 2 | 0:07 to 0:12 | The reception from above (`reports/camera/camera.json`): the camera's frame on the pitch follows the ball in real time from the reception; seen defenders are green discs, filled-in ones orange rings | Broadcast tracking comes from the TV picture, and the camera follows the ball. |  |
+| 1 | 0:00 to 0:07 | The reception from above (`reports/camera/camera.json`), dimmed, the claim set large over it, aimed at the filter, not at the fill-in: the plan held 2 s on the clip's first frame, then in real time; no right column, no caption | If you keep only what the camera saw, your block length describes the camera, not your team. |  |
+| 2 | 0:07 to 0:12 | The same plan goes on where row 1 left it, no longer dimmed: the camera's frame on the pitch follows the ball in real time; seen defenders are green discs, filled-in ones orange rings | Broadcast tracking comes from the TV picture, and the camera follows the ball. |  |
 | 3 | 0:12 to 0:18 | The same plan frozen at the reception: 7 orange rings filled in, 4 green discs seen, of 11 defenders | At this reception SkillCorner filled in 7 of these 11 defenders; the camera saw 4. | `reports/clip/clip.json:key.defenders_extrapolated`, `reports/clip/clip.json:n_defenders`, `reports/clip/clip.json:key.defenders_seen` |
 | 4 | 0:18 to 0:24 | Figure 1, panel a: detection falls with the distance to the ball | In 20 matches the camera saw about half the positions; the rest is filled in. | `protocol/split.json:calibration,heldout` |
 | 5 | 0:24 to 0:28 | Figure 1, panel a, held | Defending happens away from the ball, where the camera sees least. |  |
