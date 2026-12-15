@@ -355,6 +355,11 @@ def test_every_caption_fits_in_two_lines_and_every_card_line_in_the_stage() -> N
         assert 1 <= len(mv.wrap(sentence, body)) <= 2, sentence
     with pytest.raises(ValueError, match=r"needs \d lines"):
         mv.wrap(" ".join(SENTENCES[:3]), body)
+    # Two lines are balanced: a caption one word too long for a line splits near its middle.
+    words = "one two three four five six seven eight nine ten eleven twelve thirteen".split()
+    width = round(body.getlength(" ".join(words[:-1])))
+    first, second = mv.wrap(" ".join(words), body, width)
+    assert abs(len(first.split()) - len(second.split())) <= 2
     stage = mv.STAGE[2] - mv.STAGE[0]
     for scene in mv.STORYBOARD.values():
         for style, text in scene.card:

@@ -760,7 +760,8 @@ def font(path: Path, size: int) -> ImageFont.FreeTypeFont:
 
 
 def wrap(text: str, face: ImageFont.FreeTypeFont, width: int = CAPTION_WIDTH) -> list[str]:
-    """The caption in at most two lines of ``width`` pixels."""
+    """The caption in at most two lines of ``width`` pixels; two are split where the longer is
+    shortest, so no word is left alone on the second."""
     lines: list[str] = []
     line = ""
     for word in text.split():
@@ -773,6 +774,10 @@ def wrap(text: str, face: ImageFont.FreeTypeFont, width: int = CAPTION_WIDTH) ->
     lines.append(line)
     if len(lines) > 2:
         raise ValueError(f"caption needs {len(lines)} lines: {text!r}")
+    if len(lines) == 2:
+        words = text.split()
+        splits = [(" ".join(words[:k]), " ".join(words[k:])) for k in range(1, len(words))]
+        lines = list(min(splits, key=lambda s: max(face.getlength(s[0]), face.getlength(s[1]))))
     return lines
 
 
