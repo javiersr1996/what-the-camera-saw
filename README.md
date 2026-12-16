@@ -2,7 +2,7 @@
 
 **If you keep only what the camera saw, your block length describes the camera, not your team.** Broadcast tracking shows about half the player positions; SkillCorner fills in the rest. This entry tags seven metrics of Defensive Positioning with how much each changes on the moments the camera saw whole. Keep the fill-in; report the tag.
 
-Video: https://youtu.be/U9xoQJvvjXQ
+Video: https://youtu.be/lSOX9LbVrPc
 
 ## Why this problem
 
