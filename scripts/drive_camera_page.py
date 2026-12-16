@@ -23,8 +23,12 @@ at the text's rounding, and the match's cells are the CSV's; the strips hold eve
 figure 1 in the README's groups, one colour per group, green only for the metrics that survive;
 and at seven viewports (``VIEWPORTS``): no horizontal scroll, prose at 16 px and every other text
 at 12 px, text at 4.5:1, the marks that carry meaning at 3:1, no two pieces of writing
-overlapping, every control 44 px, the two blocks side by side or stacked as the width says, and
-every <details> opening.
+overlapping, every control 44 px, the two blocks side by side or stacked as the width says,
+every <details> opening, no SVG text past its viewBox, the README's table inside its box, the
+big count's box steady, and the opening's animation beside the text from 1024 px and left out
+below, never over the text, its camera glyph off the pitch. The animation plays, pauses and
+plays on from its button by mouse and keyboard, stops offscreen, ends frozen at the reception
+and replays; under reduced motion it never moves.
 
 Copied, with a declaration, from the author's basketball entry
 (github.com/javiersr1996/nobody-helps-the-helper, ``scripts/drive_wind_page.py``, MIT): ``Report``
@@ -144,6 +148,13 @@ CLIPPED_JS = """() => [...document.querySelectorAll('svg')].flatMap(svg => { con
     return [t.textContent.trim().slice(0, 30), +(vb.x - b.x).toFixed(2), +(b.x + b.width - vb.x - vb.width).toFixed(2),
             +(vb.y - b.y).toFixed(2), +(b.y + b.height - vb.y - vb.height).toFixed(2)]; })
     .filter(([, l, r, t, d]) => Math.max(l, r, t, d) > 0.01); })"""
+
+# The opening: the text column's box, the animation's figure and drawing, the glyph and the
+# pitch's grass, each as a box in page pixels, and whether the drawing is shown.
+HERO_JS = """() => { const r = e => { const q = e.getBoundingClientRect(); return {l: q.left, t: q.top, r: q.right, b: q.bottom}; };
+  const svg = document.getElementById('hero-svg');
+  return {text: r(document.getElementById('head-text')), hero: r(document.getElementById('hero')), shown: __vis(svg),
+          svg: r(svg), cam: r(document.getElementById('hero-cam')), grass: r(svg.querySelector('.grass'))}; }"""
 
 # The big count: its number's box and the left edge of the words beside it.
 COUNT_JS = """() => [document.getElementById('count-n').getBoundingClientRect().width, document.querySelector('.count .what').getBoundingClientRect().left]"""
@@ -1083,6 +1094,23 @@ def check_layout(D: Data, browser, target: str, size: tuple[int, int], shots: Pa
         len(count) == 2 and all(len(s) == 1 for s in count.values()),
         f"(width, left of the words) per reception: {count}",
     )
+    hero = pg.evaluate(HERO_JS)
+    apart = (
+        hero["text"]["r"] <= hero["hero"]["l"] + 0.5 or hero["text"]["b"] <= hero["hero"]["t"] + 0.5
+    )
+    R.check(
+        f"{vp(w, h)}: the opening's animation {'beside the text column' if w >= SIDE_BY_SIDE_FROM else 'left out'} "
+        f"({'from' if w >= SIDE_BY_SIDE_FROM else 'under'} {SIDE_BY_SIDE_FROM} px), never over it; its camera glyph outside the pitch",
+        apart
+        and hero["shown"] == (w >= SIDE_BY_SIDE_FROM)
+        and (not hero["shown"] or hero["cam"]["t"] >= hero["grass"]["b"] - 0.5),
+        json.dumps(
+            {
+                k: (v if isinstance(v, bool) else {kk: round(vv) for kk, vv in v.items()})
+                for k, v in hero.items()
+            }
+        ),
+    )
     table = pg.evaluate(TABLE_JS)
     R.check(
         f"{vp(w, h)}: the README's table fits its box, no sideways scroll to read a column",
@@ -1117,9 +1145,19 @@ def check_layout(D: Data, browser, target: str, size: tuple[int, int], shots: Pa
 @guarded
 def check_reduced_motion(D: Data, browser, target: str) -> None:
     """Reduced motion: the page opens the same (paused at the reception) and Play still runs on
-    request; the switch still moves the shapes (without the transition)."""
+    request; the switch still moves the shapes (without the transition); the opening's animation
+    stands frozen at the reception and stays so."""
     ctx, pg = open_page(browser, target, reduced=True)
     s = pg.evaluate("camera.state()")
+    hero = [pg.evaluate("camera.hero()")]
+    pg.wait_for_timeout(1200)
+    hero.append(pg.evaluate("camera.hero()"))
+    R.check(
+        "reduced motion: the opening's animation stands frozen at the reception and does not move",
+        all(h["done"] and not h["playing"] and h["t"] == h["key"] == D.key for h in hero)
+        and pg.text_content("#hero-btn").strip() == "Replay",
+        json.dumps(hero),
+    )
     pg.click("#variant-v1")
     pg.wait_for_timeout(50)
     g = pg.evaluate(SWITCH_JS)
@@ -1128,6 +1166,75 @@ def check_reduced_motion(D: Data, browser, target: str) -> None:
         "reduced motion: opens paused at the reception; the switch moves the line without a transition",
         s["i"] == D.key and not s["playing"] and close(g["line"], line["V1"]["mean"], 0.006),
         f"{json.dumps(s)}; line {g['line']}",
+    )
+    ctx.close()
+
+
+@guarded
+def check_hero(D: Data, browser, target: str) -> None:
+    """The opening's animation at 1440 px: it plays the clip; its button pauses it (the frame
+    holds) and plays it on, by mouse and by Enter; it stops offscreen and starts again on screen;
+    it ends frozen at the reception, and its button, by Space, replays it."""
+    ctx, pg = open_page(browser, target)
+    hero = lambda: pg.evaluate("camera.hero()")  # noqa: E731
+    pg.wait_for_timeout(1500)
+    a = hero()
+    pg.click("#hero-btn")
+    b = hero()
+    pg.wait_for_timeout(500)
+    c, paused = hero(), pg.text_content("#hero-btn").strip()
+    pg.focus("#hero-btn")
+    pg.keyboard.press("Enter")
+    pg.wait_for_timeout(500)
+    d = hero()
+    pg.evaluate("window.scrollTo(0, document.body.scrollHeight)")
+    pg.wait_for_timeout(300)
+    off = hero()
+    pg.evaluate("window.scrollTo(0, 0)")
+    pg.wait_for_timeout(300)
+    on = hero()
+    pg.wait_for_function("camera.hero().done", timeout=30000)
+    e = hero()
+    pg.wait_for_timeout(400)
+    f, done = hero(), pg.text_content("#hero-btn").strip()
+    pg.focus("#hero-btn")
+    pg.keyboard.press("Space")
+    pg.wait_for_timeout(200)
+    g = hero()
+    ok = (
+        a["playing"]
+        and a["t"] > 0
+        and not b["playing"]
+        and c["t"] == b["t"]
+        and paused == "Play"
+        and d["playing"]
+        and d["t"] > c["t"]
+        and not off["playing"]
+        and on["playing"]
+        and e["done"]
+        and not e["playing"]
+        and e["t"] == e["key"] == D.key == f["t"]
+        and done == "Replay"
+        and g["playing"]
+        and not g["done"]
+        and g["t"] < D.key
+    )
+    R.check(
+        "hero: the opening's animation plays; its button pauses it (the frame holds) and plays it on, by click and Enter;"
+        " it stops offscreen and starts again on screen; it ends frozen at the reception and Space on its button replays it",
+        ok,
+        json.dumps(
+            {
+                "start": a,
+                "paused": c,
+                "on": d,
+                "offscreen": off,
+                "back": on,
+                "end": f,
+                "replay": g,
+                "labels": [paused, done],
+            }
+        ),
     )
     ctx.close()
 
@@ -1172,6 +1279,7 @@ def main(argv: list[str]) -> int:
         check_numbers(D, browser, target)
         check_terms(D, browser, target)
         check_reduced_motion(D, browser, target)
+        check_hero(D, browser, target)
         for size in sizes:
             check_layout(D, browser, target, size, args.shots)
         browser.close()
