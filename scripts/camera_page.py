@@ -6,15 +6,18 @@
     uv run python scripts/camera_page.py --check-static  # what needs no data (CI)
     uv run --with playwright python scripts/drive_camera_page.py [path-or-url]
 
-The page is read top to bottom: the reception of the video (``reports/clip/clip.json``: the one
+The page is read top to bottom: the README's opening, its headline first and its recommendation
+last, and the finding on the twenty matches with what the README adds to it (the same ball zone
+and set plays, the teams' order); the reception of the video (``reports/clip/clip.json``: the one
 ``ac2fb.clip.choose`` picks by its frozen rule) drawn from above over the clip's frames, the
 camera's measured frame the only lit area of the pitch and the defenders filled in as rings, and
 a pick between it, which counts for V0 only, and a second reception of the same match drawn the
 same way, one whose units all count in V1 (``scripts/second_reception.py``: its own rule, committed
-before it was run); the
-V0/V1 switch that moves this match's mean line and block; the verdict on the twenty matches of
-figure 1, panel c, in the README's groups; and the details folded (the fill, layer 3's question,
-the frame measured, the limits, the code, the twenty matches as a table).
+before it was run); the switch between all moments and seen whole (V0 and V1 of the sidecar, never
+named so to a reader: ``VARIANT``) that moves this match's mean line and block; the verdict on the
+twenty matches of figure 1, panel c, in the README's groups and its table's words; and the details
+folded (the README's table and the paragraphs around it, the fill, layer 3's question, the frame
+measured, the limits, the code, the twenty matches as a table).
 
 Everything the page draws or prints is in the sidecar ``reports/camera/camera.json``, and the
 template (``scripts/camera_template.html``) types none of it; the page's two faces (Barlow and
@@ -25,15 +28,17 @@ silver, and the bronze frame columns by ``read_bronze_frames``, the four corners
 image on the pitch among them) and from the committed reports, and the build refuses when they
 disagree: the scene must be the clip's, the match's cells those of ``reliability.csv``, each strip
 point that of ``fig1_layer2.json`` and the difference of the CSV cells it cites, the sentence over
-the strips true of every point, the README's words and paragraphs the README's, and the frame of
-the camera a window around what it saw (players detected inside it, players filled in outside it).
+the strips true of every point, the README's words, paragraphs and table the README's, what it
+says of the same ball zone true of every match (``situation_claim``), and the frame of the camera
+a window around what it saw (players detected inside it, players filled in outside it).
 
 ``--check`` recomputes the sidecar and the page and compares both byte for byte with the committed
 ones, holds the committed sidecar to the reports again, holds the payload inlined in the committed
 page to the sidecar, and checks the template; exit 0 when it all holds, 1 when it does not, 2 when
 the data are missing or the match is held out. ``--check-static`` runs what needs no data: the
 payload against the sidecar, the inlined fonts against the vendored files by their hashes, the
-template's rules (no number with a unit typed in it) and a page that loads nothing from the
+template's rules (no number with a unit typed in it, no V0 or V1 for a reader) and a page that
+loads nothing from the
 network; and the second reception against its rule as far as the sidecar shows it (its words,
 window, key, candidate tests, corners, and every unit in V1): choosing it needs the data.
 
@@ -89,6 +94,8 @@ SOURCES = (
     "layer2.json",
     "heldout/layer2.json",
     "calibration.json",
+    "situation.json",
+    "ranking.json",
     "../protocol/protocol.json",
 )
 #: Where the README pairs each of its numbers with the artifact key it is read by.
@@ -136,6 +143,46 @@ FINDINGS = (
         "reports/figures/fig1_layer2.json:series.55.points.0.of.*(count below zero)",
         "value",
     ),
+    # the same ball zone and set plays (``ac2fb situation``, exploratory, the working matches)
+    ("situation_matches", "reports/situation.json:metrics.line_height_m.summary.matches", "value"),
+    ("line_within", "reports/situation.json:metrics.line_height_m.summary.within_min", "value"),
+    (
+        "line_within_outside",
+        "reports/situation.json:metrics.line_height_m.summary.outside_fill_error",
+        "value",
+    ),
+    (
+        "block_within_least",
+        "reports/situation.json:metrics.block_length_m.summary.within_max",
+        "value",
+    ),
+    (
+        "block_within_most",
+        "reports/situation.json:metrics.block_length_m.summary.within_min",
+        "value",
+    ),
+    (
+        "block_within_outside",
+        "reports/situation.json:metrics.block_length_m.summary.outside_fill_error",
+        "value",
+    ),
+    # the teams' order (``ac2fb ranking``, exploratory, the same matches)
+    ("rank_line", "reports/ranking.json:metrics.line_height_m.summary.spearman", "value"),
+    ("rank_teams", "reports/ranking.json:metrics.line_height_m.teams.*.rank_v0(max)", "value"),
+    ("rank_line_low", "reports/ranking.json:metrics.line_height_m.summary.spearman_low", "value"),
+    ("rank_line_high", "reports/ranking.json:metrics.line_height_m.summary.spearman_high", "value"),
+    (
+        "rank_line_confirms",
+        "reports/ranking.json:metrics.line_height_m.summary.v1_confirms_v0",
+        "value",
+    ),
+    ("rank_matches", "reports/ranking.json:metrics.line_height_m.summary.matches", "value"),
+    ("rank_block", "reports/ranking.json:metrics.block_length_m.summary.spearman", "value"),
+    (
+        "rank_block_confirms",
+        "reports/ranking.json:metrics.block_length_m.summary.v1_confirms_v0",
+        "value",
+    ),
 )
 #: Where the README says it: its table (README.md, "Verdict").
 README = ROOT / "README.md"
@@ -150,10 +197,14 @@ VERDICT = (
     (
         "chosen",
         ("block_length_m", "block_area_m2"),
-        "Block length and area are mostly what the camera chose to show (report them with "
-        "their tag)",
+        "block length and area are mostly the camera: outside the fill check's error in every "
+        "match, and rarely seen whole",
     ),
-    ("follow", ("line_height_m", "line_reaction_m"), "line depth and reaction follow it"),
+    (
+        "follow",
+        ("line_height_m", "line_reaction_m"),
+        "line depth and reaction follow the camera: outside the fill check's error in every match",
+    ),
     (
         "survive",
         ("pressure_index", "nearest_rival_m"),
@@ -171,18 +222,31 @@ TABLE = {
 README_SAYS = (
     "A metric holds up when its shift stays inside the fill check's error in every match",
     "nearest rival is nearer in 18 of 20",
+    "Keep the fill-in; report the tag.",
 )
 #: The README's closing sentence, printed under the verdict in its words.
 KEEP = "Keep the fill-in; never report only what was seen."
-#: The README's paragraphs the folded details quote verbatim (Markdown, rendered by the page),
-#: each the one paragraph that starts with these words, and its fenced code between two markers
-#: (the quick block, the call to ``sensitivity``): a README without them fails the build.
+#: The README's paragraphs the page quotes verbatim (Markdown, rendered by the page), each the one
+#: paragraph that starts with these words: its opening (the headline first) on the first screen,
+#: the two variants' definitions over the switch, the closing under the verdict, the rest in the
+#: folded details; its table (``README_TABLE``, the rows from the line that starts with it) and its
+#: fenced code between two markers (the quick block, the call to ``sensitivity``): a README
+#: without them fails the build.
 README_PARAGRAPHS = (
+    ("intro", "**If you keep only what the camera saw, your block length describes the camera"),
+    ("moments", "- **All moments**:"),
     ("fill", "**First, the fill-in can misplace a hidden player.**"),
+    ("table_note", "The table covers the"),
+    ("rule", "A metric holds up when its shift"),
+    ("situation", "With ball zone and set plays matched"),
+    ("strict", "Stricter filters"),
     ("layer3", "I asked one tactical question"),
+    ("means", KEEP),
+    ("ranking", "To compare teams"),
     ("quick_lead", "One match,"),
     ("use_lead", "A metric is a function of a window of frames"),
 )
+README_TABLE = "|Metric|"
 README_CODE = (
     ("quick", "<!-- clean-clone:quick:start -->", "<!-- clean-clone:quick:end -->"),
     ("use", "## Use it on your data", "`examples/sensitivity.py`"),
@@ -606,6 +670,16 @@ def readme_quotes(readme: str) -> dict[str, str]:
         if len(found) != 1:
             raise Refused(f"README.md: {len(found)} paragraphs start with {lead!r}, not one")
         out[name] = found[0]
+    lines = readme.split("\n")
+    head = next((i for i, line in enumerate(lines) if line.startswith(README_TABLE)), None)
+    rows = []
+    for line in lines[head:] if head is not None else []:
+        if not line.startswith("|"):
+            break
+        rows.append(line)
+    if len(rows) < 3:
+        raise Refused(f"README.md: no table whose first row starts with {README_TABLE!r}")
+    out["table"] = "\n".join(rows)
     for name, start, end in README_CODE:
         head = readme.find(start)
         tail = readme.find(end, head) if head >= 0 else -1
@@ -616,14 +690,48 @@ def readme_quotes(readme: str) -> dict[str, str]:
     return out
 
 
+def situation_claim(
+    reports: Mapping[str, bytes], numbers: Mapping[str, Any], readme: str
+) -> dict[str, Any]:
+    """What the page says of the same ball zone and set plays (``reports/situation.json``), as
+    the README says it: line depth's shift reverses (above zero over all moments, below it at the
+    same situation, in every match) and falls under the whole metres the page prints, the least
+    above its largest size, which must be the README's; block length's stays shorter (below zero
+    both ways in every match), by the sizes of the README's two keys. Refused if a match breaks
+    it."""
+    doc = json.loads(reports["situation.json"])["metrics"]
+    line, block = doc["line_height_m"], doc["block_length_m"]
+    for name, metric, gap, word in (
+        ("line depth", line, 1, "reverses"),
+        ("block length", block, -1, "stays shorter"),
+    ):
+        matches = list(metric["matches"].values())
+        if len(matches) != metric["summary"]["matches"]:
+            raise Refused(f"situation.json: {name} lists another number of matches than it counts")
+        if not all(m["gap"] * gap > 0 and m["within"] < 0 for m in matches):
+            raise Refused(
+                f"situation.json: {name} at the same ball zone breaks it in a match: "
+                f"'{word}' would be false"
+            )
+    under = math.floor(max(abs(m["within"]) for m in line["matches"].values())) + 1
+    said = f"falls under {under} m"
+    if said not in " ".join(readme.split()):
+        raise Refused(f"README.md does not say {said!r} of line depth at the same ball zone")
+    sizes = sorted(abs(m["within"]) for m in block["matches"].values())
+    least, most = (abs(numbers[k]["value"]) for k in ("block_within_least", "block_within_most"))
+    if (round(sizes[0], 6), round(sizes[-1], 6)) != (least, most):
+        raise Refused("situation.json: block length's least and most are not its matches'")
+    return {"line_under_m": under, "block_least_m": least, "block_most_m": most}
+
+
 def findings(
     reports: Mapping[str, bytes], strip: Mapping[str, Any], keys: set[str], readme: str
 ) -> dict[str, Any]:
     """What the page quotes of the README: its numbers by their keys, over the twenty matches
     each metric's count of matches per split whose V1 minus V0 has the sign of its median, its
-    verdict in its words, its closing sentence and the paragraphs the details fold; refused if a
-    key is not the README's, the README does not say the verdict, or what it says of the signs is
-    false."""
+    verdict in its table's words and the page's, what it says of the same ball zone, its closing
+    sentence and the paragraphs and table the page quotes; refused if a key is not the README's,
+    the README does not say the verdict, or what it says of the signs or the ball zone is false."""
     numbers = {}
     for name, src, which in FINDINGS:
         if src not in keys:
@@ -672,7 +780,10 @@ def findings(
         "numbers": numbers,
         "readme": readme_quotes(readme),
         "signs": signs,
-        "verdict": [{"group": g, "metrics": list(ms), "words": w} for g, ms, w in VERDICT],
+        "situation": situation_claim(reports, numbers, readme),
+        "verdict": [
+            {"group": g, "metrics": list(ms), "table": TABLE[g], "words": w} for g, ms, w in VERDICT
+        ],
     }
 
 
@@ -990,8 +1101,11 @@ def sidecar(inputs: Inputs, reports: Mapping[str, bytes]) -> dict[str, Any]:
             "the match's cells of reports/reliability.csv; strips: figure 1, panel c. findings: "
             "what the page quotes of the README: its numbers, each with the README.src.json key it "
             "is read by, per metric and half the matches whose V1 minus V0 has the sign of its "
-            "median, its verdict, its closing sentence and the paragraphs the details fold, "
-            "verbatim."
+            "median, its verdict (its table's words and the page's), what it says of the same "
+            "ball zone and set plays (situation: the whole metres line depth's shift stays under, "
+            "block length's least and most), its closing sentence and the paragraphs and the "
+            "table the page quotes, verbatim. V0 is all moments and V1 seen whole, as the page "
+            "and the README name them."
         ),
         **scene_doc(scene, inputs.units, inputs.bronze),
         "context": context(reports, scene.match_id),
@@ -1270,16 +1384,22 @@ def second_problems(doc: Mapping[str, Any]) -> list[str]:
 
 
 #: A number with a unit of the page (decimal: the storyboard's rule; or whole, outside the CSS),
-#: a count "k of n", or a digit in the page's visible HTML other than V0 and V1: the template
-#: types none of them, every one arrives in the payload.
+#: a count "k of n", or a digit in the page's visible HTML: the template types none of them, every
+#: one arrives in the payload.
 UNIT_DECIMAL = re.compile(r"[0-9]+\.[0-9]+ ?(m|s|%|m²)")
 UNIT_WHOLE = re.compile(r"(?<![\w.#-])[0-9]+(?:\.[0-9]+)? ?(?:m²|m|s|%)(?![\w²])")
 COUNT = re.compile(r"\b[0-9]+ of [0-9]+\b")
-ALLOWED_DIGITS = re.compile(r"\bV[01]\b|\bh[1-6]\b|\bdata-[a-z0-9-]+")
+ALLOWED_DIGITS = re.compile(r"\bh[1-6]\b|\bdata-[a-z0-9-]+")
+#: The variants are named as the README and the video name them, all moments and seen whole: V0
+#: and V1 stay keys of the sidecar and the script, never words a reader meets. None in the HTML
+#: outside the script and the style (its text, attributes and comments), and none in the script
+#: beside a space, its comments aside: prose has one, a key or a path ("V1", rows.2.V1.n) none.
+VARIANT = re.compile(r"\bV[01]\b")
+PROSE_VARIANT = re.compile(r"(?<=\s)V[01]\b|\bV[01](?=\s)")
 
 
 def template_rules(template: str) -> list[str]:
-    """What the template must not type (section 1 of the storyboard)."""
+    """What the template must not type (section 1 of the storyboard), nor name V0 or V1."""
     problems = []
     for m in UNIT_DECIMAL.finditer(template):
         problems.append(f"the template types {m.group(0)!r}")
@@ -1292,6 +1412,15 @@ def template_rules(template: str) -> list[str]:
     text = re.sub(r"<[^>]*>", " ", html)
     for m in re.finditer(r"\S*[0-9]\S*", ALLOWED_DIGITS.sub("", text)):
         problems.append(f"the template's HTML types {m.group(0)!r}")
+    for m in VARIANT.finditer(html):
+        problems.append(f"the template's HTML names the variant {m.group(0)!r}")
+    for script in re.findall(r"<script\b[^>]*>(.*?)</script>", template, flags=re.DOTALL):
+        code = re.sub(r"/\*.*?\*/|//[^\n]*", "", script, flags=re.DOTALL)
+        for m in PROSE_VARIANT.finditer(code):
+            line = code[code.rfind("\n", 0, m.start()) + 1 : code.find("\n", m.end())].strip()
+            problems.append(
+                f"the template's script names the variant {m.group(0)!r}: {line[:60]!r}"
+            )
     return problems
 
 

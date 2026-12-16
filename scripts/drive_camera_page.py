@@ -127,9 +127,14 @@ TEXT_JS = """() => {
               prose: ['P', 'LI', 'CAPTION'].includes(e.tagName), legend: Boolean(e.closest('.legend'))}); }
   return out; }"""
 
-# The first screen: the boxes of the finding's numbers and of the recommendation in the header.
-FOLD_JS = """() => [...document.querySelectorAll('#finding .q, #finding')].map(e => { const r = e.getBoundingClientRect();
+# The first screen: the boxes of the README's opening (its headline first, its recommendation last),
+# of the finding and of the finding's numbers, in that order (the document's).
+FOLD_JS = """() => [...document.querySelectorAll('#intro, #finding, #finding .q')].map(e => { const r = e.getBoundingClientRect();
   return [e.textContent.trim().slice(0, 60), r.top, r.bottom]; })"""
+
+# Every word a reader meets with the details open: the text shown and the accessible names.
+WORDS_JS = """() => [document.body.innerText, ...[...document.querySelectorAll('[aria-label], [title]')]
+  .map(e => (e.getAttribute('aria-label') || '') + ' ' + (e.getAttribute('title') || ''))].join('\\n')"""
 
 # The centres of the rings at the current frame (the dots' boxes), in page pixels.
 RINGS_JS = """() => [...document.querySelectorAll('#rivals .riv .dot')].map(c => { const r = c.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })"""
@@ -768,6 +773,32 @@ def check_numbers(D: Data, browser, target: str) -> None:
     ctx.close()
 
 
+@guarded
+def check_terms(D: Data, browser, target: str) -> None:
+    """The variants are named as the README and the video name them, all moments and seen whole:
+    no V0 or V1 in any word a reader meets (the text shown and the accessible names), the details
+    open, on both receptions and both variants."""
+    ctx, pg = open_page(browser, target)
+    open_details(pg)
+    found, words = [], ""
+    for P in (Data(1), D):
+        pick(pg, P)
+        for v in ("v0", "v1"):
+            pg.evaluate(f"camera.variant('{v}')")
+            words = pg.evaluate(WORDS_JS)
+            found += [
+                f"{P.reception} {v}: {words[max(0, m.start() - 30) : m.end() + 10]!r}"
+                for m in re.finditer(r"\bV[01]\b", words)
+            ]
+    pg.evaluate("camera.variant('v0')")
+    R.check(
+        "terms: no V0 or V1 in the text shown or the accessible names (details open; both receptions, both variants); the README's 'all moments' and 'seen whole' are",
+        not found and "all moments" in words.lower() and "seen whole" in words.lower(),
+        f"{len(words)} characters read; found {found[:3]}",
+    )
+    ctx.close()
+
+
 def number_ok(D: Data, path: str, value: str, text: str) -> bool:
     """A number shown: its data-value is the sidecar's at its path and its text that value at the
     text's rounding (a frame as seconds from its reception's key frame, a gap as seconds); the
@@ -895,13 +926,13 @@ def check_pick(D: Data, browser, target: str) -> None:
         ):
             bad.append(f"{how}: reception {g['state']['reception']} pressed {g['pressed']}")
         subs = [
-            f"{listed(o)} not in V1" if o else "all in V1"
+            f"{listed(o)} not seen whole" if o else "all seen whole"
             for o in (out_of_v1(Data(0).play), out_of_v1(Data(1).play))
         ]
         lead = (
-            f"Its {listed(out)} {'do' if len(out) > 1 else 'does'} not count in V1."
+            f"Its {listed(out)} {'are' if len(out) > 1 else 'is'} not seen whole."
             if out
-            else "Every unit it gives counts in V1."
+            else "Every unit it gives is seen whole."
         )
         if g["lead"] != lead or g["subs"] != subs:
             bad.append(f"{how}: lead {g['lead']!r} buttons {g['subs']}")
@@ -915,7 +946,7 @@ def check_pick(D: Data, browser, target: str) -> None:
             bad.append(f"{how}: rows {g['rows']}")
         lb = units[0]["v1"] and units[1]["v1"]
         if ("second.rule" in g["rule"]) != bool(p) or (
-            "block of the reception above count in V1" in g["note"]
+            "block of the reception above count seen whole" in g["note"]
         ) != lb:
             bad.append(f"{how}: rule {g['rule'][:40]!r} note {g['note'][:40]!r}")
         if g["state"]["pinned"] or g["state"]["playing"] or g["state"]["i"] != P.key:
@@ -945,17 +976,18 @@ def check_layout(D: Data, browser, target: str, size: tuple[int, int], shots: Pa
     screenshot of the whole page."""
     w, h = size
     ctx, pg = open_page(browser, target, width=w, height=h)
-    fold = pg.evaluate(FOLD_JS)  # before any scroll: the finding and the recommendation
+    fold = pg.evaluate(FOLD_JS)  # before any scroll: the README's opening and the finding
     MEASURED.setdefault(size, {})["fold"] = round(max(b for _, _, b in fold))
     if size in FIRST_SCREEN:
-        numbers = [t for t, _, _ in fold[:-1]]
-        whole = fold[-1][0]
+        numbers = [t for t, _, _ in fold[2:]]
+        intro = pg.evaluate("document.getElementById('intro').textContent")
         R.check(
-            f"{vp(w, h)}: the first screen holds the twenty matches' finding (its numbers) and the recommendation, before any scroll",
-            len(numbers) >= 5
+            f"{vp(w, h)}: the first screen holds the README's opening (its headline first, its recommendation last) and the twenty matches' finding (its numbers), before any scroll",
+            len(numbers) >= 12
             and all(0 <= top and bottom <= h for _, top, bottom in fold)
-            and "Keep the fill" in pg.evaluate("document.getElementById('finding').textContent"),
-            f"numbers {numbers}; the paragraph {whole[:40]!r}… ends at {fold[-1][2]:.0f} px of {h}",
+            and intro == D.doc["findings"]["readme"]["intro"].replace("**", "")
+            and intro.endswith("Keep the fill-in; report the tag."),
+            f"numbers {numbers}; the finding ends at {fold[1][2]:.0f} px of {h}",
         )
     shut = open_details(pg)
     R.check(
@@ -1100,6 +1132,7 @@ def main(argv: list[str]) -> int:
         check_dot_tap(D, browser, target)
         check_switch(D, browser, target)
         check_numbers(D, browser, target)
+        check_terms(D, browser, target)
         check_reduced_motion(D, browser, target)
         for size in sizes:
             check_layout(D, browser, target, size, args.shots)

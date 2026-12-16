@@ -1,5 +1,5 @@
 {
- "about": "Every number and position the page draws. Positions are metres in the clip's frame: the provider's x and y times sign, so the receiver's team attacks toward +x; the camera stands on the side of the pitch where y times sign is below 0, and the page draws the provider's frame (x times sign, y times sign) so that side is at the bottom of the plan. corners: the four corners of the camera's image on the pitch (bronze x_/y_ bottom/top left/right), bottom left, bottom right, top right, top left. apex: where the frame's two side edges meet; a camera that does not roll stands above the line from it along the camera's heading, at a height and a distance the data do not give. gap is gap_len in frames at 10 Hz (a hollow marker's label is gap / 10, one decimal, in seconds; it stays pinned over label_gap_s seconds, a drawing choice). units: the layer 2 units of this reception, read by ac2fb.reliability.metrics at their frame; seen is is_detected there. second: a second reception of the match, drawn the same way, chosen by its own rule (scripts/second_reception.py, in words in second.rule): one whose units all count in V1; rejected counts the receptions before it that the rule turned down, by reason, and earlier their sum. n_seen of n_players: a unit's players the camera saw. match: the match's cells of reports/reliability.csv; strips: figure 1, panel c. findings: what the page quotes of the README: its numbers, each with the README.src.json key it is read by, per metric and half the matches whose V1 minus V0 has the sign of its median, its verdict, its closing sentence and the paragraphs the details fold, verbatim.",
+ "about": "Every number and position the page draws. Positions are metres in the clip's frame: the provider's x and y times sign, so the receiver's team attacks toward +x; the camera stands on the side of the pitch where y times sign is below 0, and the page draws the provider's frame (x times sign, y times sign) so that side is at the bottom of the plan. corners: the four corners of the camera's image on the pitch (bronze x_/y_ bottom/top left/right), bottom left, bottom right, top right, top left. apex: where the frame's two side edges meet; a camera that does not roll stands above the line from it along the camera's heading, at a height and a distance the data do not give. gap is gap_len in frames at 10 Hz (a hollow marker's label is gap / 10, one decimal, in seconds; it stays pinned over label_gap_s seconds, a drawing choice). units: the layer 2 units of this reception, read by ac2fb.reliability.metrics at their frame; seen is is_detected there. second: a second reception of the match, drawn the same way, chosen by its own rule (scripts/second_reception.py, in words in second.rule): one whose units all count in V1; rejected counts the receptions before it that the rule turned down, by reason, and earlier their sum. n_seen of n_players: a unit's players the camera saw. match: the match's cells of reports/reliability.csv; strips: figure 1, panel c. findings: what the page quotes of the README: its numbers, each with the README.src.json key it is read by, per metric and half the matches whose V1 minus V0 has the sign of its median, its verdict (its table's words and the page's), what it says of the same ball zone and set plays (situation: the whole metres line depth's shift stays under, block length's least and most), its closing sentence and the paragraphs and the table the page quotes, verbatim. V0 is all moments and V1 seen whole, as the page and the README name them.",
  "camera": {
   "apex": [
    [
@@ -16322,6 +16322,18 @@
     "src": "reports/heldout/layer2.json:summary.block.all_detected.median",
     "value": 0.032832
    },
+   "block_within_least": {
+    "src": "reports/situation.json:metrics.block_length_m.summary.within_max",
+    "value": -2.119982
+   },
+   "block_within_most": {
+    "src": "reports/situation.json:metrics.block_length_m.summary.within_min",
+    "value": -9.081905
+   },
+   "block_within_outside": {
+    "src": "reports/situation.json:metrics.block_length_m.summary.outside_fill_error",
+    "value": 8.0
+   },
    "effect_sd": {
     "src": "reports/calibration.json:criteria.D3.values.effect",
     "value": -0.19268
@@ -16346,6 +16358,14 @@
     "src": "reports/heldout/layer2.json:summary.line.all_detected.median",
     "value": 0.356476
    },
+   "line_within": {
+    "src": "reports/situation.json:metrics.line_height_m.summary.within_min",
+    "value": -1.958173
+   },
+   "line_within_outside": {
+    "src": "reports/situation.json:metrics.line_height_m.summary.outside_fill_error",
+    "value": 4.0
+   },
    "nearest_below_cal": {
     "src": "reports/figures/fig1_layer2.json:series.53.points.0.of.*(count below zero)",
     "value": 9.0
@@ -16362,6 +16382,38 @@
     "src": "reports/calibration.json:criteria.D3.values.pretrend / criteria.D3.values.effect",
     "value": 0.94536
    },
+   "rank_block": {
+    "src": "reports/ranking.json:metrics.block_length_m.summary.spearman",
+    "value": 0.468531
+   },
+   "rank_block_confirms": {
+    "src": "reports/ranking.json:metrics.block_length_m.summary.v1_confirms_v0",
+    "value": 2.0
+   },
+   "rank_line": {
+    "src": "reports/ranking.json:metrics.line_height_m.summary.spearman",
+    "value": 0.895105
+   },
+   "rank_line_confirms": {
+    "src": "reports/ranking.json:metrics.line_height_m.summary.v1_confirms_v0",
+    "value": 7.0
+   },
+   "rank_line_high": {
+    "src": "reports/ranking.json:metrics.line_height_m.summary.spearman_high",
+    "value": 0.944056
+   },
+   "rank_line_low": {
+    "src": "reports/ranking.json:metrics.line_height_m.summary.spearman_low",
+    "value": 0.776224
+   },
+   "rank_matches": {
+    "src": "reports/ranking.json:metrics.line_height_m.summary.matches",
+    "value": 10.0
+   },
+   "rank_teams": {
+    "src": "reports/ranking.json:metrics.line_height_m.teams.*.rank_v0(max)",
+    "value": 12.0
+   },
    "seen_cal": {
     "src": "reports/layer2.json:summary.detection.player_detected.median",
     "value": 0.562201
@@ -16370,6 +16422,10 @@
     "src": "reports/heldout/layer2.json:summary.detection.player_detected.median",
     "value": 0.570118
    },
+   "situation_matches": {
+    "src": "reports/situation.json:metrics.line_height_m.summary.matches",
+    "value": 10.0
+   },
    "window_s": {
     "src": "protocol/protocol.json:window.seconds",
     "value": 1.3
@@ -16377,9 +16433,18 @@
   },
   "readme": {
    "fill": "**First, the fill-in can misplace a hidden player.** The fill check hides players the camera saw, refills them with a straight line and measures the error, averaged over all of a match's seen-whole moments: 0.8 to 1.4 m on line depth, at most 6 m on block length. Averaged only where it hid someone, it grows (line reaction's worst 0.58 m, its smallest shift 0.63), yet the table's verdicts hold. It tests only players the camera saw. SkillCorner's fill-in joins the next detection (after a gap over 20 s a player reappears a median 0.19 to 0.20 m from its filled position), so it reads the future: a model predicting from it sees part of its answer.",
+   "intro": "**If you keep only what the camera saw, your block length describes the camera, not your team.** Broadcast tracking shows about half the player positions; SkillCorner fills in the rest. This entry tags seven metrics of Defensive Positioning with how much each changes on the moments the camera saw whole. Keep the fill-in; report the tag.",
    "layer3": "I asked one tactical question, its kill rule written first (`protocol/protocol.json`): does pressure reduce the ball's advance over the next 1.3 s? The effect was -0.19 sd, but pressed and free receptions already differed beforehand by 0.18 sd the other way, 95% of its size. My rule allowed half.",
+   "means": "Keep the fill-in; never report only what was seen. The strictest filter keeps at most 8% of receptions: I read it as a warning, not a replacement.",
+   "moments": "- **All moments**: every reception or defensive phase, **fill-in** (SkillCorner's estimates) kept.\n- **Seen whole**: only moments where the camera saw the players that fix the value: pressure's rivals in range, the nearest rival, the back four (line depth, reaction), the block's end players. The carrier and the rest of the team go unchecked.",
    "quick": "git clone https://github.com/javiersr1996/what-the-camera-saw\ncd what-the-camera-saw\nuv sync --locked\nuv run ftbase ingest --match 1874553\nuv run ftbase bronze && uv run ftbase silver && uv run ac2fb layer2 --match 1874553 --reports-dir ../reports-quick",
    "quick_lead": "One match, 96 MB, 9 s on a GitHub runner.",
+   "ranking": "To compare teams (`ac2fb ranking`, exploratory, same matches): line depth's level moves but its order mostly holds (Spearman 0.90 across 12 teams, interval 0.78 to 0.94; 7 of 10 matches confirm it); seen whole, block length reorders the teams (Spearman 0.47; 2 of 10).",
+   "rule": "A metric holds up when its shift stays inside the fill check's error in every match (nearest rival is nearer in 18 of 20). Outside in every match it follows the camera; when also rarely seen whole, mostly the camera. Pressure with no rival in range has nobody to check and counts as seen whole (16% to 33% of its seen-whole receptions); without them it holds up in all 20 matches.",
+   "situation": "With ball zone and set plays matched (`ac2fb situation`, exploratory, my 10 working matches), line depth's shift reverses and falls under 2 m, beyond its error in 4; block length stays 2 to 9 m shorter, beyond it in 8.",
+   "strict": "Stricter filters (`ac2fb strict`, exploratory, same matches): requiring the carrier too changes only nearest rival's verdict, outside in 2 matches. Requiring the whole defending team (3 to 23 phases a match) keeps the verdicts of line depth, block length and area; pressure, nearest rival and width lose theirs (8, 9 and 6 matches outside) and line reaction's shift fades (4).",
+   "table": "|Metric|Seen whole minus all moments|Fill check's error (worst match)|Verdict|\n|---|---|---|---|\n|Pressure on the receiver|0.004 to 0.04 lower|0.05|holds up|\n|Nearest rival|0.16 m nearer to 0.04 m farther|0.5 m|holds up|\n|Line depth|7 to 14 m deeper|1.4 m|follows the camera|\n|Line reaction|0.6 to 1.9 m larger|0.5 m|follows the camera|\n|Block width|2.6 m narrower to 0.7 m wider|3.3 m|holds up, sign mixed|\n|Block length|17 to 37 m shorter|6 m|mostly the camera|\n|Block area|724 to 1,554 m² smaller|246 m²|mostly the camera|",
+   "table_note": "The table covers the 20 matches with the pre-registered definition; a stricter one needs the held-out data, which `ac2fb heldout read` opened once (`docs/heldout.md`).",
    "use": "from ac2fb.reliability.long import long_table\nfrom ac2fb.reliability.sensitivity import sensitivity\n\ntagged = sensitivity(metric, long_table(frames), units)[match_id]\ntagged.v0.mean, tagged.v1.mean",
    "use_lead": "A metric is a function of a window of frames returning its value and its players (`ac2fb.reliability.sensitivity.Metric`):"
   },
@@ -16427,6 +16492,11 @@
     "sign": -1
    }
   },
+  "situation": {
+   "block_least_m": 2.119982,
+   "block_most_m": 9.081905,
+   "line_under_m": 2
+  },
   "verdict": [
    {
     "group": "chosen",
@@ -16434,7 +16504,8 @@
      "block_length_m",
      "block_area_m2"
     ],
-    "words": "Block length and area are mostly what the camera chose to show (report them with their tag)"
+    "table": "mostly the camera",
+    "words": "block length and area are mostly the camera: outside the fill check's error in every match, and rarely seen whole"
    },
    {
     "group": "follow",
@@ -16442,7 +16513,8 @@
      "line_height_m",
      "line_reaction_m"
     ],
-    "words": "line depth and reaction follow it"
+    "table": "follows the camera",
+    "words": "line depth and reaction follow the camera: outside the fill check's error in every match"
    },
    {
     "group": "survive",
@@ -16450,6 +16522,7 @@
      "pressure_index",
      "nearest_rival_m"
     ],
+    "table": "holds up",
     "words": "pressure and nearest rival hold up, inside the fill check's error in every match"
    },
    {
@@ -16457,6 +16530,7 @@
     "metrics": [
      "block_width_m"
     ],
+    "table": "holds up, sign mixed",
     "words": "width holds up too, but its sign is mixed"
    }
   ]
@@ -33495,7 +33569,9 @@
   "heldout/layer2.json": "da94cdb2395ef151ddb149bcbe24245276ed5af9f00e22d642f9873081d498fe",
   "heldout/reliability.csv": "b7ea18430931df798b93e037f18e3e9769915679d750554cb89db02913f4f7de",
   "layer2.json": "27b9ff8269d49ec8abe9583567f2dc332e631c06594b56541c817742bafd1fa4",
-  "reliability.csv": "35871bec6c4c35db31601aedece11fcd3f793ed7dde52a570b5439156c6c8a67"
+  "ranking.json": "e692cc1481bb2cefc7176e2e02a539ad366452d462f63e42e45ebda844873ac2",
+  "reliability.csv": "35871bec6c4c35db31601aedece11fcd3f793ed7dde52a570b5439156c6c8a67",
+  "situation.json": "15e190ae2af41e49a4cb354c659cb4adf3d20f8e14d28359c4532a8976bb7a9a"
  },
  "strips": {
   "claim": {

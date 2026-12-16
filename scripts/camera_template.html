@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>What the camera saw</title>
-<meta name="description" content="One reception of SkillCorner's open A-League tracking drawn from above: the camera's measured frame is the only lit area of the pitch and the defenders the camera did not see are rings. The V0/V1 switch moves this match's mean line and block; the verdict on the twenty matches groups seven metrics by what survives the camera. Every number is read from a file of the repository.">
+<meta name="description" content="If you keep only what the camera saw, your block length describes the camera, not your team. One reception of SkillCorner's open A-League tracking drawn from above: the camera's measured frame is the only lit area of the pitch and the defenders the camera did not see are rings. A switch between all moments and the moments seen whole moves this match's mean line and block; the verdict on the twenty matches tags seven metrics as the README does. Every number is read from a file of the repository.">
 <!--
   Built by scripts/camera_page.py into reports/camera/what_the_camera_saw.html: the payload
   (reports/camera/camera.json) is inlined, nothing is fetched and no font is loaded. The script
@@ -51,7 +51,9 @@ button{font:inherit;color:inherit}
 /* header */
 .head{display:grid;gap:10px;padding-block:14px 26px;border-bottom:1px solid var(--rule)}
 .head .lead{max-width:64ch}
+.intro strong{display:block;font-family:var(--display);font-weight:700;font-size:clamp(25px,3.6vw,34px);line-height:1.12;color:var(--ink);margin-bottom:10px;text-wrap:balance}
 .finding{color:var(--ink);font-weight:500}
+.lead.finding{font-size:clamp(17px,1.9vw,19px);line-height:1.5}
 
 /* blocks 1 and 2 */
 .top{display:grid;gap:40px;padding-block:28px 8px}
@@ -124,6 +126,7 @@ input[type=range]{width:100%;margin:0;accent-color:var(--ink);height:44px;cursor
 .seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
 .seg button b{font-family:var(--display);font-size:1.12em;margin-right:5px}
 @media(max-width:340px){.seg button b{display:block;margin:0 0 2px}}
+.moments{margin:2px 0 0;padding-left:20px;display:grid;gap:6px;font-size:17px;color:var(--ink-2);max-width:62ch}
 .half{max-width:520px;margin:0 auto}
 .half .pl{stroke-width:1.25px}
 .blk{vector-effect:non-scaling-stroke}
@@ -149,6 +152,7 @@ input[type=range]{width:100%;margin:0;accent-color:var(--ink);height:44px;cursor
 .ptab{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:16px}
 .ptab th,.ptab td{text-align:right;padding:8px 6px;border-bottom:1px solid var(--rule);vertical-align:baseline;white-space:nowrap}
 .ptab th{font-weight:600;color:var(--ink-2)}
+.ptab thead th{white-space:normal}
 .ptab th:first-child,.ptab td:first-child{text-align:left;padding-left:0;white-space:normal}
 .ptab td .n{display:block;font-size:14px;color:var(--muted);white-space:normal}
 .ptab .v0,.ptab .v1{transition:background .3s}
@@ -186,7 +190,9 @@ input[type=range]{width:100%;margin:0;accent-color:var(--ink);height:44px;cursor
 .saxis{position:relative;height:20px;font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums;margin:0 7px}
 .saxis span{position:absolute;top:0;white-space:nowrap;transform:translateX(-50%)}
 .tip{position:absolute;z-index:3;transform:translate(-50%,-100%);margin-top:-10px;background:var(--ink);color:var(--paper);font-size:14px;font-weight:600;padding:4px 8px;border-radius:4px;white-space:nowrap;pointer-events:none;font-variant-numeric:tabular-nums}
+.snote{font-size:16px;color:var(--ink-2);max-width:62ch;margin-top:4px}
 .keep{font-family:var(--display);font-weight:700;font-size:clamp(26px,4.5vw,36px);line-height:1.1;max-width:30ch;padding-top:6px}
+#keep-note{margin-top:-10px}
 
 /* block 4: the details */
 .details{padding-block:36px 10px;border-top:1px solid var(--rule);margin-top:28px;display:grid;gap:10px;max-width:78ch}
@@ -207,6 +213,8 @@ details[open] summary::after{content:"\2212"}
 .mtab th[scope=row]{text-align:left;position:sticky;left:0;background:var(--paper);font-weight:600}
 .mtab thead th{font-weight:600;color:var(--ink-2)}
 .mtab .h{background:var(--paper-2)}
+.rtab th,.rtab td{white-space:normal;text-align:left;vertical-align:top;min-width:7em}
+.rtab th[scope=row]{position:static}
 
 footer{margin-top:40px;padding-top:14px;border-top:1px solid var(--rule);display:grid;gap:6px;font-size:16px;color:var(--muted)}
 footer p{max-width:90ch}
@@ -219,8 +227,9 @@ footer p{max-width:90ch}
 <header class="head" id="top">
   <p class="eyebrow" id="eyebrow"></p>
   <h1>What the camera saw</h1>
-  <p class="lead" id="thesis"></p>
+  <p class="lead intro" id="intro"></p>
   <p class="lead finding" id="finding"></p>
+  <p class="note" id="thesis"></p>
 </header>
 
 <div class="top">
@@ -235,7 +244,7 @@ footer p{max-width:90ch}
     <div class="counted" id="counted" aria-live="polite">
       <p class="verdict-line" id="counted-lead"></p>
       <table class="ptab utab" id="counted-table" aria-label="what the camera saw of each unit this reception gives">
-        <thead><tr><th scope="col">its unit's players</th><th scope="col">seen</th><th scope="col">in V1</th></tr></thead>
+        <thead><tr><th scope="col">its unit's players</th><th scope="col">seen</th><th scope="col">seen whole</th></tr></thead>
         <tbody id="counted-body"></tbody>
       </table>
       <p class="note" id="counted-rule"></p>
@@ -269,22 +278,23 @@ footer p{max-width:90ch}
 
 <section class="block sw" id="sw" data-v="v0" aria-labelledby="h-sw">
   <div class="block-head">
-    <p class="eyebrow sec">V0 or V1</p>
+    <p class="eyebrow sec">All moments or seen whole</p>
     <h2 id="h-sw">The switch that moves the pitch</h2>
-    <p class="lead">V0 reads every moment. V1 keeps a moment only when the camera saw the players that fix the metric's value. That is a different sample, not a correction: what was seen whole was near the ball, and a block fits the frame only when it is compact.</p>
+    <ul class="moments" id="moments" aria-label="the two ways each metric is computed, in the README's words"></ul>
+    <p class="lead">Seen whole is a different sample, not a correction: what the camera saw whole was near the ball, and a block fits the frame only when it is compact.</p>
   </div>
-  <div class="seg" role="group" aria-label="variant">
-    <button type="button" id="variant-v0" data-v="v0" aria-pressed="true"><b>V0</b>every moment</button>
-    <button type="button" id="variant-v1" data-v="v1" aria-pressed="false"><b>V1</b>seen whole</button>
+  <div class="seg" role="group" aria-label="all moments or seen whole">
+    <button type="button" id="variant-v0" data-v="v0" aria-pressed="true">All moments</button>
+    <button type="button" id="variant-v1" data-v="v1" aria-pressed="false">Seen whole</button>
   </div>
   <div id="half-host"></div>
-  <p class="note">This match's means, to scale. Both blocks are drawn from the goal line: the data give their size, not their place; the four marks on each line stand for the back four. The dashed shapes are the other variant, so both stay in view.</p>
+  <p class="note">This match's means, to scale: the line at the top, the block at the bottom, each labelled with its variant. Both blocks are drawn from the goal line: the data give their size, not their place; the four marks on each line stand for the back four. The dashed shapes are the other variant, so both stay in view.</p>
   <div class="counts">
     <div class="cbar"><div class="cl"><b>line depth</b><span class="num" id="cl-line"></span></div><div class="track"><div class="fill" id="fill-line"></div></div></div>
     <div class="cbar"><div class="cl"><b>block length</b><span class="num" id="cl-block"></span></div><div class="track"><div class="fill" id="fill-block"></div></div></div>
   </div>
-  <table class="ptab" id="panel-table" aria-label="this match's mean line depth and block length, V0 and V1">
-    <thead><tr><th scope="col">mean</th><th scope="col" class="v0">V0</th><th scope="col" class="v1">V1</th><th scope="col">V1 − V0</th></tr></thead>
+  <table class="ptab" id="panel-table" aria-label="this match's mean line depth and block length, on all moments and seen whole">
+    <thead><tr><th scope="col">mean</th><th scope="col" class="v0">all moments</th><th scope="col" class="v1">seen whole</th><th scope="col">shift</th></tr></thead>
     <tbody id="panel-body"></tbody>
   </table>
   <p class="note" id="sw-note"></p>
@@ -302,11 +312,13 @@ footer p{max-width:90ch}
   <div class="vgrid" id="vgrid"></div>
   <div id="tip" class="tip" hidden></div>
   <p class="keep" id="keep"></p>
+  <p class="note" id="keep-note"></p>
 </section>
 
 <section class="details" id="details" aria-labelledby="h-details">
   <p class="eyebrow sec">Details</p>
   <h2 id="h-details">How it was measured</h2>
+  <details id="d-verdict"><summary>The verdict as the README gives it</summary><div class="dbody" id="verdict-body"></div></details>
   <details id="d-fill"><summary>How the fill works</summary><div class="dbody" id="fill-body"></div></details>
   <details id="d-layer3"><summary>One question, killed by its own rule</summary><div class="dbody" id="layer3-body"></div></details>
   <details id="d-frame"><summary>How the camera's frame was measured</summary><div class="dbody" id="frame-body"></div></details>
@@ -356,12 +368,12 @@ const LABEL_GAP_S = D.label_gap_s;
 const TAP_PX = 22;
 const LINE_MARKS = [-15, -5, 5, 15];
 const HALF_VIEW = "-9 -36.5 65.5 73";
-/* The decimals each metric is shown at (the README's table) and the verdict's groups: a title and
-   a colour per group of findings.verdict; green only where a metric survives. */
+/* The decimals each metric is shown at (the README's table) and the verdict's groups: a colour per
+   group of findings.verdict, whose title is the README table's verdict; green only where a metric
+   survives. */
 const DEC = {pressure_index: 3, nearest_rival_m: 2, line_height_m: 1, line_reaction_m: 1, block_width_m: 1,
              block_length_m: 1, block_area_m2: 0};
-const GROUP = {chosen: ["The camera decides", "red"], follow: ["Shift with the camera", "amber"],
-               survive: ["Survive", "green"], mixed: ["Mixed", "grey"]};
+const GROUP = {chosen: "red", follow: "amber", survive: "green", mixed: "grey"};
 
 /* ------------------------------------------------------------------ helpers */
 const at = id => document.getElementById(id);
@@ -566,7 +578,7 @@ const outOfV1 = units => Object.keys(UNIT_NAMES).filter(n => !units[n].v1).map(n
 function renderPickLabels() {
   PLAYS.forEach(({s: play}, p) => {
     const out = outOfV1(play.units);
-    at(`pick-${p}`).querySelector(".sub").textContent = out.length ? `${listed(out)} not in V1` : "all in V1";
+    at(`pick-${p}`).querySelector(".sub").textContent = out.length ? `${listed(out)} not seen whole` : "all seen whole";
   });
 }
 function renderPlayText() {
@@ -587,7 +599,7 @@ function renderPlayText() {
     : (ex ? `<b class="num">${q(`${PRE}units.line.gap_len.0`, (U.line.gap_len[0] / FPS).toFixed(1) + NB + "s")}</b>` : "")
     + `<span>${ex ? "seconds" : "A ring's number is the seconds"} to the nearest frame the camera saw him, shown over ${q("label_gap_s", LABEL_GAP_S.toFixed(0) + NB + "s")}; tap a ring for the rest</span>`;
   at("counted-lead").textContent = out.length
-    ? `Its ${listed(out)} ${out.length > 1 ? "do" : "does"} not count in V1.` : "Every unit it gives counts in V1.";
+    ? `Its ${listed(out)} ${out.length > 1 ? "are" : "is"} not seen whole.` : "Every unit it gives is seen whole.";
   at("counted-body").innerHTML = Object.entries(UNIT_WORDS).map(([name, words]) => {
     const u = U[name], path = `${PRE}units.${name}`;
     return `<tr><td>${esc(words)}</td><td>${q(`${path}.n_seen`, u.n_seen)} of ${q(`${path}.n_players`, u.n_players)}</td><td>${u.v1 ? "yes" : "no"}</td></tr>`;
@@ -596,17 +608,17 @@ function renderPlayText() {
     ? "Chosen by the video's rule (<code>clip.json:rule</code>): the reception with most defenders filled in."
     : `Chosen by its own rule, written and committed before it was looked for (<code>camera.json:second.rule</code>): the first reception`
       + ` of the match, by period and frame, with a complete window, the camera's corners in every frame of it, one phase of play that`
-      + ` starts inside it and its four units in V1; the ${q("second.earlier", thou(D.second.earlier))} before it fail the rule.`;
+      + ` starts inside it and its four units seen whole; the ${q("second.earlier", thou(D.second.earlier))} before it fail the rule.`;
   const gaps = U.line.gap_len.map((g, k) => q(`${PRE}units.line.gap_len.${k}`, (g / FPS).toFixed(1)));
   const gapText = gaps.slice(0, -1).join(", ") + " and " + gaps[gaps.length - 1] + NB + "s";
   const kk = U.block.player_ids.indexOf(U.block.phase.keeper_id), cx = D.context;
   const lead = lb
-    ? `The line and the block of the reception above count in V1: the camera saw its back four at the reception, so its line depth`
-      + ` (${q(`${PRE}units.line.value`, fmt(U.line.value) + m)}) is one of the ${q(`match.rows.${LI}.V1.n`, thou(LINE.V1.n))} V1 readings,`
+    ? `The line and the block of the reception above count seen whole: the camera saw its back four at the reception, so its line depth`
+      + ` (${q(`${PRE}units.line.value`, fmt(U.line.value) + m)}) is one of the ${q(`match.rows.${LI}.V1.n`, thou(LINE.V1.n))} readings seen whole,`
       + ` and both players who fix the length of its phase's block (${q(`${PRE}units.block.value`, fmt(U.block.value) + m)}), so that block is one of the`
       + ` ${q(`match.rows.${BI}.V1.n`, thou(BLOCK.V1.n))}.`
-    : `The reception above has no V1 reading of its line or its block: its back four were all filled in (${gapText} from the nearest`
-      + ` frame the camera saw each), so its line depth (${q(`${PRE}units.line.value`, fmt(U.line.value) + m)}) counts for V0 only. The block of its`
+    : `The reception above has no reading of its line or its block seen whole: its back four were all filled in (${gapText} from the nearest`
+      + ` frame the camera saw each), so its line depth (${q(`${PRE}units.line.value`, fmt(U.line.value) + m)}) counts on all moments only. The block of its`
       + ` phase is fixed by the goalkeeper, filled in ${q(`${PRE}units.block.gap_len.${kk}`, (U.block.gap_len[kk] / FPS).toFixed(1) + NB + "s")}`
       + ` from his nearest detection.`;
   at("sw-note").innerHTML = lead + ` In this match the camera saw the back four whole at ${q("context.line.all_detected", pct(cx.line.all_detected))}`
@@ -647,23 +659,23 @@ function buildHalf() {
     + LINE_MARKS.map(y => `<circle class="mk" cx="${f(x)}" cy="${y}" r="1.3"/>`).join("") + "</g>";
   const v0 = VAR.v0, v1 = VAR.v1, m = `${NB}m`;
   at("half-host").innerHTML = `<svg class="pitch half" id="half" viewBox="${HALF_VIEW}" preserveAspectRatio="xMidYMid meet" role="img"
-      aria-label="The defending half from above with the match's mean back line and mean block, V0 and V1, to scale.">
+      aria-label="The defending half from above with the match's mean back line and mean block, on all moments and seen whole, to scale.">
     ${grass()}${pitchLines()}
     <g class="ghosts">${block(v0, "g0")}${block(v1, "g1")}${line(v0.line, "g0")}${line(v1.line, "g1")}</g>
     <g class="live">${block(v0, "live").replace('class="blk live"', 'class="blk live" id="blk-live"')}${line(0, "live", "ln-live")}</g>
     <g class="dim">
       <line x1="${f(v0.line)}" y1="-30.5" x2="${f(v1.line)}" y2="-30.5"/>
       <line x1="${f(v0.line)}" y1="-32" x2="${f(v0.line)}" y2="-29"/><line x1="${f(v1.line)}" y1="-32" x2="${f(v1.line)}" y2="-29"/>
-      <text x="${f((v0.line + v1.line) / 2)}" y="-33">${qt(`match.rows.${LI}.diff`, signed(LINE.diff) + m)} deeper</text>
+      <text x="${f((v0.line + v1.line) / 2)}" y="-33">line ${qt(`match.rows.${LI}.diff`, signed(LINE.diff) + m)} deeper</text>
       <line x1="${f(GOAL - v0.len)}" y1="30.5" x2="${f(GOAL - v1.len)}" y2="30.5"/>
       <line x1="${f(GOAL - v0.len)}" y1="29" x2="${f(GOAL - v0.len)}" y2="32"/><line x1="${f(GOAL - v1.len)}" y1="29" x2="${f(GOAL - v1.len)}" y2="32"/>
-      <text x="${f(GOAL - (v0.len + v1.len) / 2)}" y="35.5">${qt(`match.rows.${BI}.diff`, signed(BLOCK.diff) + m)}, shorter</text>
+      <text x="${f(GOAL - (v0.len + v1.len) / 2)}" y="35.5">block ${qt(`match.rows.${BI}.diff`, signed(BLOCK.diff) + m)}, shorter</text>
     </g>
     <g class="svlab">
-      <text class="t0 end" x="${f(v0.line - 1.2)}" y="-21">V0 line ${qt(`match.rows.${LI}.V0.mean`, fmt(v0.line) + m)}</text>
-      <text class="t1" x="${f(v1.line + 1.2)}" y="-21">V1 line ${qt(`match.rows.${LI}.V1.mean`, fmt(v1.line) + m)}</text>
-      <text class="t0" x="${f(GOAL - v0.len + 0.4)}" y="${f(v0.wid / 2 + 3.2)}">V0 block ${qt(`match.rows.${BI}.V0.mean`, fmt(v0.len) + m)}</text>
-      <text class="t1" x="${f(GOAL - v1.len + 1.2)}" y="${f(-v1.wid / 2 + 3.4)}">V1 block ${qt(`match.rows.${BI}.V1.mean`, fmt(v1.len) + m)}</text>
+      <text class="t0 end" x="${f(v0.line - 1.2)}" y="-21">all moments ${qt(`match.rows.${LI}.V0.mean`, fmt(v0.line) + m)}</text>
+      <text class="t1" x="${f(v1.line + 1.2)}" y="-21">seen whole ${qt(`match.rows.${LI}.V1.mean`, fmt(v1.line) + m)}</text>
+      <text class="t0" x="${f(GOAL - v0.len + 0.4)}" y="${f(v0.wid / 2 + 3.2)}">all moments ${qt(`match.rows.${BI}.V0.mean`, fmt(v0.len) + m)}</text>
+      <text class="t1" x="${f(GOAL - v1.len + 1.2)}" y="${f(-v1.wid / 2 + 3.4)}">seen whole ${qt(`match.rows.${BI}.V1.mean`, fmt(v1.len) + m)}</text>
       <text class="goalside end" x="56" y="-35">own goal</text>
     </g>
   </svg>`;
@@ -700,6 +712,8 @@ function setVariant(v) {
 sw.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => setVariant(b.dataset.v)));
 function renderSwitchText() {
   const m = `${NB}m`;
+  // the README's two definitions, one list item each
+  at("moments").innerHTML = F.readme.moments.split("\n").map(l => `<li>${md(l.replace(/^- /, ""))}</li>`).join("");
   const row = (k, r, what, units) => `<tr><td>${esc(r.words)}<span class="n">${what}</span></td>`
     + ["V0", "V1"].map(v => `<td class="${v.toLowerCase()}">${q(`match.rows.${k}.${v}.mean`, fmt(r[v].mean) + m)}<span class="n">${q(`match.rows.${k}.${v}.n`, thou(r[v].n))} ${units}</span></td>`).join("")
     + `<td>${q(`match.rows.${k}.diff`, signed(r.diff) + m)}</td></tr>`;
@@ -711,6 +725,26 @@ function renderSwitchText() {
    Block 3: the verdict. Seven dot strips (V1 minus V0 per match, both splits,
    the medians) in the README's groups, one colour per group.
    ========================================================================== */
+/* What the README adds to the verdict of line depth and block length, exploratory, on the working
+   matches: the same ball zone and set plays (its keys, findings.numbers, and the claim the build
+   holds true, findings.situation) and the teams' order. */
+const num = name => F.numbers[name].value;
+const fq = (name, text) => q(`findings.numbers.${name}.value`, text);
+const sq = (name, text) => q(`findings.situation.${name}`, text);
+function controls() {
+  const m = `${NB}m`, SI = F.situation, n = fq("situation_matches", thou(num("situation_matches")));
+  const r = name => fq(name, num(name).toFixed(2)), k = fq("rank_matches", thou(num("rank_matches")));
+  return {
+    line_height_m: `With ball zone and set plays matched (exploratory, ${n} working matches), its shift reverses and falls under`
+      + ` ${sq("line_under_m", SI.line_under_m + m)}, beyond the fill check's error in ${fq("line_within_outside", num("line_within_outside"))} of ${n};`
+      + ` across ${fq("rank_teams", fmt(num("rank_teams"), 0))} teams its order mostly holds (Spearman ${r("rank_line")}, interval ${r("rank_line_low")}`
+      + ` to ${r("rank_line_high")}; ${fq("rank_line_confirms", num("rank_line_confirms"))} of ${k} matches confirm it).`,
+    block_length_m: `With ball zone and set plays matched, it stays ${sq("block_least_m", fmt(SI.block_least_m, 0))} to`
+      + ` ${sq("block_most_m", fmt(SI.block_most_m, 0) + m)} shorter, beyond the fill check's error in ${fq("block_within_outside", num("block_within_outside"))}`
+      + ` of ${n} working matches; seen whole, it reorders the teams (Spearman ${r("rank_block")};`
+      + ` ${fq("rank_block_confirms", num("rank_block_confirms"))} of ${k} matches confirm it).`,
+  };
+}
 /** An axis label that would run past its axis is anchored to the end it runs past. */
 function fitTicks() {
   for (const axis of document.querySelectorAll(".saxis")) {
@@ -726,19 +760,19 @@ function fitTicks() {
 function renderVerdict() {
   const cl = D.strips.claim, nums = name => F.numbers[name].value, fq = (name, text) => q(`findings.numbers.${name}.value`, text);
   at("verdict-eyebrow").innerHTML = `The verdict, ${q("strips.claim.line_height_m.matches", cl.line_height_m.matches)} matches`;
-  at("verdict-lead").innerHTML = `V1 minus V0, match by match: the back four sit ${q("strips.claim.line_height_m.least", cl.line_height_m.least.toFixed(0))} to`
+  at("verdict-lead").innerHTML = `Seen whole minus all moments, match by match: the back four sit ${q("strips.claim.line_height_m.least", cl.line_height_m.least.toFixed(0))} to`
     + ` ${q("strips.claim.line_height_m.most", cl.line_height_m.most.toFixed(0))}${NB}m deeper and block length`
     + ` ${q("strips.claim.block_length_m.least", cl.block_length_m.least.toFixed(0))} to ${q("strips.claim.block_length_m.most", cl.block_length_m.most.toFixed(0))}${NB}m`
-    + ` shorter in every one of the ${q("strips.claim.block_length_m.matches", cl.block_length_m.matches)} matches of both splits.`
+    + ` shorter in every one of the ${q("strips.claim.block_length_m.matches", cl.block_length_m.matches)} matches.`
     + ` Every defender of the block was detected in ${fq("block_whole_cal", pct(nums("block_whole_cal")))} to ${fq("block_whole_held", pct(nums("block_whole_held")))} of phases,`
     + ` the back four in ${fq("line_whole_cal", pct(nums("line_whole_cal")))} and ${fq("line_whole_held", pct(nums("line_whole_held")))} of receptions (per-match medians).`;
   const first = STRIPS.line_height_m;
-  at("legend").innerHTML = `<span><i></i><span>calibration, ${q("findings.signs.line_height_m.of", first.calibration.points.length)} matches</span></span>`
-    + `<span><i class="o"></i><span>held-out, ${q("findings.signs.line_height_m.of", first["held-out"].points.length)} matches</span></span>`
+  at("legend").innerHTML = `<span><i></i><span>working, ${q("findings.signs.line_height_m.of", first.calibration.points.length)} matches</span></span>`
+    + `<span><i class="o"></i><span>held out, ${q("findings.signs.line_height_m.of", first["held-out"].points.length)} matches</span></span>`
     + `<span><i class="t"></i><span>median of the split</span></span><span>each strip has its own scale; nought is no difference</span>`;
-  const out = [];
+  const out = [], notes = controls();
   for (const g of F.verdict) {
-    const [title, colour] = GROUP[g.group];
+    const title = cap(g.table), colour = GROUP[g.group];
     out.push(`<section class="vgroup c-${colour}" data-group="${g.group}" aria-label="${esc(title)}"><h3><i class="swatch"></i>${esc(title)}</h3>`
       + `<p class="gwords">${esc(cap(g.words))}.</p>`);
     for (const m of g.metrics) {
@@ -763,12 +797,14 @@ function renderVerdict() {
         <div class="splot"><div class="zero" style="left:${px(0).toFixed(2)}%"></div>
           <div class="srow cal">${med("calibration")}${dots("calibration")}</div>
           <div class="srow held">${med("held-out")}${dots("held-out")}</div></div>
-        <div class="saxis">${ticks.join("")}</div></div>`);
+        <div class="saxis">${ticks.join("")}</div>${notes[m] ? `<p class="snote">${notes[m]}</p>` : ""}</div>`);
     }
     out.push("</section>");
   }
   at("vgrid").innerHTML = out.join("");
   at("keep").textContent = F.keep;
+  // the rest of the README's closing paragraph, which opens with the sentence above
+  at("keep-note").innerHTML = md(F.readme.means.slice(F.keep.length).trim());
   fitTicks();
   addEventListener("resize", fitTicks);
   // the dots' tips: on hover, focus and tap
@@ -822,6 +858,12 @@ function renderVerdict() {
    ========================================================================== */
 function renderDetails() {
   const R = F.readme, f = FS, a = f.area_m2, ap = f.apex, m = `${NB}m`;
+  // the README's table (its second row the Markdown rule) and the paragraphs around it, verbatim
+  const [hd, , ...rows] = R.table.split("\n").map(r => r.replace(/^\||\|$/g, "").split("|"));
+  at("verdict-body").innerHTML = `<p>${md(R.table_note)}</p><div class="tscroll"><table class="mtab rtab" id="rtab">`
+    + `<thead><tr>${hd.map(c => `<th scope="col">${md(c)}</th>`).join("")}</tr></thead><tbody>`
+    + rows.map(r => `<tr>${r.map((c, j) => (j ? `<td>${md(c)}</td>` : `<th scope="row">${md(c)}</th>`)).join("")}</tr>`).join("")
+    + `</tbody></table></div>` + [R.rule, R.situation, R.strict, R.means, R.ranking].map(p => `<p>${md(p)}</p>`).join("");
   at("fill-body").innerHTML = `<p>${md(R.fill)}</p>`;
   at("layer3-body").innerHTML = `<p>${md(R.layer3)}</p>`;
   at("frame-body").innerHTML = `<p>Of the match's ${q("frame_stats.frames", thou(f.frames))} frames, ${q("frame_stats.with_corners", thou(f.with_corners))}`
@@ -847,11 +889,11 @@ function renderDetails() {
     `One reception of one match, chosen by rule (<code>clip.json:rule</code>): match ${q("match_id", D.match_id)}, the match of the README's quick block, so a reader regenerates it in seconds; the reception with most defenders filled in (${q("key.defenders_extrapolated", D.key.defenders_extrapolated)} of ${q("n_defenders", D.n_defenders)}) and the longest gap among them (${q("key.longest_gap_len", (D.key.longest_gap_len / FPS).toFixed(1) + NB + "s")}), clearer than most, not typical.`
       + ` The second reception of the same match is chosen by its own rule (<code>camera.json:second.rule</code>, in <code>scripts/second_reception.py</code>), committed before it was looked for:`
       + ` the first, by period and frame, that passes it (a complete window with the camera's corners in every frame, one phase of play that starts inside it,`
-      + ` four units in V1), after ${q("second.earlier", thou(D.second.earlier))} that fail it. Near the ball and in view, it is not typical either.`,
+      + ` four units seen whole), after ${q("second.earlier", thou(D.second.earlier))} that fail it. Near the ball and in view, it is not typical either.`,
     "Tracked: each player's and the ball's (x, y), <code>is_detected</code> and <code>gap_len</code>, and the frame's four corners. Drawn: nothing the data do not give; the camera's place and height are not in them.",
     `The frame's far edge is cut by the provider at y = ${q("frame_stats.far_cut_y_m", f.far_cut_y_m.toFixed(1) + m)} in ${q("frame_stats.far_cut_share", pct(f.far_cut_share))} of the frames with corners: the polygon is not the whole image.`,
     `No corners in ${q("frame_stats.without_corners", thou(f.without_corners))} frames: no player listed, or the camera off the game; of the clip's ${q("n_frames", D.n_frames)} frames, ${q("frame_stats.clip.without_corners", f.clip.without_corners)} lack them.`,
-    `V1 is a declared selection: what was near the ball and in view. The match's numbers are means over ${q(`match.rows.${LI}.V0.n`, thou(LINE.V0.n))} receptions and ${q(`match.rows.${BI}.V0.n`, thou(BLOCK.V0.n))} phases; each reception drawn is one case, and the page does not say where it ranks.`,
+    `Seen whole is a declared selection: what was near the ball and in view. The match's numbers are means over ${q(`match.rows.${LI}.V0.n`, thou(LINE.V0.n))} receptions and ${q(`match.rows.${BI}.V0.n`, thou(BLOCK.V0.n))} phases; each reception drawn is one case, and the page does not say where it ranks.`,
     `The goalkeeper is a proxy (<code>ac2fb.reliability.visibility.goalkeepers</code>: the deepest mean position of a team in a period): player ${q("units.block.phase.keeper_id", D.units.block.phase.keeper_id)} for the defending team of the video's reception, player`
       + ` ${q("second.units.block.phase.keeper_id", D.second.units.block.phase.keeper_id)} for that of the second. The video's receiver is that proxy for his own team; the page does not call him a goalkeeper.`,
     "The page measures nothing the repository does not print: <code>camera.json</code> lists every number and position drawn, and <code>scripts/camera_page.py --check</code> recomputes it from the data. The players of both units are read by the frozen code of layer 2 at their frames.",
@@ -869,26 +911,29 @@ function renderDetails() {
     }).join("")).join("");
     return `<tr><th scope="row">${esc(wordsOf(m))}${unit ? ` (${unit})` : ""}</th>${cells}</tr>`;
   }).join("");
-  at("matches-body").innerHTML = `<div class="tscroll"><table class="mtab" id="mtab"><caption>V1 minus V0 per match. Calibration first, then the held-out (shaded). <code>reports/figures/fig1_layer2.json</code>, panel c.</caption>`
+  at("matches-body").innerHTML = `<div class="tscroll"><table class="mtab" id="mtab"><caption>Seen whole minus all moments per match. The working matches first, then the held-out ones (shaded). <code>reports/figures/fig1_layer2.json</code>, panel c.</caption>`
     + `<thead><tr><th>metric</th>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
 }
 
 /* ------------------------------------------------------------------ the header and the static text */
 function renderStatic() {
-  const nums = name => F.numbers[name].value, fq = (name, text) => q(`findings.numbers.${name}.value`, text);
   at("eyebrow").innerHTML = `A reliability tag for defensive metrics · match ${q("match_id", D.match_id)}`;
-  const cl = D.strips.claim;
-  at("thesis").innerHTML = `Broadcast tracking shows about half the player-frames and the provider fills in the rest.`
-    + ` In these ${q("strips.claim.line_height_m.matches", cl.line_height_m.matches)} A-League matches of SkillCorner's open data the camera saw`
-    + ` ${fq("seen_cal", pct(nums("seen_cal")))} of them (per-match median, calibration) and ${fq("seen_held", pct(nums("seen_held")))} (held-out);`
-    + ` in this match, ${q("context.player_detected", pct(D.context.player_detected))}.`;
-  // the finding on the twenty matches and the recommendation, the README's, on the first screen:
-  // the verdict's parenthesis is what to report for block length and area
-  const report = (F.verdict.find(g => g.group === "chosen").words.match(/\(([^)]+)\)/) || [])[1];
-  at("finding").innerHTML = `In all ${q("strips.claim.block_length_m.matches", cl.block_length_m.matches)} matches, what the camera saw whole puts the back four`
-    + ` ${q("strips.claim.line_height_m.least", cl.line_height_m.least.toFixed(0))} to ${q("strips.claim.line_height_m.most", cl.line_height_m.most.toFixed(0))}${NB}m deeper`
-    + ` and the block ${q("strips.claim.block_length_m.least", cl.block_length_m.least.toFixed(0))} to ${q("strips.claim.block_length_m.most", cl.block_length_m.most.toFixed(0))}${NB}m shorter:`
-    + ` a different sample, not an error. ${esc(F.keep)}${report ? ` For block length and area, ${esc(report)}.` : ""}`;
+  const cl = D.strips.claim, SI = F.situation, m = `${NB}m`;
+  // the first screen: the README's opening, its headline first and its recommendation last, then
+  // the finding on the twenty matches with what the README adds to it, in its words
+  at("intro").innerHTML = md(F.readme.intro);
+  const n = fq("situation_matches", thou(num("situation_matches"))), r = name => fq(name, num(name).toFixed(2));
+  at("finding").innerHTML = `Seen whole, the back four sit ${q("strips.claim.line_height_m.least", cl.line_height_m.least.toFixed(0))} to`
+    + ` ${q("strips.claim.line_height_m.most", cl.line_height_m.most.toFixed(0))}${m} deeper than on all moments and the block is`
+    + ` ${q("strips.claim.block_length_m.least", cl.block_length_m.least.toFixed(0))} to ${q("strips.claim.block_length_m.most", cl.block_length_m.most.toFixed(0))}${m}`
+    + ` shorter, in all ${q("strips.claim.block_length_m.matches", cl.block_length_m.matches)} matches. With ball zone and set plays matched (exploratory,`
+    + ` ${n} working matches), line depth's shift reverses and falls under ${sq("line_under_m", SI.line_under_m + m)}, beyond the fill check's error in`
+    + ` ${fq("line_within_outside", num("line_within_outside"))} of ${n}; block length stays ${sq("block_least_m", fmt(SI.block_least_m, 0))} to`
+    + ` ${sq("block_most_m", fmt(SI.block_most_m, 0) + m)} shorter, beyond it in ${fq("block_within_outside", num("block_within_outside"))} of ${n}.`
+    + ` To compare teams, line depth mostly keeps its order (Spearman ${r("rank_line")}); seen whole, block length reorders them (Spearman ${r("rank_block")}).`;
+  at("thesis").innerHTML = `In these ${q("strips.claim.line_height_m.matches", cl.line_height_m.matches)} A-League matches of SkillCorner's open data`
+    + ` the camera saw ${fq("seen_cal", pct(num("seen_cal")))} of the player positions in the working matches and ${fq("seen_held", pct(num("seen_held")))}`
+    + ` in the held-out ones (per-match medians); in this match, ${q("context.player_detected", pct(D.context.player_detected))}.`;
   at("repo").textContent = "github.com/javiersr1996/what-the-camera-saw";
 }
 

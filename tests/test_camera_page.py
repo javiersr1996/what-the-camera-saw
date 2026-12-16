@@ -307,7 +307,18 @@ def _mutated(doc: dict[str, Any], path: str, change: Any) -> dict[str, Any]:
         ("findings.readme.fill", lambda v: v + " And more.", "findings.readme.fill is"),
         ("findings.readme.quick", lambda v: v.replace("uv sync", "uv pip"), "readme.quick is"),
         ("findings.keep", lambda v: "Keep the fill.", "findings.keep is"),
-        ("findings.verdict.0.words", lambda v: v.split(" (")[0], "findings.verdict is"),
+        ("findings.verdict.0.words", lambda v: v + " too", "findings.verdict is"),
+        ("findings.verdict.1.table", lambda v: "holds up", "findings.verdict is"),
+        ("findings.situation.line_under_m", lambda v: v + 1, "findings.situation.line_under_m is"),
+        ("findings.situation.block_most_m", lambda v: v + 1, "findings.situation.block_most_m is"),
+        (
+            "findings.numbers.rank_line.value",
+            lambda v: 0.95,
+            "findings.numbers.rank_line.value is",
+        ),
+        ("findings.readme.ranking", lambda v: v.replace("mostly ", ""), "readme.ranking is"),
+        ("findings.readme.intro", lambda v: v.replace("block length", "line"), "readme.intro is"),
+        ("findings.readme.table", lambda v: v.replace("|6 m|", "|5 m|"), "readme.table is"),
         ("sources.layer2\\.json", None, None),
     ],
 )
@@ -436,6 +447,83 @@ def test_a_findings_number_moved_in_its_artifact_is_named(committed: Any) -> Non
     assert any(p.startswith("camera.json: findings.numbers.effect_sd.value is") for p in problems)
 
 
+@pytest.mark.parametrize(
+    ("report", "path", "value", "named"),
+    [
+        (
+            "situation.json",
+            "metrics.line_height_m.summary.outside_fill_error",
+            5,
+            "findings.numbers.line_within_outside.value is",
+        ),
+        (  # the summary moved, not its matches: the claim names it before the number
+            "situation.json",
+            "metrics.block_length_m.summary.within_min",
+            -9.6,
+            "block length's least and most are not its matches'",
+        ),
+        ("ranking.json", "metrics.line_height_m.summary.spearman", 0.85, "rank_line.value is"),
+        ("ranking.json", "metrics.block_length_m.summary.v1_confirms_v0", 3, "rank_block_confirms"),
+    ],
+)
+def test_a_situation_or_ranking_number_moved_in_its_artifact_is_named(
+    committed: Any, report: str, path: str, value: Any, named: str
+) -> None:
+    # the README's key reads the moved artifact; the committed sidecar still holds the old number
+    doc, reports = committed
+    moved = _mutated(json.loads(reports[report]), path, lambda v: value)
+    problems = cp.cross_check(doc, {**reports, report: json.dumps(moved).encode()})
+    assert any(named in p for p in problems), problems
+    assert any(f"the hash of {report}" in p for p in problems)
+
+
+def _situation(reports: dict[str, bytes], metric: str, change: Any) -> dict[str, bytes]:
+    """The reports with one match of a metric of situation.json changed in place."""
+    doc = json.loads(reports["situation.json"])
+    match = next(iter(doc["metrics"][metric]["matches"].values()))
+    change(match)
+    return {**reports, "situation.json": json.dumps(doc).encode()}
+
+
+@pytest.mark.parametrize(
+    ("metric", "change", "named"),
+    [
+        ("line_height_m", lambda m: m.update(within=0.4), "'reverses' would be false"),
+        ("line_height_m", lambda m: m.update(gap=-3.0), "'reverses' would be false"),
+        ("line_height_m", lambda m: m.update(within=-2.4), "does not say 'falls under 3 m'"),
+        ("block_length_m", lambda m: m.update(within=1.5), "'stays shorter' would be false"),
+        ("block_length_m", lambda m: m.update(within=-12.0), "least and most are not its"),
+    ],
+)
+def test_findings_refuse_a_situation_the_readme_words_would_misstate(
+    committed: Any, metric: str, change: Any, named: str
+) -> None:
+    # one match of the same ball zone against what the page and the README say of it
+    _, reports = committed
+    bad = _situation(reports, metric, change)
+    with pytest.raises(SystemExit, match=named):
+        cp.findings(bad, cp.strips(bad), cp.readme_keys(), cp.readme_text())
+
+
+def test_a_readme_sentence_altered_on_disk_is_named(
+    committed: Any, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # the README is the page's source: a sentence it quotes, changed there, no longer matches
+    doc, reports = committed
+    altered = tmp_path / "README.md"
+    text = cp.readme_text()
+    for was, now in (
+        ("its order mostly holds", "its order holds"),
+        ("line depth's shift reverses", "line depth's shift flips"),
+        ("not your team.**", "not your players.**"),
+    ):
+        assert text.count(was) == 1
+        altered.write_text(text.replace(was, now), encoding="utf-8", newline="\n")
+        monkeypatch.setattr(cp, "README", altered)
+        problems = cp.cross_check(doc, reports)
+        assert any(p.startswith("camera.json: findings.readme.") for p in problems), problems
+
+
 def test_findings_refuse_a_key_the_readme_does_not_cite(committed: Any) -> None:
     _, reports = committed
     strip = cp.strips(reports)
@@ -452,7 +540,20 @@ def test_findings_quote_the_readme_verbatim(committed: Any) -> None:
     _, reports = committed
     found = cp.findings(reports, cp.strips(reports), cp.readme_keys(), cp.readme_text())
     quotes = found["readme"]
-    assert set(quotes) == {"fill", "layer3", "quick_lead", "use_lead", "quick", "use"}
+    assert set(quotes) == {
+        *("intro", "moments", "fill", "table_note", "rule", "situation", "strict", "layer3"),
+        *("means", "ranking", "quick_lead", "use_lead", "quick", "use", "table"),
+    }
+    assert quotes["intro"].startswith(
+        "**If you keep only what the camera saw, your block length describes the camera, not "
+        "your team.**"
+    )
+    assert quotes["intro"].endswith("Keep the fill-in; report the tag.")
+    assert quotes["moments"].count("\n- **") == 1 and quotes["means"].startswith(cp.KEEP)
+    rows = quotes["table"].split("\n")
+    assert rows[0].startswith("|Metric|") and len(rows) == 2 + len(cp.METRICS)
+    assert "line depth's shift reverses and falls under 2 m" in quotes["situation"]
+    assert quotes["ranking"].startswith("To compare teams") and "mostly holds" in quotes["ranking"]
     assert quotes["fill"].startswith("**First, the fill-in can misplace a hidden player.**")
     assert quotes["layer3"].startswith("I asked one tactical question")
     assert quotes["quick"].startswith("git clone") and "uv run ftbase ingest" in quotes["quick"]
@@ -469,6 +570,15 @@ def test_findings_quote_the_readme_verbatim(committed: Any) -> None:
         ("<!-- clean-clone:quick:end -->", "no fenced code"),
         ("## Use it on your data", "no fenced code"),
         ("Keep the fill-in; never report only what was seen.", "README.md does not say"),
+        ("Keep the fill-in; report the tag.", "README.md does not say"),
+        ("**If you keep only what the camera saw, your block length", "paragraphs start with"),
+        ("- **All moments**:", "paragraphs start with"),
+        ("With ball zone and set plays matched", "paragraphs start with"),
+        ("To compare teams", "paragraphs start with"),
+        ("Stricter filters", "paragraphs start with"),
+        ("The table covers the", "paragraphs start with"),
+        ("|Metric|", "no table whose first row"),
+        ("falls under 2 m", "does not say 'falls under 2 m'"),
     ],
 )
 def test_findings_refuse_a_readme_without_what_the_page_quotes(
@@ -606,6 +716,9 @@ def test_the_committed_page_passes_every_static_rule(page: Any) -> None:
         ("context.player_detected", lambda v: v + 0.01, "context.player_detected is"),
         ("findings.readme.layer3", lambda v: v.replace("-0.19", "-0.29"), "readme.layer3 is"),
         ("findings.keep", lambda v: v.replace("never", "do not"), "findings.keep is"),
+        ("findings.situation.block_least_m", lambda v: 3.0, "findings.situation.block_least_m"),
+        ("findings.numbers.rank_block.value", lambda v: 0.5, "findings.numbers.rank_block.value"),
+        ("findings.readme.situation", lambda v: v.replace("in 4", "in 3"), "readme.situation is"),
     ],
 )
 def test_the_static_check_holds_the_sidecar_to_the_versioned_reports(
@@ -663,6 +776,12 @@ def test_a_byte_of_the_page_is_named(page: Any) -> None:
         ("<p>the camera saw 58 percent</p>", "HTML types '58'"),
         ("<p>the Cup's A-League 2024/25 matches</p>", "HTML types '2024/25'"),
         ("<p>drawn in 3D</p>", "HTML types '3D'"),
+        ("<p>V0 every moment</p>", "HTML names the variant 'V0'"),
+        ('<button aria-label="the V1 variant"></button>', "HTML names the variant 'V1'"),
+        ("<!-- the V1 column -->", "HTML names the variant 'V1'"),
+        ('<script>at("x").textContent = "in V1 only";</script>', "script names the variant 'V1'"),
+        ("<script>el.innerHTML = `${n} V0 readings`;</script>", "script names the variant 'V0'"),
+        ("<script>const t = `V1 minus V0`;</script>", "script names the variant 'V0'"),
     ],
 )
 def test_the_template_may_not_type_a_number(page: Any, typed: str, found: str) -> None:
@@ -671,6 +790,17 @@ def test_the_template_may_not_type_a_number(page: Any, typed: str, found: str) -
     bad = template.replace("</main>", typed + "</main>")
     problems = cp.template_rules(bad)
     assert any(found in p for p in problems), problems
+
+
+def test_the_variants_keys_and_comments_are_not_words_a_reader_meets(page: Any) -> None:
+    # V0 and V1 stay the sidecar's keys and the script's code; its comments are not shown
+    template = page[2]
+    assert "V1" in template and cp.template_rules(template) == []
+    allowed = (
+        '<script>const w = ROWS[0].V1.n, v = ["V0", "V1"], p = `rows.${k}.V0.mean`;\n'
+        "// the V1 readings\n/* V0 every moment */</script>"
+    )
+    assert cp.template_rules(template.replace("</main>", allowed + "</main>")) == []
 
 
 @pytest.mark.parametrize(
