@@ -26,9 +26,13 @@ at 12 px, text at 4.5:1, the marks that carry meaning at 3:1, no two pieces of w
 overlapping, every control 44 px, the two blocks side by side or stacked as the width says,
 every <details> opening, no SVG text past its viewBox, the README's table inside its box, the
 big count's box steady, and the opening's animation beside the text from 1024 px and left out
-below, never over the text, its camera glyph off the pitch. The animation plays, pauses and
-plays on from its button by mouse and keyboard, stops offscreen, ends frozen at the reception
-and replays; under reduced motion it never moves.
+below, its drawing, button and glyph over none of the text, the whole pitch inside it. The
+animation plays, pauses and plays on from its button by mouse and keyboard, stops offscreen,
+ends frozen at the reception drawn as the payload has it, and replays, moving after its hold;
+its camera glyph stands at the x where the frame's side edges meet at the reception, below the
+pitch, and turns to the frame; its button keeps one width and a name that holds its word;
+under reduced motion, at load or switched on mid-clip, it stands at the reception. ``--only``
+runs some groups alone (for a planted copy).
 
 Copied, with a declaration, from the author's basketball entry
 (github.com/javiersr1996/nobody-helps-the-helper, ``scripts/drive_wind_page.py``, MIT): ``Report``
@@ -152,9 +156,27 @@ CLIPPED_JS = """() => [...document.querySelectorAll('svg')].flatMap(svg => { con
 # The opening: the text column's box, the animation's figure and drawing, the glyph and the
 # pitch's grass, each as a box in page pixels, and whether the drawing is shown.
 HERO_JS = """() => { const r = e => { const q = e.getBoundingClientRect(); return {l: q.left, t: q.top, r: q.right, b: q.bottom}; };
-  const svg = document.getElementById('hero-svg');
-  return {text: r(document.getElementById('head-text')), hero: r(document.getElementById('hero')), shown: __vis(svg),
-          svg: r(svg), cam: r(document.getElementById('hero-cam')), grass: r(svg.querySelector('.grass'))}; }"""
+  const svg = document.getElementById('hero-svg'), vb = svg.viewBox.baseVal, pl = svg.querySelector('.pl').getBBox();
+  return {text: [...document.querySelectorAll('#head-text > *')].map(r), shown: __vis(svg),
+          anim: [svg, document.getElementById('hero-btn'), document.getElementById('hero-cam')].map(r),
+          cam: r(document.getElementById('hero-cam')), grass: r(svg.querySelector('.grass')),
+          lines: [pl.x - vb.x, vb.x + vb.width - pl.x - pl.width, pl.y - vb.y, vb.y + vb.height - pl.y - pl.height]}; }"""
+
+# The opening's animation as drawn: every circle's centre, seen and shown, the glyph's transform
+# as written and its box against the grass's, the button's word and name, block 1's Play's name.
+DRAWN_JS = """() => { const s = document.getElementById('hero-svg'), b = document.getElementById('hero-btn');
+  const c = e => [+e.getAttribute('cx'), +e.getAttribute('cy'), e.classList.contains('seen'), e.style.display !== 'none'];
+  const cam = document.getElementById('hero-cam');
+  return {riv: [...s.querySelectorAll('.riv')].map(c), mates: [...s.querySelectorAll('.mate')].map(c), me: c(s.querySelector('.me')),
+          ball: c(s.querySelector('.ball')), transform: cam.getAttribute('transform'),
+          below: cam.getBoundingClientRect().top - s.querySelector('.grass').getBoundingClientRect().bottom,
+          word: b.textContent.trim(), name: b.getAttribute('aria-label'),
+          play: document.getElementById('play').getAttribute('aria-label') || document.getElementById('play').textContent.trim()}; }"""
+
+# The hero button's width, the caption's height and block 1's top, with the button's word.
+LABEL_JS = """() => [document.getElementById('hero-btn').getBoundingClientRect().width,
+  document.getElementById('thesis').getBoundingClientRect().height, document.getElementById('hook').getBoundingClientRect().top,
+  document.getElementById('hero-btn').textContent.trim()]"""
 
 # The big count: its number's box and the left edge of the words beside it.
 COUNT_JS = """() => [document.getElementById('count-n').getBoundingClientRect().width, document.querySelector('.count .what').getBoundingClientRect().left]"""
@@ -1095,21 +1117,25 @@ def check_layout(D: Data, browser, target: str, size: tuple[int, int], shots: Pa
         f"(width, left of the words) per reception: {count}",
     )
     hero = pg.evaluate(HERO_JS)
-    apart = (
-        hero["text"]["r"] <= hero["hero"]["l"] + 0.5 or hero["text"]["b"] <= hero["hero"]["t"] + 0.5
-    )
+    crossed = [
+        (i, j)
+        for i, a in enumerate(hero["anim"])
+        for j, b in enumerate(hero["text"])
+        if min(a["r"], b["r"]) - max(a["l"], b["l"]) > 0.5
+        and min(a["b"], b["b"]) - max(a["t"], b["t"]) > 0.5
+    ]
     R.check(
         f"{vp(w, h)}: the opening's animation {'beside the text column' if w >= SIDE_BY_SIDE_FROM else 'left out'} "
-        f"({'from' if w >= SIDE_BY_SIDE_FROM else 'under'} {SIDE_BY_SIDE_FROM} px), never over it; its camera glyph outside the pitch",
-        apart
+        f"({'from' if w >= SIDE_BY_SIDE_FROM else 'under'} {SIDE_BY_SIDE_FROM} px): its drawing, button and glyph cross none of the text column's boxes;"
+        " its glyph below the pitch; the whole pitch inside its drawing",
+        not crossed
         and hero["shown"] == (w >= SIDE_BY_SIDE_FROM)
-        and (not hero["shown"] or hero["cam"]["t"] >= hero["grass"]["b"] - 0.5),
-        json.dumps(
-            {
-                k: (v if isinstance(v, bool) else {kk: round(vv) for kk, vv in v.items()})
-                for k, v in hero.items()
-            }
+        and (
+            not hero["shown"]
+            or (hero["cam"]["t"] >= hero["grass"]["b"] - 0.5 and min(hero["lines"]) >= 0)
         ),
+        f"crossed (animation box, text box) {crossed}; shown {hero['shown']}; glyph top {hero['cam']['t']:.0f} vs grass bottom {hero['grass']['b']:.0f};"
+        f" pitch lines' margins in the viewBox (left, right, top, bottom) {[round(v, 2) for v in hero['lines']]}",
     )
     table = pg.evaluate(TABLE_JS)
     R.check(
@@ -1170,43 +1196,86 @@ def check_reduced_motion(D: Data, browser, target: str) -> None:
     ctx.close()
 
 
+def drawn_at_reception(D: Data, got: dict) -> list[str]:
+    """Where the opening's drawing, frozen, differs from the payload at the reception: each
+    defender's, teammate's, the receiver's and the ball's centre, seen or filled in, and the count
+    of discs and rings against the sidecar's key."""
+    k, bad = D.key, []
+    for name, xy, seen, drawn in (
+        ("rivals", D.rivals[k], D.seen[k], got["riv"]),
+        ("mates", D.mates[k], D.mates_seen[k], got["mates"]),
+        ("me", [D.me[k]], [D.play["entities"]["me"]["detected"][k]], [got["me"]]),
+        ("ball", [D.ball[k]], [True], [got["ball"]]),
+    ):
+        for j, (p, s, g) in enumerate(zip(xy, seen, drawn, strict=True)):
+            if p is None or p[0] is None:
+                if g[3]:
+                    bad.append((name, j, "shown"))
+            elif not (
+                close(g[0], p[0], 0.006) and close(g[1], p[1], 0.006) and g[2] == bool(s) and g[3]
+            ):
+                bad.append((name, j, g, p, s))
+    discs = sum(1 for g in got["riv"] if g[2])
+    key = D.play["key"]
+    if (discs, len(got["riv"]) - discs) != (key["defenders_seen"], key["defenders_extrapolated"]):
+        bad.append(("count", discs, len(got["riv"]) - discs))
+    return bad
+
+
+def glyph_of(got: dict) -> tuple[float, float, float]:
+    """The glyph's place and turn as its transform writes them."""
+    m = re.match(r"translate\(([-\d.]+) ([-\d.]+)\) rotate\(([-\d.]+)\)", got["transform"] or "")
+    return (float(m.group(1)), float(m.group(2)), float(m.group(3))) if m else (math.nan,) * 3
+
+
 @guarded
 def check_hero(D: Data, browser, target: str) -> None:
     """The opening's animation at 1440 px: it plays the clip; its button pauses it (the frame
     holds) and plays it on, by mouse and by Enter; it stops offscreen and starts again on screen;
-    it ends frozen at the reception, and its button, by Space, replays it."""
+    it ends frozen at the reception, drawn as the payload has it there, and its button, by Space,
+    replays it, moving after the hold. Its camera glyph stands at the x where the frame's side
+    edges meet at the reception, below the pitch, and turns to the frame's near edge. The
+    button's name holds its word and is not block 1's Play's."""
     ctx, pg = open_page(browser, target)
     hero = lambda: pg.evaluate("camera.hero()")  # noqa: E731
+    drawn = lambda: pg.evaluate(DRAWN_JS)  # noqa: E731
+    samples = []
     pg.wait_for_timeout(1500)
     a = hero()
+    samples.append(drawn())
     pg.click("#hero-btn")
     b = hero()
     pg.wait_for_timeout(500)
-    c, paused = hero(), pg.text_content("#hero-btn").strip()
+    c, paused = hero(), drawn()
     pg.focus("#hero-btn")
     pg.keyboard.press("Enter")
     pg.wait_for_timeout(500)
     d = hero()
+    samples.append(drawn())
     pg.evaluate("window.scrollTo(0, document.body.scrollHeight)")
     pg.wait_for_timeout(300)
     off = hero()
     pg.evaluate("window.scrollTo(0, 0)")
     pg.wait_for_timeout(300)
     on = hero()
+    pg.wait_for_function("camera.hero().t > 80", timeout=30000)
+    samples.append(drawn())
     pg.wait_for_function("camera.hero().done", timeout=30000)
     e = hero()
     pg.wait_for_timeout(400)
-    f, done = hero(), pg.text_content("#hero-btn").strip()
+    f, end = hero(), drawn()
+    samples.append(end)
     pg.focus("#hero-btn")
     pg.keyboard.press("Space")
-    pg.wait_for_timeout(200)
-    g = hero()
+    pg.wait_for_timeout(1500)
+    g1 = hero()
+    pg.wait_for_timeout(300)
+    g2, replaying = hero(), drawn()
     ok = (
         a["playing"]
         and a["t"] > 0
         and not b["playing"]
         and c["t"] == b["t"]
-        and paused == "Play"
         and d["playing"]
         and d["t"] > c["t"]
         and not off["playing"]
@@ -1214,14 +1283,13 @@ def check_hero(D: Data, browser, target: str) -> None:
         and e["done"]
         and not e["playing"]
         and e["t"] == e["key"] == D.key == f["t"]
-        and done == "Replay"
-        and g["playing"]
-        and not g["done"]
-        and g["t"] < D.key
+        and g1["playing"]
+        and g1["phase"] == "play"
+        and 0 < g1["t"] < g2["t"]
     )
     R.check(
         "hero: the opening's animation plays; its button pauses it (the frame holds) and plays it on, by click and Enter;"
-        " it stops offscreen and starts again on screen; it ends frozen at the reception and Space on its button replays it",
+        " it stops offscreen and starts again on screen; it ends frozen at the reception and Space on its button replays it, moving after the hold",
         ok,
         json.dumps(
             {
@@ -1231,10 +1299,103 @@ def check_hero(D: Data, browser, target: str) -> None:
                 "offscreen": off,
                 "back": on,
                 "end": f,
-                "replay": g,
-                "labels": [paused, done],
+                "replay": [g1, g2],
             }
         ),
+    )
+    bad = drawn_at_reception(D, end)
+    R.check(
+        "hero: frozen, it draws the payload at the reception (every defender, teammate, the receiver and the ball at their place,"
+        " seen or filled in), as many green discs and orange rings as the sidecar's key",
+        not bad,
+        f"{sum(1 for g in end['riv'] if g[2])} discs, {sum(1 for g in end['riv'] if not g[2])} rings; wrong {bad[:3]}",
+    )
+    apex = D.play["camera"]["apex"][D.key]
+    corners = D.corners[D.key]
+    glyphs = [glyph_of(s) for s in samples]
+    x, y = glyphs[-1][0], glyphs[-1][1]
+    mid = ((corners[0][0] + corners[1][0]) / 2, (corners[0][1] + corners[1][1]) / 2)
+    want = math.degrees(math.atan2(mid[1] - y, mid[0] - x)) + 90
+    turns = [t for _, _, t in glyphs]
+    R.check(
+        "hero: the camera glyph stands still at the x where the frame's side edges meet at the reception (camera.apex, block 1's dashed lines),"
+        " below the pitch through the clip, and pans: its turn changes as the frame moves and aims at the near edge's middle when frozen",
+        all(close(gx, apex[0], 0.006) and close(gy, y, 1e-9) for gx, gy, _ in glyphs)
+        and max(turns) - min(turns) > 10
+        and close(turns[-1], want, 0.05)
+        and all(s["below"] >= -0.5 for s in samples),
+        f"(x, y, turn) {glyphs}; apex x {apex[0]}; turn wanted when frozen {want:.2f}; below the grass by {[round(s['below'], 1) for s in samples]} px",
+    )
+    states = [paused, end, replaying]
+    R.check(
+        "hero: the button's accessible name holds its visible word (Play, Replay, Pause) and names the opening's animation, unlike block 1's Play",
+        [s["word"] for s in states] == ["Play", "Replay", "Pause"]
+        and all(s["name"] == f"{s['word']} the opening's animation" for s in states)
+        and all(s["name"] != s["play"] for s in states),
+        json.dumps([[s["word"], s["name"], s["play"]] for s in states]),
+    )
+    ctx.close()
+
+
+@guarded
+def check_hero_widths(browser, target: str) -> None:
+    """At 1024, 1157 and 1440 px: the hero button keeps one width, the caption beside it one
+    height and block 1 one place, whether the button says Pause, Play or Replay."""
+    got = {}
+    for w, h in ((1024, 768), (1157, 900), (1440, 900)):
+        ctx, pg = open_page(browser, target, width=w, height=h)
+        states = [pg.evaluate(LABEL_JS)]
+        pg.click("#hero-btn")
+        states.append(pg.evaluate(LABEL_JS))
+        pg.emulate_media(reduced_motion="reduce")
+        pg.wait_for_timeout(150)
+        states.append(pg.evaluate(LABEL_JS))
+        got[w] = states
+        ctx.close()
+    R.check(
+        "hero: the button's width, the caption's height and block 1's top stay the same through Pause, Play and Replay (1024, 1157 and 1440 px)",
+        all(
+            [s[3] for s in states] == ["Pause", "Play", "Replay"]
+            and all(len({round(s[i], 1) for s in states}) == 1 for i in range(3))
+            for states in got.values()
+        ),
+        json.dumps(
+            {
+                w: [[round(v, 1) if isinstance(v, float) else v for v in s] for s in states]
+                for w, states in got.items()
+            }
+        ),
+    )
+
+
+@guarded
+def check_hero_motion_change(D: Data, browser, target: str) -> None:
+    """Reduced motion switched on mid-clip freezes the opening's animation at the reception, drawn
+    as the payload has it; switched off again, it stays frozen until the reader replays it."""
+    ctx, pg = open_page(browser, target)
+    pg.wait_for_timeout(1500)
+    a = pg.evaluate("camera.hero()")
+    pg.emulate_media(reduced_motion="reduce")
+    pg.wait_for_timeout(150)
+    b = pg.evaluate("camera.hero()")
+    pg.wait_for_timeout(600)
+    c, frozen = pg.evaluate("camera.hero()"), pg.evaluate(DRAWN_JS)
+    pg.emulate_media(reduced_motion="no-preference")
+    pg.wait_for_timeout(600)
+    e = pg.evaluate("camera.hero()")
+    bad = drawn_at_reception(D, frozen)
+    R.check(
+        "hero: reduced motion switched on mid-clip freezes the animation at the reception (drawn as the payload has it); switched off, it waits for Replay",
+        a["playing"]
+        and 0 < a["t"]
+        and b["done"]
+        and not b["playing"]
+        and b["t"] == c["t"] == D.key
+        and frozen["word"] == "Replay"
+        and not bad
+        and e["done"]
+        and not e["playing"],
+        json.dumps({"before": a, "switched": b, "later": c, "off_again": e, "wrong": bad[:2]}),
     )
     ctx.close()
 
@@ -1256,7 +1417,13 @@ def main(argv: list[str]) -> int:
     parser.add_argument("target", nargs="?", default=str(DEFAULT_PAGE))
     parser.add_argument("--shots", type=Path, default=ROOT / "build" / "camera")
     parser.add_argument("--sizes", default=None, help="viewports to run, e.g. 1440x900,390x844")
+    parser.add_argument(
+        "--only",
+        default=None,
+        help="run only these groups (reduced_motion, hero, hero_widths, hero_motion, layout), e.g. for a planted copy",
+    )
     args = parser.parse_args(argv[1:])
+    only = set(args.only.split(",")) if args.only else None
     target = (
         args.target
         if re.match(r"^https?://", args.target)
@@ -1268,19 +1435,26 @@ def main(argv: list[str]) -> int:
     t0 = time.time()
     with sync_playwright() as p:
         browser = p.chromium.launch()
-        check_load(D, browser, target)
-        for P in (D, D2):
-            check_scene(P, browser, target)
-            check_play(P, browser, target)
-            check_tap(P, browser, target)
-        check_pick(D, browser, target)
-        check_dot_tap(D, browser, target)
-        check_switch(D, browser, target)
-        check_numbers(D, browser, target)
-        check_terms(D, browser, target)
-        check_reduced_motion(D, browser, target)
-        check_hero(D, browser, target)
-        for size in sizes:
+        if only is None:
+            check_load(D, browser, target)
+            for P in (D, D2):
+                check_scene(P, browser, target)
+                check_play(P, browser, target)
+                check_tap(P, browser, target)
+            check_pick(D, browser, target)
+            check_dot_tap(D, browser, target)
+            check_switch(D, browser, target)
+            check_numbers(D, browser, target)
+            check_terms(D, browser, target)
+        for name, run in (
+            ("reduced_motion", lambda: check_reduced_motion(D, browser, target)),
+            ("hero", lambda: check_hero(D, browser, target)),
+            ("hero_widths", lambda: check_hero_widths(browser, target)),
+            ("hero_motion", lambda: check_hero_motion_change(D, browser, target)),
+        ):
+            if only is None or name in only:
+                run()
+        for size in sizes if only is None or "layout" in only else []:
             check_layout(D, browser, target, size, args.shots)
         browser.close()
     n_fail = sum(1 for r in R.rows if not r[0])
