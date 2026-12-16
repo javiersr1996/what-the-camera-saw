@@ -8,7 +8,9 @@
 
 The page is read top to bottom: the README's opening, its headline first and its recommendation
 last, and the finding on the twenty matches with what the README adds to it (the same ball zone
-and set plays, the teams' order); the reception of the video (``reports/clip/clip.json``: the one
+and set plays, the teams' order), beside them from 1024 px the same clip animated small over the
+whole pitch (the template draws it from the payload, as it draws everything); the reception of
+the video (``reports/clip/clip.json``: the one
 ``ac2fb.clip.choose`` picks by its frozen rule) drawn from above over the clip's frames, the
 camera's measured frame the only lit area of the pitch and the defenders filled in as rings, and
 a pick between it, which counts for V0 only, and a second reception of the same match drawn the

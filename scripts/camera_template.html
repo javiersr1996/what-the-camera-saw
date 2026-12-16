@@ -60,6 +60,32 @@ button{font:inherit;color:inherit}
 .intro strong{display:block;font-family:var(--display);font-weight:700;font-size:clamp(22px,3.2vw,32px);line-height:1.15;color:var(--ink);margin-bottom:8px;text-wrap:balance}
 .finding{color:var(--ink-2)}
 .lead.finding{font-size:clamp(17px,1.8vw,19px);line-height:1.5}
+.head-text{display:grid;gap:10px;min-width:0;align-content:start}
+/* the opening's animation sits beside the text from 1024 px; below that it is left out (block 1
+   draws the same clip a screen further down) and the figure keeps only its caption */
+.hero{margin:0;display:grid;gap:10px 14px;min-width:0;align-content:start;align-items:start}
+.hero-svg,.hero-btn{display:none}
+@media(min-width:1024px){
+  .head{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);column-gap:40px;align-items:start}
+  .head .lead{max-width:none}
+  h1{font-size:clamp(34px,4.2vw,60px)}
+  .head .lead.intro{font-size:clamp(18px,1.35vw,20px)}
+  .intro strong{font-size:clamp(22px,2vw,28px)}
+  .hero{grid-template-columns:auto minmax(0,1fr)}
+  .hero-svg{display:block;grid-column:1/-1;width:100%;height:auto;background:var(--paper)}
+  .hero-btn{display:inline-block;min-width:6.5em}  /* Pause, Play and Replay in one width */
+}
+.hero-svg .pl{stroke-width:1px}
+.hero-svg .hp circle{vector-effect:non-scaling-stroke}
+.hero-svg .riv{fill:var(--paper);stroke:var(--orange);stroke-width:2px}
+.hero-svg .riv.seen{fill:var(--green);stroke:var(--paper);stroke-width:1px}
+.hero-svg .mate{fill:var(--paper);stroke:var(--ink-2);stroke-width:1.25px}
+.hero-svg .mate.seen{fill:var(--ink-2);stroke:var(--paper)}
+.hero-svg .me{fill:var(--paper);stroke:var(--ink);stroke-width:2px}
+.hero-svg .me.seen{fill:var(--ink);stroke:var(--paper)}
+.hero-svg .ball{fill:var(--white);stroke:var(--paper);stroke-width:1px}
+.cam .body{fill:var(--ink-2)} .cam .hood{fill:var(--muted)} .cam .tally{fill:var(--green)}
+.camword{font-family:var(--display);fill:var(--ink-2);text-anchor:middle;letter-spacing:.06em}
 
 /* blocks 1 and 2 */
 .top{display:grid;gap:40px;padding-block:28px 8px}
@@ -254,11 +280,17 @@ footer p{max-width:90ch}
 <main class="wrap" id="app">
 
 <header class="head" id="top">
-  <p class="eyebrow" id="eyebrow"></p>
-  <h1>What the camera saw</h1>
-  <p class="lead intro" id="intro"></p>
-  <p class="lead finding" id="finding"></p>
-  <p class="note" id="thesis"></p>
+  <div class="head-text" id="head-text">
+    <p class="eyebrow" id="eyebrow"></p>
+    <h1>What the camera saw</h1>
+    <p class="lead intro" id="intro"></p>
+    <p class="lead finding" id="finding"></p>
+  </div>
+  <figure class="hero" id="hero">
+    <svg class="hero-svg" id="hero-svg" role="img" aria-label="An animation of the video's clip from above, ending frozen at the reception: the camera's frame sweeps with the ball, the defenders it saw are green discs and those it filled in are orange rings."></svg>
+    <button class="btn hero-btn" id="hero-btn" type="button" aria-controls="hero-svg">Pause</button>
+    <figcaption><p class="note" id="thesis"></p></figcaption>
+  </figure>
 </header>
 
 <div class="top">
@@ -994,6 +1026,122 @@ renderPlayText();
 renderVerdict();
 renderDetails();
 
+/* ==========================================================================
+   The opening's animation, beside the text from 1024 px: the video's reception,
+   the whole pitch, small. The camera's frame sweeps with the ball, the defenders
+   it saw are green discs and those it filled in orange rings, and a camera glyph
+   pans along the camera side under the middle of the frame's near edge: where
+   the frame is, not where the camera stands (its pose is not in the data). It
+   holds the clip's first frame a moment, plays it in real time, rewinds to the
+   reception and freezes there, as the video does. Its button pauses, plays and
+   replays it; it stays still under reduced motion, offscreen and in a hidden
+   tab. Drawn with requestAnimationFrame from the payload, nothing loaded.
+   ========================================================================== */
+const HERO_KEY = D.key.index, HERO_LAST = D.n_frames - 1;
+const HERO_HOLD = 0.6, HERO_REWIND = 0.8;  // seconds: held on the first frame, rewinding to the reception
+const HERO_VIEW = [-54.5, -36.5, 109, 83];  // the pitch, a margin, the camera side under it
+const CAM_Y = 37.6, WORD_Y = 44, WORD_MIN_PX = 13;  // the glyph and its word, outside the pitch
+const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const heroSvg = at("hero-svg"), heroBtn = at("hero-btn");
+let heroT = REDUCED ? HERO_KEY : 0, heroHeld = 0, heroPrev = null, heroRaf = null;
+let heroPhase = REDUCED ? "done" : "hold", heroWanted = !REDUCED, heroShown = false;
+let heroFrame, heroFade, heroRiv, heroMates, heroMe, heroBall, heroCam, heroWord;
+function heroBuild() {
+  const E0 = D.entities, L = PITCH.length / 2, Wd = PITCH.width / 2;
+  heroSvg.setAttribute("viewBox", HERO_VIEW.join(" "));
+  // the frame and the fade on the grass only: a nested drawing the size of the pitch clips them
+  // (a clip-path would need a CSS url reference, which the page's network rule refuses)
+  const pitchBox = `x="${-L}" y="${-Wd}" width="${PITCH.length}" height="${PITCH.width}"`;
+  heroSvg.innerHTML = `${grass()}${pitchLines()}
+    <svg ${pitchBox} viewBox="${-L} ${-Wd} ${PITCH.length} ${PITCH.width}"><path id="hero-fade" class="fade" fill-rule="evenodd"/><polygon id="hero-frame" class="frame"/></svg>
+    <g class="hp">${E0.mates.ids.map(() => '<circle class="mate" r="0.9"/>').join("")}${E0.rivals.ids.map(() => '<circle class="riv" r="1.5"/>').join("")}
+      <circle class="me" r="1.5"/><circle class="ball" r="0.8"/></g>
+    <g class="cam" id="hero-cam"><rect class="body" x="-2.2" y="-0.6" width="4.4" height="2.8" rx="0.5"/>
+      <path class="hood" d="M-1.2 -0.6L-1.8 -2.6L1.8 -2.6L1.2 -0.6Z"/><circle class="tally" cx="1.4" cy="0.8" r="0.4"/></g>
+    <text class="camword" id="hero-word" y="${WORD_Y}">camera side</text>`;
+  heroFrame = at("hero-frame"); heroFade = at("hero-fade"); heroCam = at("hero-cam"); heroWord = at("hero-word");
+  heroMates = [...heroSvg.querySelectorAll(".mate")]; heroRiv = [...heroSvg.querySelectorAll(".riv")];
+  heroMe = heroSvg.querySelector(".me"); heroBall = heroSvg.querySelector(".ball");
+}
+/** The reception at a fractional frame: positions and the frame blended between two frames, the
+    seen flags of the nearest. */
+function heroDraw(t) {
+  const E0 = D.entities, i0 = Math.min(Math.floor(t), HERO_LAST), i1 = Math.min(i0 + 1, HERO_LAST), w = t - i0;
+  const k = Math.min(Math.round(t), HERO_LAST), L = PITCH.length / 2, Wd = PITCH.width / 2;
+  const mix = (a, b) => (a && b && a[0] !== null && b[0] !== null ? [a[0] + (b[0] - a[0]) * w, a[1] + (b[1] - a[1]) * w] : null);
+  const put = (c, p, seen) => {
+    c.style.display = p ? "" : "none";
+    if (p) { c.setAttribute("cx", p[0].toFixed(2)); c.setAttribute("cy", p[1].toFixed(2)); }
+    c.classList.toggle("seen", Boolean(seen));
+  };
+  const C = D.camera.corners[i0].map((c, j) => mix(c, D.camera.corners[i1][j]));
+  heroFrame.setAttribute("points", C.map(p => p.map(v => v.toFixed(2)).join(",")).join(" "));
+  heroFade.setAttribute("d", `M${-L} ${-Wd}h${PITCH.length}v${PITCH.width}h${-PITCH.length}Z M${C.map(p => p.map(v => v.toFixed(2)).join(" ")).join("L")}Z`);
+  heroRiv.forEach((c, j) => put(c, mix(E0.rivals.xy[i0][j], E0.rivals.xy[i1][j]), E0.rivals.detected[k][j]));
+  heroMates.forEach((c, j) => put(c, mix(E0.mates.xy[i0][j], E0.mates.xy[i1][j]), E0.mates.detected[k][j]));
+  put(heroMe, mix(E0.me.xy[i0], E0.me.xy[i1]), E0.me.detected[k]);
+  put(heroBall, mix(E0.ball.xy[i0], E0.ball.xy[i1]), true);
+  // the glyph under the middle of the frame's near edge, kept on the pitch's length; its word
+  // under it, kept inside the drawing
+  const x = Math.min(Math.max((C[0][0] + C[1][0]) / 2, -L + 3), L - 3);
+  heroCam.setAttribute("transform", `translate(${x.toFixed(2)} ${CAM_Y})`);
+  const half = heroWord.getComputedTextLength ? heroWord.getComputedTextLength() / 2 + 0.5 : 0;
+  heroWord.setAttribute("x", Math.min(Math.max(x, HERO_VIEW[0] + half), HERO_VIEW[0] + HERO_VIEW[2] - half).toFixed(2));
+}
+/** The word under the glyph at no fewer than WORD_MIN_PX pixels, whatever the drawing's width. */
+function heroFit() {
+  const scale = heroSvg.clientWidth / HERO_VIEW[2];
+  if (!scale) return;
+  heroWord.style.fontSize = Math.max(3, WORD_MIN_PX / scale).toFixed(2) + "px";
+  heroDraw(heroT);
+}
+function heroTick(now) {
+  heroRaf = null;
+  const dt = heroPrev === null ? 0 : Math.min((now - heroPrev) / 1000, 0.1);
+  heroPrev = now;
+  if (heroPhase === "hold") {
+    heroHeld += dt;
+    if (heroHeld >= HERO_HOLD) heroPhase = "play";
+  } else if (heroPhase === "play") {
+    heroT = Math.min(heroT + dt * FPS, HERO_LAST);
+    if (heroT >= HERO_LAST) heroPhase = "rewind";
+  } else {
+    heroT = Math.max(heroT - dt * (HERO_LAST - HERO_KEY) / HERO_REWIND, HERO_KEY);
+    if (heroT <= HERO_KEY) heroPhase = "done";
+  }
+  heroDraw(heroT);
+  if (heroPhase === "done") { heroLabel(); return; }
+  heroRaf = requestAnimationFrame(heroTick);
+}
+function heroLabel() {
+  heroBtn.textContent = heroPhase === "done" ? "Replay" : heroWanted ? "Pause" : "Play";
+}
+/** Runs while the reader wants it, it is on screen, the tab is shown and the clip not done. */
+function heroRun() {
+  if (heroRaf || heroPhase === "done" || !heroWanted || !heroShown || document.hidden) return;
+  heroPrev = null;
+  heroRaf = requestAnimationFrame(heroTick);
+}
+function heroStop() {
+  if (heroRaf) cancelAnimationFrame(heroRaf);
+  heroRaf = null;
+}
+heroBtn.addEventListener("click", () => {
+  if (heroPhase === "done") { heroT = 0; heroHeld = 0; heroPhase = "hold"; heroWanted = true; heroDraw(0); }
+  else heroWanted = !heroWanted;
+  if (heroWanted) heroRun(); else heroStop();
+  heroLabel();
+});
+document.addEventListener("visibilitychange", () => (document.hidden ? heroStop() : heroRun()));
+new IntersectionObserver(entries => {
+  heroShown = entries.some(e => e.isIntersecting);
+  if (heroShown) heroRun(); else heroStop();
+}).observe(heroSvg);
+heroBuild();
+heroFit();
+heroLabel();
+addEventListener("resize", heroFit);
+
 /* The console API the driver uses (scripts/drive_camera_page.py). */
 window.camera = {
   state: () => ({i: cur, playing: Boolean(timer), variant: sw.dataset.v, pinned: [...pinned].sort(), reception: P}),
@@ -1002,6 +1150,8 @@ window.camera = {
   pause: stop,
   variant: setVariant,
   reception: pickPlay,
+  hero: () => ({t: heroT, i: Math.round(heroT), key: HERO_KEY, phase: heroPhase, playing: Boolean(heroRaf), done: heroPhase === "done",
+                 glyph: heroCam.getAttribute("transform")}),
 };
 </script>
 </body>
