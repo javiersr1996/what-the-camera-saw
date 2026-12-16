@@ -132,6 +132,22 @@ TEXT_JS = """() => {
 FOLD_JS = """() => [...document.querySelectorAll('#intro, #finding, #finding .q')].map(e => { const r = e.getBoundingClientRect();
   return [e.textContent.trim().slice(0, 60), r.top, r.bottom]; })"""
 
+# The README's table (the folded details open): its right edge and its scrolling box's.
+TABLE_JS = """() => { const t = document.getElementById('rtab'), b = t.parentElement;
+  return {table: t.getBoundingClientRect().right, box: b.getBoundingClientRect().right, sw: b.scrollWidth, cw: b.clientWidth}; }"""
+
+# Every SVG text that runs past its viewBox (user units, its box from getBBox), by how much on
+# each side.
+CLIPPED_JS = """() => [...document.querySelectorAll('svg')].flatMap(svg => { const vb = svg.viewBox.baseVal;
+  if (!vb || !vb.width) return [];
+  return [...svg.querySelectorAll('text')].filter(__vis).map(t => { const b = t.getBBox();
+    return [t.textContent.trim().slice(0, 30), +(vb.x - b.x).toFixed(2), +(b.x + b.width - vb.x - vb.width).toFixed(2),
+            +(vb.y - b.y).toFixed(2), +(b.y + b.height - vb.y - vb.height).toFixed(2)]; })
+    .filter(([, l, r, t, d]) => Math.max(l, r, t, d) > 0.01); })"""
+
+# The big count: its number's box and the left edge of the words beside it.
+COUNT_JS = """() => [document.getElementById('count-n').getBoundingClientRect().width, document.querySelector('.count .what').getBoundingClientRect().left]"""
+
 # Every word a reader meets with the details open: the text shown and the accessible names.
 WORDS_JS = """() => [document.body.innerText, ...[...document.querySelectorAll('[aria-label], [title]')]
   .map(e => (e.getAttribute('aria-label') || '') + ' ' + (e.getAttribute('title') || ''))].join('\\n')"""
@@ -1033,11 +1049,17 @@ def check_layout(D: Data, browser, target: str, size: tuple[int, int], shots: Pa
         not faint,
         json.dumps(faint[:4]),
     )
-    n_rects = 0
+    n_rects, clipped, count = 0, [], {}
     for P in (Data(1), D):  # the video's last: the rows after this one read it
         pick(pg, P)
+        for i in sorted({P.key, *range(0, P.n, 5), P.n - 1}):
+            seek(pg, i)
+            count.setdefault(P.reception, set()).add(
+                tuple(round(x, 1) for x in pg.evaluate(COUNT_JS))
+            )
         for v in ("v0", "v1"):
             pg.evaluate(f"camera.variant('{v}')")
+            clipped += [(P.reception, v, *c) for c in pg.evaluate(CLIPPED_JS)]
             for i in (P.key, 0, P.n - 1):
                 seek(pg, i)
                 pg.wait_for_timeout(200)  # a label that goes off fades out
@@ -1050,6 +1072,22 @@ def check_layout(D: Data, browser, target: str, size: tuple[int, int], shots: Pa
         f"{vp(w, h)}: no two pieces of writing overlap (the rings' labels, the plan's texts, the strips, the tables; both receptions; V0 and V1; the reception, the first and the last frame)",
         n_rects > 200 and not hits,
         f"{n_rects} line boxes; overlaps {hits[:3]}",
+    )
+    R.check(
+        f"{vp(w, h)}: no SVG text runs past its viewBox (the plan's labels grown to their floor; both receptions, both variants)",
+        not clipped,
+        f"clipped (text, left, right, top, bottom in user units): {clipped[:3]}",
+    )
+    R.check(
+        f"{vp(w, h)}: the big count's box and the words beside it keep their place through the clip (every fifth frame, both receptions)",
+        len(count) == 2 and all(len(s) == 1 for s in count.values()),
+        f"(width, left of the words) per reception: {count}",
+    )
+    table = pg.evaluate(TABLE_JS)
+    R.check(
+        f"{vp(w, h)}: the README's table fits its box, no sideways scroll to read a column",
+        table["table"] <= table["box"] + 0.5 and table["sw"] <= table["cw"] + 0.5,
+        json.dumps(table),
     )
     targets = pg.evaluate("""() => { const box = (e, name) => { const q = e.getBoundingClientRect(); return [name, +q.width.toFixed(1), +q.height.toFixed(1)]; };
         const out = [...document.querySelectorAll('button:not(.d), input[type=range], summary')].filter(__vis).map(e => box(e, e.id || e.textContent.trim().slice(0, 24)));
