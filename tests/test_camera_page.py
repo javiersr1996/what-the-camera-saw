@@ -10,9 +10,11 @@ Each rule has its planted case; the mutations that kill them are logged in scrip
 from __future__ import annotations
 
 import copy
+import hashlib
 import importlib.util
 import json
 import math
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -755,10 +757,81 @@ def test_a_page_whose_fonts_are_not_the_vendored_ones_is_named(page: Any, tmp_pa
     folder = tmp_path / "fonts"
     shutil.copytree(cp.FONTS_DIR, folder)
     readme = (folder / "README").read_text(encoding="utf-8")
-    (folder / "README").write_text(readme.replace("sha256 27d2", "sha256 37d2"), encoding="utf-8")
+    digest = hashlib.sha256((folder / cp.FACES[0][2]).read_bytes()).hexdigest()
+    assert readme.count(f"sha256 {digest}") == 1
+    moved = readme.replace(f"sha256 {digest}", f"sha256 {digest[::-1]}")
+    (folder / "README").write_text(moved, encoding="utf-8")
     assert cp.static_problems(text, side, template, fonts=folder) == [
         f"fonts: refused: {folder / cp.FACES[0][2]} does not hash to the sha256 in its README"
     ]
+
+
+#: The page wears the video's look: each colour of the template's :root that the video has, by the
+#: name scripts/video_panels.py gives it, and the video's two faces (scripts/make_video.py, FONTS).
+VIDEO_COLOURS = {
+    "--paper": "BG",
+    "--paper-2": "GRASS",
+    "--grass": "GRASS",
+    "--ink": "TEXT",
+    "--ink-2": "MUTED",
+    "--muted": "FAINT",
+    "--axes": "AXES",
+    "--grass-line": "AXES",
+    "--green": "GREEN",
+    "--orange": "ORANGE",
+}
+
+
+def _video_constants() -> dict[str, str]:
+    """The string constants assigned at the top of scripts/video_panels.py, by name."""
+    import ast
+
+    tree = ast.parse((ROOT / "scripts" / "video_panels.py").read_text(encoding="utf-8"))
+    out = {}
+    for node in tree.body:
+        if isinstance(node, ast.Assign) and isinstance(node.value, ast.Tuple | ast.Constant):
+            targets = node.targets[0]
+            names = targets.elts if isinstance(targets, ast.Tuple) else [targets]
+            values = node.value.elts if isinstance(node.value, ast.Tuple) else [node.value]
+            for name, value in zip(names, values, strict=False):
+                if isinstance(name, ast.Name) and isinstance(value, ast.Constant):
+                    out[name.id] = value.value
+    return out
+
+
+def _look_problems(template: str) -> list[str]:
+    """Where the template's :root or faces are not the video's."""
+    root = re.search(r":root\{(.*?)\}", template, flags=re.DOTALL)
+    assert root is not None
+    have = dict(re.findall(r"(--[\w-]+):([^;]+);", root.group(1)))
+    video = _video_constants()
+    problems = [
+        f"{var} is {have.get(var)}, the video's {name} {video[name]}"
+        for var, name in VIDEO_COLOURS.items()
+        if (have.get(var) or "").upper() != video[name].upper()
+    ]
+    make_video = (ROOT / "scripts" / "make_video.py").read_text(encoding="utf-8")
+    for family, file in (("Chakra Petch", "ChakraPetch-"), ("Roboto", "Roboto-")):
+        if family not in {f for f, _, _ in cp.FACES} or file not in make_video:
+            problems.append(f"{family} is not both the video's face and the page's")
+    for var, family in (("--display", "Chakra Petch"), ("--sans", "Roboto")):
+        if not have.get(var, "").startswith(f'"{family}"'):
+            problems.append(f"{var} does not open with {family}")
+    return problems
+
+
+def test_the_page_wears_the_videos_colours_and_faces(page: Any) -> None:
+    template = page[2]
+    assert _look_problems(template) == []
+    assert _video_constants()["GREEN"] == "#32FE6B" and _video_constants()["BG"] == "#0B0F0D"
+    planted = {
+        "--green:#32FE6B": "--green:#00C853",
+        "--paper:#0B0F0D": "--paper:#f3f5f1",
+        '--sans:"Roboto"': '--sans:"Barlow"',
+    }
+    for was, now in planted.items():
+        assert template.count(was) == 1
+        assert _look_problems(template.replace(was, now)), was
 
 
 def test_a_byte_of_the_page_is_named(page: Any) -> None:

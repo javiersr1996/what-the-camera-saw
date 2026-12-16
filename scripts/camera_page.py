@@ -20,12 +20,13 @@ folded (the README's table and the paragraphs around it, the fill, layer 3's que
 measured, the limits, the code, the twenty matches as a table).
 
 Everything the page draws or prints is in the sidecar ``reports/camera/camera.json``, and the
-template (``scripts/camera_template.html``) types none of it; the page's two faces (Barlow and
-Barlow Condensed, ``vendor/fonts/``, OFL) are inlined as data: URIs, each checked by the sha256
-its README names, so the page still loads nothing. The sidecar is built from the data of
-the match, read through the guarded door (``ac2fb.protocol.data``: the players and the ball of
-silver, and the bronze frame columns by ``read_bronze_frames``, the four corners of the camera's
-image on the pitch among them) and from the committed reports, and the build refuses when they
+template (``scripts/camera_template.html``) types none of it; the page's two faces, the video's
+(Chakra Petch for titles and labels, Roboto for the text, ``vendor/fonts/``, OFL), are inlined as
+data: URIs, each checked by the sha256 its README names, so the page still loads nothing. The
+sidecar is built from the data of the match, read through the guarded door
+(``ac2fb.protocol.data``: the players and the ball of silver, and the bronze frame columns by
+``read_bronze_frames``, the four corners of the camera's image on the pitch among them) and from
+the committed reports, and the build refuses when they
 disagree: the scene must be the clip's, the match's cells those of ``reliability.csv``, each strip
 point that of ``fig1_layer2.json`` and the difference of the CSV cells it cites, the sentence over
 the strips true of every point, the README's words, paragraphs and table the README's, what it
@@ -79,10 +80,10 @@ PAYLOAD = "/*PAYLOAD*/"
 FONTS_DIR = ROOT / "vendor" / "fonts"
 FONTS = "/*FONTS*/"
 FACES = (
-    ("Barlow", 400, "barlow-latin-400.woff2"),
-    ("Barlow", 600, "barlow-latin-600.woff2"),
-    ("Barlow Condensed", 600, "barlowcondensed-latin-600.woff2"),
-    ("Barlow Condensed", 700, "barlowcondensed-latin-700.woff2"),
+    ("Chakra Petch", 400, "chakrapetch-latin-400.woff2"),
+    ("Chakra Petch", 700, "chakrapetch-latin-700.woff2"),
+    ("Roboto", 400, "roboto-latin-400.woff2"),
+    ("Roboto", 700, "roboto-latin-700.woff2"),
 )
 
 #: The reports the page reads, by their path under ``reports/``.

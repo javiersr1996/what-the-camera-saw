@@ -14,46 +14,52 @@
 <style>
 /*FONTS*/
 /* Layout: one column read top to bottom; at the desktop width blocks 1 and 2 sit side by side and
-   the verdict runs full width. Colours: Okabe-Ito's red and green darkened where a mark must hold
-   three to one on the paper. Faces: Barlow and Barlow Condensed, inlined above by the build. */
+   the verdict runs full width. The look is the video's (scripts/video_panels.py): its ground, its
+   three greys of text and its axes' grey, its pitch, green for what the camera saw and the accent,
+   orange for what was filled in, solid against ring so colour is never the only cue. Faces: the
+   video's, Chakra Petch for titles and labels and Roboto for the text, inlined above by the build.
+   Every text holds 4.5 to one on the ground. */
 :root{
-  --paper:#f3f5f1; --paper-2:#e9ede6; --ink:#19211c; --ink-2:#3a463f; --muted:#58665e; --rule:#d2dacd; --rule-2:#b9c3b4;
-  --grass:#dfe8d8; --grass-line:#ffffff; --blue:#0072b2; --blue-2:#005a8d;
-  --red:#d55e00; --amber:#a87200; --green:#00946b; --grey:#6f7a72;
-  --display:"Barlow Condensed","Roboto Condensed","Arial Narrow","Helvetica Neue",Arial,system-ui,sans-serif;
-  --sans:"Barlow",system-ui,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --paper:#0B0F0D; --paper-2:#0F1913; --ink:#DDE5DF; --ink-2:#AAB7AF; --muted:#7D8C83; --axes:#5F6E65;
+  --rule:rgba(95,110,101,.45); --rule-2:#5F6E65;
+  --grass:#0F1913; --grass-line:#5F6E65; --white:#FFFFFF;
+  --green:#32FE6B; --orange:#FF8A3D; --green-tint:rgba(50,254,107,.07);
+  --display:"Chakra Petch","Segoe UI",system-ui,"Helvetica Neue",Arial,sans-serif;
+  --sans:"Roboto",system-ui,"Segoe UI","Helvetica Neue",Arial,sans-serif;
   --mono:ui-monospace,"Cascadia Mono","SF Mono",Consolas,"Liberation Mono",monospace;
   --gutter-l:max(16px,env(safe-area-inset-left,0px)); --gutter-r:max(16px,env(safe-area-inset-right,0px));
-  color-scheme:light;
+  color-scheme:dark;
 }
 *{box-sizing:border-box}
 [hidden]{display:none !important}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.5;overflow-x:hidden}
 .wrap{padding-left:var(--gutter-l);padding-right:var(--gutter-r);padding-block:12px 32px;max-width:1240px;margin:0 auto;counter-reset:sec}
-h1,h2,h3{font-family:var(--display);font-weight:700;line-height:1.02;margin:0;text-wrap:balance;letter-spacing:-.005em}
-h1{font-size:clamp(44px,9vw,76px)}
-h2{font-size:clamp(32px,6.4vw,50px)}
-h3{font-size:clamp(24px,4.8vw,30px)}
+h1,h2,h3{font-family:var(--display);font-weight:700;line-height:1.05;margin:0;text-wrap:balance;letter-spacing:-.01em}
+h1{font-size:clamp(34px,7.4vw,64px)}
+h2{font-size:clamp(28px,5vw,42px)}
+h3{font-size:clamp(22px,4vw,26px)}
 p{margin:0}
-a{color:var(--blue-2);text-decoration-thickness:1px;text-underline-offset:2px}
+a{color:var(--green);text-decoration-thickness:1px;text-underline-offset:2px}
+strong,b{font-weight:700}
 code{font-family:var(--mono);font-size:.92em;background:var(--paper-2);padding:1px 4px;border-radius:3px;overflow-wrap:anywhere}
 pre{font-family:var(--mono);font-size:15px;line-height:1.5;background:var(--paper-2);border:1px solid var(--rule);padding:14px 16px;overflow-x:auto;margin:0;border-radius:4px}
 pre code{background:none;padding:0;font-size:inherit;overflow-wrap:normal}
-.eyebrow{font-family:var(--display);font-weight:600;font-size:14px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+/* the eyebrow carries the video's accent: a short green bar over green words */
+.eyebrow{font-family:var(--display);font-weight:700;font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--green);padding-top:11px;background:linear-gradient(var(--green),var(--green)) left top/34px 3px no-repeat}
 .eyebrow.sec::before{counter-increment:sec;content:counter(sec) " · "}
-.lead{font-size:clamp(19px,2.4vw,22px);line-height:1.4;max-width:60ch;color:var(--ink-2)}
+.lead{font-size:clamp(18px,2.2vw,21px);line-height:1.45;max-width:60ch;color:var(--ink)}
 .num,.q{font-variant-numeric:tabular-nums}
 .q{white-space:nowrap}
 button{font:inherit;color:inherit}
-:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+:focus-visible{outline:3px solid var(--green);outline-offset:2px}
 
 /* header */
 .head{display:grid;gap:10px;padding-block:14px 26px;border-bottom:1px solid var(--rule)}
 .head .lead{max-width:64ch}
-.intro strong{display:block;font-family:var(--display);font-weight:700;font-size:clamp(25px,3.6vw,34px);line-height:1.12;color:var(--ink);margin-bottom:10px;text-wrap:balance}
-.finding{color:var(--ink);font-weight:500}
-.lead.finding{font-size:clamp(17px,1.9vw,19px);line-height:1.5}
+.intro strong{display:block;font-family:var(--display);font-weight:700;font-size:clamp(22px,3.2vw,32px);line-height:1.15;color:var(--ink);margin-bottom:8px;text-wrap:balance}
+.finding{color:var(--ink-2)}
+.lead.finding{font-size:clamp(17px,1.8vw,19px);line-height:1.5}
 
 /* blocks 1 and 2 */
 .top{display:grid;gap:40px;padding-block:28px 8px}
@@ -63,11 +69,14 @@ section.block{display:grid;gap:14px;min-width:0}
 
 /* block 1: the hook */
 .count{display:flex;align-items:baseline;flex-wrap:wrap;gap:8px 14px;margin-top:12px}
-.count .big{font-family:var(--display);font-weight:700;font-size:clamp(72px,19vw,124px);line-height:1;letter-spacing:-.01em}
-.count .big small{font-size:.42em;font-weight:600;color:var(--muted);margin:0 .08em}
+/* Chakra Petch's ascent and descent span 1.3 em: a line box any shorter lets its glyphs' box cross
+   the text next to it */
+.count .big{font-family:var(--display);font-weight:700;font-size:clamp(72px,19vw,124px);line-height:1.3;letter-spacing:-.01em}
+.count .big small{font-size:.42em;font-weight:400;color:var(--ink-2);margin:0 .12em}
+.count .big #count-n{color:var(--orange)}
 .count .what{display:grid;gap:2px;font-size:clamp(18px,2.4vw,22px);line-height:1.2}
-.count .clock{color:var(--muted);font-size:16px}
-.instr{font-size:clamp(18px,2.3vw,21px);font-weight:500;max-width:44ch}
+.count .clock{color:var(--ink-2);font-size:16px}
+.instr{font-size:clamp(18px,2.3vw,21px);max-width:44ch}
 .stage{position:relative;width:100%;max-width:100%}
 @media(max-width:600px){.stage.bleed{width:auto;margin-left:calc(-1*var(--gutter-l));margin-right:calc(-1*var(--gutter-r))}}
 .pitch{display:block;width:100%;height:100%;background:var(--paper)}
@@ -75,88 +84,96 @@ section.block{display:grid;gap:14px;min-width:0}
 .pl{stroke:var(--grass-line);stroke-width:1.5px;vector-effect:non-scaling-stroke}
 .pl *{vector-effect:non-scaling-stroke}
 .pl .spot{fill:var(--grass-line);stroke:none}
-.fade{fill:var(--paper);fill-opacity:.86}
-.frame{fill:none;stroke:var(--ink);stroke-opacity:.6;stroke-width:1.25px;vector-effect:non-scaling-stroke}
-.frustum line{stroke:var(--ink);stroke-opacity:.25;stroke-width:1px;stroke-dasharray:3 4;vector-effect:non-scaling-stroke}
+.fade{fill:var(--paper);fill-opacity:.62}
+.frame{fill:var(--green);fill-opacity:.07;stroke:var(--green);stroke-width:2px;vector-effect:non-scaling-stroke}
+.frustum line{stroke:var(--green);stroke-opacity:.55;stroke-width:1.25px;stroke-dasharray:4 4;vector-effect:non-scaling-stroke}
 .pl-g{pointer-events:none}
 .stage.live .pl-g{transition:transform .1s linear}
 .pl-g .hit{fill:transparent}
 .pitch.near{cursor:pointer}
-.riv .dot{fill:var(--paper);stroke:var(--ink);stroke-width:2.25px;vector-effect:non-scaling-stroke}
-.riv.seen .dot{fill:var(--ink);stroke:var(--paper);stroke-width:1.5px}
-.mate .dot{fill:var(--paper);stroke:var(--blue);stroke-width:1.5px;vector-effect:non-scaling-stroke}
-.mate.seen .dot{fill:var(--blue);stroke:var(--paper)}
-.me .dot{fill:var(--paper);stroke:var(--blue);stroke-width:3px;vector-effect:non-scaling-stroke}
-.me.seen .dot{fill:var(--blue);stroke:var(--paper);stroke-width:2px}
-.ball .dot{fill:#fff;stroke:var(--ink);stroke-width:1.5px;vector-effect:non-scaling-stroke}
+.riv .dot{fill:var(--paper);stroke:var(--orange);stroke-width:2.6px;vector-effect:non-scaling-stroke}
+.riv.seen .dot{fill:var(--green);stroke:var(--paper);stroke-width:1.5px}
+.mate .dot{fill:var(--paper);stroke:var(--ink-2);stroke-width:1.5px;vector-effect:non-scaling-stroke}
+.mate.seen .dot{fill:var(--ink-2);stroke:var(--paper)}
+.me .dot{fill:var(--paper);stroke:var(--ink);stroke-width:3px;vector-effect:non-scaling-stroke}
+.me.seen .dot{fill:var(--ink);stroke:var(--paper);stroke-width:2px}
+.ball .dot{fill:var(--white);stroke:var(--paper);stroke-width:1.5px;vector-effect:non-scaling-stroke}
 .riv:focus-visible{outline:none}
-.riv:focus-visible .dot{stroke:var(--blue)}
+.riv:focus-visible .dot{stroke:var(--ink)}
 .labels{position:absolute;inset:0;pointer-events:none;font-variant-numeric:tabular-nums}
-.lab{position:absolute;transform:translate(-50%,-100%);margin-top:-9px;font-size:14px;font-weight:600;line-height:1;padding:3px 6px;border-radius:3px;background:var(--ink);color:var(--paper);white-space:nowrap;opacity:0;transition:opacity .12s}
+.lab{position:absolute;transform:translate(-50%,-100%);margin-top:-9px;font-size:14px;font-weight:700;line-height:1;padding:3px 6px;border-radius:3px;background:var(--orange);color:var(--paper);white-space:nowrap;opacity:0;transition:opacity .12s}
 .lab.on{opacity:1}
 .lab.edge-r{transform:translate(-92%,-100%)}
 .lab.edge-l{transform:translate(-8%,-100%)}
-.lab.seen{background:var(--paper);color:var(--ink);border:1px solid var(--rule-2)}
-.camside{position:absolute;left:50%;bottom:2px;transform:translateX(-50%);padding:0 6px 2px;border-bottom:3px solid var(--muted);font-family:var(--display);font-weight:600;font-size:13px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.lab.seen{background:var(--paper);color:var(--green);border:1px solid var(--green)}
+.camside{position:absolute;left:50%;bottom:2px;transform:translateX(-50%);padding:0 6px 2px;border-bottom:3px solid var(--ink-2);font-family:var(--display);font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);white-space:nowrap}
 .controls{display:grid;grid-template-columns:auto 1fr;gap:12px 14px;align-items:center}
-.btn{height:44px;min-width:92px;padding:0 18px;border:1.5px solid var(--ink);border-radius:22px;background:var(--ink);color:var(--paper);font-weight:600;font-size:17px;cursor:pointer}
-.btn[aria-pressed="true"]{background:var(--paper);color:var(--ink)}
+.btn{height:44px;min-width:92px;padding:0 18px;border:1.5px solid var(--green);border-radius:22px;background:var(--green);color:var(--paper);font-family:var(--display);font-weight:700;font-size:17px;cursor:pointer}
+.btn[aria-pressed="true"]{background:var(--paper);color:var(--green)}
 .scrub{display:grid;gap:4px;min-width:0}
-input[type=range]{width:100%;margin:0;accent-color:var(--ink);height:44px;cursor:pointer}
-.ticks{display:flex;justify-content:space-between;font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;margin:0;accent-color:var(--green);height:44px;cursor:pointer}
+.ticks{display:flex;justify-content:space-between;font-size:14px;color:var(--ink-2);font-variant-numeric:tabular-nums}
 .key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:16px;color:var(--ink-2);list-style:none;margin:0;padding:0}
 .key li{display:flex;align-items:center;gap:7px}
 .key li b{white-space:nowrap}
 .key li.long{flex-basis:100%;align-items:baseline}
 .key i{display:inline-block;width:13px;height:13px;border-radius:50%;flex:none}
-.k-seen{background:var(--ink)} .k-fill{border:2.25px solid var(--ink)} .k-me{background:var(--blue)} .k-mate{border:1.5px solid var(--blue);width:10px!important;height:10px!important}
-.k-ball{background:#fff;border:1.5px solid var(--ink);width:9px!important;height:9px!important}
-.k-frame{width:22px!important;height:13px!important;border-radius:1px!important;border:1.25px solid var(--ink-2);background:var(--grass);clip-path:polygon(22% 0,78% 0,100% 100%,0 100%)}
-.k-side{width:22px!important;height:3px!important;border-radius:0!important;background:var(--muted)}
+.k-seen{background:var(--green)} .k-fill{border:2.6px solid var(--orange)} .k-me{background:var(--ink)} .k-mate{border:1.5px solid var(--ink-2);width:10px!important;height:10px!important}
+.k-ball{background:var(--white);width:9px!important;height:9px!important}
+.k-frame{width:22px!important;height:13px!important;border-radius:1px!important;border:1.5px solid var(--green);background:var(--green-tint);clip-path:polygon(22% 0,78% 0,100% 100%,0 100%)}
+.k-side{width:22px!important;height:3px!important;border-radius:0!important;background:var(--ink-2)}
 .note{font-size:16px;color:var(--ink-2);max-width:62ch}
 .pick{margin-top:8px}
 .pick button b{display:block;margin:0 0 2px}
 .counted{display:grid;gap:8px;margin-top:4px}
 .verdict-line{font-family:var(--display);font-weight:700;font-size:clamp(22px,3.4vw,26px);line-height:1.15}
-.utab td:nth-child(3),.utab th:nth-child(3){width:4.5em}
+.utab td:nth-child(3),.utab th:nth-child(3){width:6em;white-space:nowrap}
 
-/* block 2: the switch */
-.seg{display:inline-grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1.5px solid var(--ink);border-radius:24px;overflow:hidden;justify-self:start;max-width:100%}
-.seg button{min-height:46px;padding:8px 16px;border:0;background:var(--paper);cursor:pointer;font-weight:600;font-size:17px;line-height:1.15}
-.seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
-.seg button b{font-family:var(--display);font-size:1.12em;margin-right:5px}
-@media(max-width:340px){.seg button b{display:block;margin:0 0 2px}}
+/* block 2: the switch. All moments in the ink, seen whole in the green the camera's seen players
+   wear; the variant shown solid, the other dashed. */
+.seg{display:inline-grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1.5px solid var(--green);border-radius:24px;overflow:hidden;justify-self:start;max-width:100%}
+.seg button{min-height:46px;padding:8px 16px;border:0;background:var(--paper);cursor:pointer;font-family:var(--display);font-weight:700;font-size:17px;line-height:1.15}
+.seg button[aria-pressed="true"]{background:var(--green);color:var(--paper)}
+.pick button .sub{font-family:var(--sans);font-weight:400;font-size:16px}
 .moments{margin:2px 0 0;padding-left:20px;display:grid;gap:6px;font-size:17px;color:var(--ink-2);max-width:62ch}
+.moments strong{color:var(--ink)}
 .half{max-width:520px;margin:0 auto}
 .half .pl{stroke-width:1.25px}
 .blk{vector-effect:non-scaling-stroke}
 .ghosts .blk{fill:none;stroke:var(--ink);stroke-opacity:.55;stroke-width:1.25px;stroke-dasharray:4 4}
 .ghosts .ln line{stroke:var(--ink);stroke-opacity:.55;stroke-width:1.25px;stroke-dasharray:4 4;vector-effect:non-scaling-stroke}
 .ghosts .ln .mk{fill:var(--paper);stroke:var(--ink);stroke-opacity:.6;stroke-width:1.25px;vector-effect:non-scaling-stroke}
-.blk.live{fill:var(--ink);fill-opacity:.09;stroke:var(--ink);stroke-width:2px;transition:x .55s cubic-bezier(.3,.7,.2,1),width .55s cubic-bezier(.3,.7,.2,1),y .55s,height .55s}
+.ghosts .g1.blk,.ghosts .ln.g1 line,.ghosts .ln.g1 .mk{stroke:var(--green)}
+.blk.live{fill:var(--ink);fill-opacity:.08;stroke:var(--ink);stroke-width:2px;transition:x .55s cubic-bezier(.3,.7,.2,1),width .55s cubic-bezier(.3,.7,.2,1),y .55s,height .55s}
 .ln.live line{stroke:var(--ink);stroke-width:2.5px;vector-effect:non-scaling-stroke}
 .ln.live .mk{fill:var(--ink);stroke:var(--paper);stroke-width:1.5px;vector-effect:non-scaling-stroke}
+.sw[data-v="v1"] .blk.live{fill:var(--green);stroke:var(--green)}
+.sw[data-v="v1"] .ln.live line{stroke:var(--green)}
+.sw[data-v="v1"] .ln.live .mk{fill:var(--green)}
 .ln.live{transition:transform .55s cubic-bezier(.3,.7,.2,1)}
 .dim line{stroke:var(--ink-2);stroke-width:1px;vector-effect:non-scaling-stroke}
-.dim text,.svlab text{font-family:var(--sans);font-size:2.45px;fill:var(--ink-2);text-anchor:middle;font-weight:500;paint-order:stroke;stroke:var(--paper);stroke-width:.9px;stroke-linejoin:round}
-.svlab text{text-anchor:start;font-size:2.35px;font-weight:600;fill:var(--ink)}
-.svlab .goalside{font-size:2.1px;fill:var(--muted);font-weight:500}
+.dim text,.svlab text{font-family:var(--sans);font-size:2.45px;fill:var(--ink-2);text-anchor:middle;paint-order:stroke;stroke:var(--paper);stroke-width:.9px;stroke-linejoin:round}
+.svlab text{text-anchor:start;font-size:2.35px;font-weight:700;fill:var(--ink)}
+.svlab .t1{fill:var(--green)}
+.svlab .goalside{font-size:2.1px;fill:var(--ink-2);font-weight:400}
 .svlab text.end{text-anchor:end}
-.sw[data-v="v1"] .svlab .t0,.sw[data-v="v0"] .svlab .t1{fill:var(--muted);font-weight:500}
+.sw[data-v="v1"] .svlab .t0,.sw[data-v="v0"] .svlab .t1{font-weight:400}
 .counts{display:grid;gap:12px}
 .cbar{display:grid;gap:5px}
 .cbar .cl{display:flex;justify-content:space-between;gap:12px;font-size:16px;flex-wrap:wrap}
-.cbar .cl b{font-weight:600}
+.cbar .cl b{font-weight:700}
 .track{height:14px;border-radius:7px;background:var(--paper-2);border:1px solid var(--rule);overflow:hidden}
 .fill{height:100%;background:var(--ink);border-radius:7px;transition:width .55s cubic-bezier(.3,.7,.2,1)}
+.sw[data-v="v1"] .fill{background:var(--green)}
 .ptab{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:16px}
 .ptab th,.ptab td{text-align:right;padding:8px 6px;border-bottom:1px solid var(--rule);vertical-align:baseline;white-space:nowrap}
-.ptab th{font-weight:600;color:var(--ink-2)}
+.ptab th{font-weight:700;color:var(--ink-2)}
 .ptab thead th{white-space:normal}
 .ptab th:first-child,.ptab td:first-child{text-align:left;padding-left:0;white-space:normal}
-.ptab td .n{display:block;font-size:14px;color:var(--muted);white-space:normal}
+.ptab td .n{display:block;font-size:14px;color:var(--ink-2);white-space:normal}
 .ptab .v0,.ptab .v1{transition:background .3s}
-.sw[data-v="v0"] .ptab .v0,.sw[data-v="v1"] .ptab .v1{background:var(--paper-2);font-weight:600}
+.sw[data-v="v0"] .ptab .v0{background:var(--paper-2);font-weight:700}
+.sw[data-v="v1"] .ptab .v1{background:var(--green-tint);font-weight:700}
 .ptab td:last-child,.ptab th:last-child{padding-right:0}
 
 /* block 3: the verdict */
@@ -168,17 +185,20 @@ input[type=range]{width:100%;margin:0;accent-color:var(--ink);height:44px;cursor
 .legend i.t{width:3px;height:14px;border-radius:1px}
 .vgrid{display:grid;gap:26px}
 @media(min-width:1024px){.vgrid{grid-template-columns:1fr 1fr;gap:28px 56px}}
-.vgroup{display:grid;gap:12px;--c:var(--grey);padding-top:12px;border-top:3px solid var(--c)}
-.c-red{--c:var(--red)} .c-amber{--c:var(--amber)} .c-green{--c:var(--green)} .c-grey{--c:var(--grey)}
+/* the verdict's groups in the video's colours: orange for mostly the camera (the colour of what
+   was filled in), the ink for follows the camera, green only for what holds up, the faint grey for
+   the mixed sign; each group also has its title, so the colour is never the only cue */
+.vgroup{display:grid;gap:12px;align-content:start;--c:var(--muted);padding-top:12px;border-top:3px solid var(--c)}
+.c-orange{--c:var(--orange)} .c-ink{--c:var(--ink)} .c-green{--c:var(--green)} .c-faint{--c:var(--muted)}
 .vgroup h3{display:flex;align-items:center;gap:10px}
 .vgroup h3 .swatch{width:14px;height:14px;border-radius:50%;background:var(--c);flex:none}
 .gwords{font-size:16px;color:var(--ink-2);max-width:60ch;margin-top:-6px}
 .strip{display:grid;gap:6px;padding-block:6px}
 .shead{display:flex;flex-wrap:wrap;gap:2px 14px;align-items:baseline;font-size:16px}
-.mname{font-weight:600;font-size:18px}
-.unit{font-weight:500;color:var(--muted)}
+.mname{font-family:var(--display);font-weight:700;font-size:18px}
+.unit{font-family:var(--sans);font-weight:400;color:var(--ink-2)}
 .msign{color:var(--ink-2)}
-.mmed{color:var(--muted);font-variant-numeric:tabular-nums;margin-left:auto}
+.mmed{color:var(--ink-2);font-variant-numeric:tabular-nums;margin-left:auto}
 .splot{position:relative;display:grid;gap:4px;padding:4px 7px}
 .zero{position:absolute;top:0;bottom:0;width:0;border-left:1.5px solid var(--ink-2)}
 .srow{position:relative;height:16px}
@@ -187,9 +207,9 @@ input[type=range]{width:100%;margin:0;accent-color:var(--ink);height:44px;cursor
 .d::after{content:"";position:absolute;inset:-16px}
 .splot{cursor:pointer}
 .med{position:absolute;top:-3px;bottom:-3px;width:3px;margin-left:-1.5px;background:var(--c);border-radius:1px}
-.saxis{position:relative;height:20px;font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums;margin:0 7px}
+.saxis{position:relative;height:20px;font-size:14px;color:var(--ink-2);font-variant-numeric:tabular-nums;margin:0 7px}
 .saxis span{position:absolute;top:0;white-space:nowrap;transform:translateX(-50%)}
-.tip{position:absolute;z-index:3;transform:translate(-50%,-100%);margin-top:-10px;background:var(--ink);color:var(--paper);font-size:14px;font-weight:600;padding:4px 8px;border-radius:4px;white-space:nowrap;pointer-events:none;font-variant-numeric:tabular-nums}
+.tip{position:absolute;z-index:3;transform:translate(-50%,-100%);margin-top:-10px;background:var(--ink);color:var(--paper);font-size:14px;font-weight:700;padding:4px 8px;border-radius:4px;white-space:nowrap;pointer-events:none;font-variant-numeric:tabular-nums}
 .snote{font-size:16px;color:var(--ink-2);max-width:62ch;margin-top:4px}
 .keep{font-family:var(--display);font-weight:700;font-size:clamp(26px,4.5vw,36px);line-height:1.1;max-width:30ch;padding-top:6px}
 #keep-note{margin-top:-10px}
@@ -199,24 +219,24 @@ input[type=range]{width:100%;margin:0;accent-color:var(--ink);height:44px;cursor
 .details h2{margin-bottom:8px}
 details{border-top:1px solid var(--rule)}
 details:last-of-type{border-bottom:1px solid var(--rule)}
-summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;font-weight:600;font-size:19px;min-height:44px}
+summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;font-family:var(--display);font-weight:700;font-size:19px;min-height:44px}
 summary::-webkit-details-marker{display:none}
-summary::after{content:"+";font-family:var(--display);font-size:28px;line-height:1;color:var(--muted);flex:none}
+summary::after{content:"+";font-family:var(--display);font-size:28px;line-height:1;color:var(--green);flex:none}
 details[open] summary::after{content:"\2212"}
 .dbody{display:grid;gap:12px;padding-bottom:20px;color:var(--ink-2)}
 .dbody p,.dbody li{max-width:70ch}
 .dbody ol{margin:0;padding-left:22px;display:grid;gap:8px}
 .tscroll{overflow-x:auto;max-width:100%}
 .mtab{border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}
-.mtab caption{text-align:left;caption-side:bottom;font-size:16px;color:var(--muted);padding-top:8px;white-space:normal}
+.mtab caption{text-align:left;caption-side:bottom;font-size:16px;color:var(--ink-2);padding-top:8px;white-space:normal}
 .mtab th,.mtab td{padding:5px 8px;border-bottom:1px solid var(--rule);text-align:right}
-.mtab th[scope=row]{text-align:left;position:sticky;left:0;background:var(--paper);font-weight:600}
-.mtab thead th{font-weight:600;color:var(--ink-2)}
+.mtab th[scope=row]{text-align:left;position:sticky;left:0;background:var(--paper);font-weight:700}
+.mtab thead th{font-weight:700;color:var(--ink-2)}
 .mtab .h{background:var(--paper-2)}
 .rtab th,.rtab td{white-space:normal;text-align:left;vertical-align:top;min-width:7em}
 .rtab th[scope=row]{position:static}
 
-footer{margin-top:40px;padding-top:14px;border-top:1px solid var(--rule);display:grid;gap:6px;font-size:16px;color:var(--muted)}
+footer{margin-top:40px;padding-top:14px;border-top:1px solid var(--rule);display:grid;gap:6px;font-size:16px;color:var(--ink-2)}
 footer p{max-width:90ch}
 @media(prefers-reduced-motion:reduce){.pl-g,.blk.live,.ln.live,.fill,.lab,.ptab .v0,.ptab .v1{transition:none}}
 </style>
@@ -373,7 +393,7 @@ const HALF_VIEW = "-9 -36.5 65.5 73";
    survives. */
 const DEC = {pressure_index: 3, nearest_rival_m: 2, line_height_m: 1, line_reaction_m: 1, block_width_m: 1,
              block_length_m: 1, block_area_m2: 0};
-const GROUP = {chosen: "red", follow: "amber", survive: "green", mixed: "grey"};
+const GROUP = {chosen: "orange", follow: "ink", survive: "green", mixed: "faint"};
 
 /* ------------------------------------------------------------------ helpers */
 const at = id => document.getElementById(id);
@@ -745,16 +765,24 @@ function controls() {
       + ` ${fq("rank_block_confirms", num("rank_block_confirms"))} of ${k} matches confirm it).`,
   };
 }
-/** An axis label that would run past its axis is anchored to the end it runs past. */
+/** An axis label that would run past its axis is anchored to the end it runs past; the nought
+    gives way to a label it would touch. */
 function fitTicks() {
   for (const axis of document.querySelectorAll(".saxis")) {
-    const a = axis.getBoundingClientRect();
+    const a = axis.getBoundingClientRect(), zero = axis.querySelector(".nought");
+    if (zero) zero.hidden = false;
     for (const s of axis.querySelectorAll("span")) {
       s.style.transform = "";
       const r = s.getBoundingClientRect();
       if (r.right > a.right + 0.5) s.style.transform = "translateX(-100%)";
       else if (r.left < a.left - 0.5) s.style.transform = "translateX(0)";
     }
+    if (!zero) continue;
+    const z = zero.getBoundingClientRect();
+    zero.hidden = [...axis.querySelectorAll("span:not(.nought)")].some(s => {
+      const r = s.getBoundingClientRect();
+      return r.left < z.right + 6 && r.right > z.left - 6;
+    });
   }
 }
 function renderVerdict() {
@@ -786,10 +814,10 @@ function renderVerdict() {
         + ` style="left:${px(p.v).toFixed(2)}%" data-path="${path(p)}" data-value="${p.v}" data-match="${esc(p.match)}"`
         + ` data-tip="match ${esc(p.match)}: ${signed(p.v, dec)}${u}" aria-label="match ${esc(p.match)}: ${signed(p.v, dec)}${u}"></button>`).join("");
       const med = s => `<span class="med" style="left:${px(STRIPS[m][s].median).toFixed(2)}%"></span>`;
-      const tick = (p, text) => `<span style="left:${px(p).toFixed(2)}%">${text}</span>`;
+      const tick = (p, text, cls = "") => `<span${cls ? ` class="${cls}"` : ""} style="left:${px(p).toFixed(2)}%">${text}</span>`;
       const least = pts.reduce((a, b) => (b.v < a.v ? b : a)), most = pts.reduce((a, b) => (b.v > a.v ? b : a));
       const ticks = [tick(least.v, q(path(least), signed(least.v, adec) + u)), tick(most.v, q(path(most), signed(most.v, adec) + u))];
-      if (Math.abs(px(0) - px(least.v)) >= 14 && Math.abs(px(0) - px(most.v)) >= 14) ticks.push(tick(0, "0"));
+      if (Math.abs(px(0) - px(least.v)) >= 14 && Math.abs(px(0) - px(most.v)) >= 14) ticks.push(tick(0, "0", "nought"));
       out.push(`<div class="strip" data-metric="${m}">
         <div class="shead"><span class="mname">${esc(wordsOf(m))}${unit ? ` <span class="unit">(${unit})</span>` : ""}</span>
           <span class="msign">${q(`findings.signs.${m}.calibration`, sg.calibration)} · ${q(`findings.signs.${m}.held-out`, sg["held-out"])} of ${q(`findings.signs.${m}.of`, sg.of)} matches with the median's sign</span>
