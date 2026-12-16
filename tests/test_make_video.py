@@ -3,15 +3,14 @@
 The aligner on a fake list of words heard, built from the committed script with made-up times,
 then one change at a time: a misread word, a filler, a long pause, numerals read as words, a
 missing sentence (named). The minute: the trim, the hold, ``--speed-up`` at 5 % at most. The shot
-timeline from the script table, the storyboard against it and every caption in two lines.
-The panels drawn from a report show its numbers,
-pinned here, so a report that changes fails a test: the reception's 7 defenders filled in and 4
-seen (``camera.json``, ``clip.json``), the ladder's five means of line depth
-(``reliability.csv``) and the 12 teams' two rankings with their Spearman (``ranking.json``);
-a copy of a report with one value moved moves what is drawn. Last, the command: a recording
-that does not exist is refused before a font is fetched or a panel drawn, and a tool that
-fails is reported with its own stderr (the one test here that runs ffmpeg, on a file that is
-not audio).
+timeline from the script table, the storyboard against it and every caption in two lines. The
+panels drawn from a report show its numbers, pinned here, so a report that changes fails a test:
+the reception's 7 defenders filled in and 4 seen (``camera.json``, ``clip.json``), the ladder's
+five means of line depth (``reliability.csv``) and the 12 teams' two rankings with their Spearman
+(``ranking.json``); a copy of a report with one value moved moves what is drawn. Last, the
+command: a recording that does not exist is refused before a font is fetched or a panel drawn,
+and a tool that fails is reported with its own stderr (the one test here that runs ffmpeg, on a
+file that is not audio).
 """
 
 from __future__ import annotations

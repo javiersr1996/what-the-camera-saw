@@ -1,5 +1,7 @@
 # Video script
 
+Published: https://youtu.be/lSOX9LbVrPc
+
 The video of the entry, at most three minutes, in Javier's voice. It covers what was done, why
 this problem, how it was solved, and ends on the implications and the open-source potential, as
 the Cup's rules ask. One row per sentence: the time window at 150 words per minute, the shot, the
