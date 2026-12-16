@@ -77,7 +77,7 @@ button{font:inherit;color:inherit}
   .intro strong{font-size:clamp(22px,2vw,28px)}
   .hero{grid-template-columns:auto minmax(0,1fr)}
   .hero-svg{display:block;grid-column:1/-1;width:100%;height:auto;background:var(--paper)}
-  .hero-btn{display:inline-block;min-width:6.5em}  /* Pause, Play and Replay in one width */
+  .btn.hero-btn{display:inline-block;width:7em;min-width:0;padding:0}  /* Pause, Play and Replay in one width */
 }
 .hero-svg .pl{stroke-width:1px}
 .hero-svg .hp circle{vector-effect:non-scaling-stroke}
@@ -88,7 +88,7 @@ button{font:inherit;color:inherit}
 .hero-svg .me{fill:var(--paper);stroke:var(--ink);stroke-width:2px}
 .hero-svg .me.seen{fill:var(--ink);stroke:var(--paper)}
 .hero-svg .ball{fill:var(--white);stroke:var(--paper);stroke-width:1px}
-.cam .body{fill:var(--ink-2)} .cam .hood{fill:var(--muted)} .cam .tally{fill:var(--green)}
+.cam .body{fill:var(--ink-2)} .cam .lens{fill:var(--ink)} .cam .glass{fill:var(--green)} .cam .back{fill:var(--muted)}
 .camword{font-family:var(--display);fill:var(--ink-2);text-anchor:middle;letter-spacing:.06em}
 
 /* blocks 1 and 2 */
@@ -1033,23 +1033,30 @@ renderDetails();
 /* ==========================================================================
    The opening's animation, beside the text from 1024 px: the video's reception,
    the whole pitch, small. The camera's frame sweeps with the ball, the defenders
-   it saw are green discs and those it filled in orange rings, and a camera glyph
-   pans along the camera side under the middle of the frame's near edge: where
-   the frame is, not where the camera stands (its pose is not in the data). It
+   it saw are green discs and those it filled in orange rings. A camera glyph
+   stands still under the camera-side touchline, across from where the frame's
+   side edges meet at the reception (camera.apex, the point block 1's dashed
+   lines run to), and pans: its lens turns to the middle of the frame's near
+   edge, frame by frame. Its distance is not in the data, so it stays at the
+   touchline and is named only "camera side". It
    holds the clip's first frame a moment, plays it in real time, rewinds to the
    reception and freezes there, as the video does. Its button pauses, plays and
-   replays it; it stays still under reduced motion, offscreen and in a hidden
-   tab. Drawn with requestAnimationFrame from the payload, nothing loaded.
+   replays it (Replay is the reader's, under reduced motion too); it stays still
+   offscreen, in a hidden tab and under reduced motion, which freezes it at the
+   reception even when switched on mid-clip. Drawn with requestAnimationFrame from
+   the payload, nothing loaded.
    ========================================================================== */
 const HERO_KEY = D.key.index, HERO_LAST = D.n_frames - 1;
 const HERO_HOLD = 0.6, HERO_REWIND = 0.8;  // seconds: held on the first frame, rewinding to the reception
-const HERO_VIEW = [-54.5, -36.5, 109, 83];  // the pitch, a margin, the camera side under it
-const CAM_Y = 37.6, WORD_Y = 44, WORD_MIN_PX = 13;  // the glyph and its word, outside the pitch
-const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const HERO_VIEW = [-56, -36.5, 112, 87];  // the pitch and its goal, a margin, the camera side under it
+const CAM_Y = 39.6, CAM_SCALE = 1.4, WORD_Y = 49, WORD_MIN_PX = 13;  // the glyph (turning within its reach) and its word, off the pitch
+// where the frame's side edges meet at the reception, as block 1 draws it; the glyph's x
+const HERO_APEX = D.camera.apex[HERO_KEY] && D.camera.apex[HERO_KEY][0] !== null ? D.camera.apex[HERO_KEY] : D.camera.apex_median;
+const MOTION = matchMedia("(prefers-reduced-motion: reduce)"), REDUCED = MOTION.matches;
 const heroSvg = at("hero-svg"), heroBtn = at("hero-btn");
 let heroT = REDUCED ? HERO_KEY : 0, heroHeld = 0, heroPrev = null, heroRaf = null;
 let heroPhase = REDUCED ? "done" : "hold", heroWanted = !REDUCED, heroShown = false;
-let heroFrame, heroFade, heroRiv, heroMates, heroMe, heroBall, heroCam, heroWord;
+let heroFrame, heroFade, heroRiv, heroMates, heroMe, heroBall, heroCam, heroWord, heroX, heroTurn = 0;
 function heroBuild() {
   const E0 = D.entities, L = PITCH.length / 2, Wd = PITCH.width / 2;
   heroSvg.setAttribute("viewBox", HERO_VIEW.join(" "));
@@ -1060,12 +1067,15 @@ function heroBuild() {
     <svg ${pitchBox} viewBox="${-L} ${-Wd} ${PITCH.length} ${PITCH.width}"><path id="hero-fade" class="fade" fill-rule="evenodd"/><polygon id="hero-frame" class="frame"/></svg>
     <g class="hp">${E0.mates.ids.map(() => '<circle class="mate" r="0.9"/>').join("")}${E0.rivals.ids.map(() => '<circle class="riv" r="1.5"/>').join("")}
       <circle class="me" r="1.5"/><circle class="ball" r="0.8"/></g>
-    <g class="cam" id="hero-cam"><rect class="body" x="-2.2" y="-0.6" width="4.4" height="2.8" rx="0.5"/>
-      <path class="hood" d="M-1.2 -0.6L-1.8 -2.6L1.8 -2.6L1.2 -0.6Z"/><circle class="tally" cx="1.4" cy="0.8" r="0.4"/></g>
+    <g class="cam" id="hero-cam"><rect class="back" x="-0.8" y="1.9" width="1.6" height="0.8"/>
+      <rect class="body" x="-2" y="-1" width="4" height="3" rx="0.5"/>
+      <path class="lens" d="M-0.9 -1L-1.3 -3L1.3 -3L0.9 -1Z"/><rect class="glass" x="-1.3" y="-3.5" width="2.6" height="0.5"/></g>
     <text class="camword" id="hero-word" y="${WORD_Y}">camera side</text>`;
   heroFrame = at("hero-frame"); heroFade = at("hero-fade"); heroCam = at("hero-cam"); heroWord = at("hero-word");
   heroMates = [...heroSvg.querySelectorAll(".mate")]; heroRiv = [...heroSvg.querySelectorAll(".riv")];
   heroMe = heroSvg.querySelector(".me"); heroBall = heroSvg.querySelector(".ball");
+  heroX = Math.min(Math.max(HERO_APEX[0], -L + 3), L - 3);
+  heroWord.setAttribute("x", heroX.toFixed(2));
 }
 /** The reception at a fractional frame: positions and the frame blended between two frames, the
     seen flags of the nearest. */
@@ -1085,12 +1095,11 @@ function heroDraw(t) {
   heroMates.forEach((c, j) => put(c, mix(E0.mates.xy[i0][j], E0.mates.xy[i1][j]), E0.mates.detected[k][j]));
   put(heroMe, mix(E0.me.xy[i0], E0.me.xy[i1]), E0.me.detected[k]);
   put(heroBall, mix(E0.ball.xy[i0], E0.ball.xy[i1]), true);
-  // the glyph under the middle of the frame's near edge, kept on the pitch's length; its word
-  // under it, kept inside the drawing
-  const x = Math.min(Math.max((C[0][0] + C[1][0]) / 2, -L + 3), L - 3);
-  heroCam.setAttribute("transform", `translate(${x.toFixed(2)} ${CAM_Y})`);
-  const half = heroWord.getComputedTextLength ? heroWord.getComputedTextLength() / 2 + 0.5 : 0;
-  heroWord.setAttribute("x", Math.min(Math.max(x, HERO_VIEW[0] + half), HERO_VIEW[0] + HERO_VIEW[2] - half).toFixed(2));
+  // the glyph stays where it stands and pans: its lens (drawn pointing up) turns to the middle
+  // of the frame's near edge
+  const aim = [(C[0][0] + C[1][0]) / 2, (C[0][1] + C[1][1]) / 2];
+  heroTurn = Math.atan2(aim[1] - CAM_Y, aim[0] - heroX) * 180 / Math.PI + 90;
+  heroCam.setAttribute("transform", `translate(${heroX.toFixed(2)} ${CAM_Y}) rotate(${heroTurn.toFixed(2)}) scale(${CAM_SCALE})`);
 }
 /** The word under the glyph at no fewer than WORD_MIN_PX pixels, whatever the drawing's width. */
 function heroFit() {
@@ -1118,7 +1127,9 @@ function heroTick(now) {
   heroRaf = requestAnimationFrame(heroTick);
 }
 function heroLabel() {
-  heroBtn.textContent = heroPhase === "done" ? "Replay" : heroWanted ? "Pause" : "Play";
+  const word = heroPhase === "done" ? "Replay" : heroWanted ? "Pause" : "Play";
+  heroBtn.textContent = word;
+  heroBtn.setAttribute("aria-label", `${word} the opening's animation`);
 }
 /** Runs while the reader wants it, it is on screen, the tab is shown and the clip not done. */
 function heroRun() {
@@ -1137,8 +1148,17 @@ heroBtn.addEventListener("click", () => {
   heroLabel();
 });
 document.addEventListener("visibilitychange", () => (document.hidden ? heroStop() : heroRun()));
+MOTION.addEventListener("change", () => {
+  if (!MOTION.matches) return;
+  heroStop();
+  heroWanted = false;
+  heroT = HERO_KEY;
+  heroPhase = "done";
+  heroDraw(heroT);
+  heroLabel();
+});
 new IntersectionObserver(entries => {
-  heroShown = entries.some(e => e.isIntersecting);
+  heroShown = entries[entries.length - 1].isIntersecting;
   if (heroShown) heroRun(); else heroStop();
 }).observe(heroSvg);
 heroBuild();
@@ -1155,7 +1175,7 @@ window.camera = {
   variant: setVariant,
   reception: pickPlay,
   hero: () => ({t: heroT, i: Math.round(heroT), key: HERO_KEY, phase: heroPhase, playing: Boolean(heroRaf), done: heroPhase === "done",
-                 glyph: heroCam.getAttribute("transform")}),
+                 glyph: {x: heroX, y: CAM_Y, turn: heroTurn}}),
 };
 </script>
 </body>
