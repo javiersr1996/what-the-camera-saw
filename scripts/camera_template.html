@@ -20,8 +20,8 @@
    video's, Chakra Petch for titles and labels and Roboto for the text, inlined above by the build.
    Every text holds 4.5 to one on the ground. */
 :root{
-  --paper:#0B0F0D; --paper-2:#0F1913; --ink:#DDE5DF; --ink-2:#AAB7AF; --muted:#7D8C83; --axes:#5F6E65;
-  --rule:rgba(95,110,101,.45); --rule-2:#5F6E65;
+  --paper:#0B0F0D; --paper-2:#0F1913; --ink:#DDE5DF; --ink-2:#AAB7AF; --muted:#7D8C83;
+  --rule:rgba(95,110,101,.45);
   --grass:#0F1913; --grass-line:#5F6E65; --white:#FFFFFF;
   --green:#32FE6B; --orange:#FF8A3D; --green-tint:rgba(50,254,107,.07);
   --display:"Chakra Petch","Segoe UI",system-ui,"Helvetica Neue",Arial,sans-serif;
@@ -73,8 +73,12 @@ section.block{display:grid;gap:14px;min-width:0}
    the text next to it */
 .count .big{font-family:var(--display);font-weight:700;font-size:clamp(72px,19vw,124px);line-height:1.3;letter-spacing:-.01em}
 .count .big small{font-size:.42em;font-weight:400;color:var(--ink-2);margin:0 .12em}
-.count .big #count-n{color:var(--orange)}
-.count .what{display:grid;gap:2px;font-size:clamp(18px,2.4vw,22px);line-height:1.2}
+/* Chakra Petch's figures are proportional (it has no tabular ones): the count sits in a box of
+   as many of its widest figure (0, .652 em) as the clip's largest count has digits */
+.count .big #count-n{color:var(--orange);display:inline-block;text-align:right;min-width:calc(var(--digits,1) * .66em)}
+/* the words beside the count take a fixed basis, so a longer clock wraps inside them and never
+   sends them under the number mid-clip */
+.count .what{display:grid;gap:2px;font-size:clamp(18px,2.4vw,22px);line-height:1.2;flex:1 1 8em;min-width:0}
 .count .clock{color:var(--ink-2);font-size:16px}
 .instr{font-size:clamp(18px,2.3vw,21px);max-width:44ch}
 .stage{position:relative;width:100%;max-width:100%}
@@ -233,8 +237,13 @@ details[open] summary::after{content:"\2212"}
 .mtab th[scope=row]{text-align:left;position:sticky;left:0;background:var(--paper);font-weight:700}
 .mtab thead th{font-weight:700;color:var(--ink-2)}
 .mtab .h{background:var(--paper-2)}
-.rtab th,.rtab td{white-space:normal;text-align:left;vertical-align:top;min-width:7em}
+.rtab{white-space:normal}
+.rtab th,.rtab td{white-space:normal;text-align:left;vertical-align:top}
 .rtab th[scope=row]{position:static}
+.rtab .rh{display:none}
+@media(max-width:600px){.rtab,.rtab tbody,.rtab tr,.rtab th,.rtab td{display:block}.rtab thead{display:none}
+  .rtab tr{padding:8px 0;border-bottom:1px solid var(--rule)}.rtab th,.rtab td{border:0;padding:2px 0}
+  .rtab .rh{display:block;font-size:14px;color:var(--ink-2)}.rtab td{color:var(--ink)}}
 
 footer{margin-top:40px;padding-top:14px;border-top:1px solid var(--rule);display:grid;gap:6px;font-size:16px;color:var(--ink-2)}
 footer p{max-width:90ch}
@@ -308,7 +317,7 @@ footer p{max-width:90ch}
     <button type="button" id="variant-v1" data-v="v1" aria-pressed="false">Seen whole</button>
   </div>
   <div id="half-host"></div>
-  <p class="note">This match's means, to scale: the line at the top, the block at the bottom, each labelled with its variant. Both blocks are drawn from the goal line: the data give their size, not their place; the four marks on each line stand for the back four. The dashed shapes are the other variant, so both stay in view.</p>
+  <p class="note">This match's means, to scale: each line labelled above the blocks and each block below them, with its variant. Both blocks are drawn from the goal line: the data give their size, not their place; the four marks on each line stand for the back four. The dashed shapes are the other variant, so both stay in view.</p>
   <div class="counts">
     <div class="cbar"><div class="cl"><b>line depth</b><span class="num" id="cl-line"></span></div><div class="track"><div class="fill" id="fill-line"></div></div></div>
     <div class="cbar"><div class="cl"><b>block length</b><span class="num" id="cl-block"></span></div><div class="track"><div class="fill" id="fill-block"></div></div></div>
@@ -372,6 +381,8 @@ function usePlay(p) {
   P = p;
   ({s: S, pre: PRE} = PLAYS[p]);
   N = S.n_frames; KEY = S.key.index; E = S.entities; CAM = S.camera; U = S.units;
+  // the count's box: as many figures as the clip's largest count (usePlay runs before the helpers)
+  document.getElementById("count-n").style.setProperty("--digits", String(Math.max(...S.key.defenders_extrapolated_by_frame)).length);
   [X0, X1] = S.crop.x; [Y0, Y1] = S.crop.y; W = X1 - X0; H = Y1 - Y0;
 }
 usePlay(0);
@@ -387,7 +398,7 @@ const PITCH = {length: 105, width: 68, circle: 9.15, spot: 0.4, box: [16.5, 40.3
 const LABEL_GAP_S = D.label_gap_s;
 const TAP_PX = 22;
 const LINE_MARKS = [-15, -5, 5, 15];
-const HALF_VIEW = "-9 -36.5 65.5 73";
+const HALF_VIEW = "-9 -38 65.5 74.5";
 /* The decimals each metric is shown at (the README's table) and the verdict's groups: a colour per
    group of findings.verdict, whose title is the README table's verdict; green only where a metric
    survives. */
@@ -677,7 +688,10 @@ function buildHalf() {
   const block = (m, cls) => `<rect class="blk ${cls}" x="${f(GOAL - m.len)}" y="${f(-m.wid / 2)}" width="${f(m.len)}" height="${f(m.wid)}"/>`;
   const line = (x, cls, id = "") => `<g class="ln ${cls}"${id ? ` id="${id}"` : ""}><line x1="${f(x)}" y1="-26" x2="${f(x)}" y2="26"/>`
     + LINE_MARKS.map(y => `<circle class="mk" cx="${f(x)}" cy="${y}" r="1.3"/>`).join("") + "</g>";
-  const v0 = VAR.v0, v1 = VAR.v1, m = `${NB}m`;
+  const v0 = VAR.v0, v1 = VAR.v1, m = `${NB}m`, wide = Math.max(v0.wid, v1.wid) / 2;
+  // a label in two lines, its variant over its line or block and the mean
+  const label = (cls, x, y, variant, what, path, v) => `<text class="${cls}" x="${f(x)}" y="${f(y)}"><tspan x="${f(x)}">${variant}</tspan>`
+    + `<tspan x="${f(x)}" dy="1.3em">${what} ${qt(path, fmt(v) + m)}</tspan></text>`;
   at("half-host").innerHTML = `<svg class="pitch half" id="half" viewBox="${HALF_VIEW}" preserveAspectRatio="xMidYMid meet" role="img"
       aria-label="The defending half from above with the match's mean back line and mean block, on all moments and seen whole, to scale.">
     ${grass()}${pitchLines()}
@@ -692,10 +706,10 @@ function buildHalf() {
       <text x="${f(GOAL - (v0.len + v1.len) / 2)}" y="35.5">block ${qt(`match.rows.${BI}.diff`, signed(BLOCK.diff) + m)}, shorter</text>
     </g>
     <g class="svlab">
-      <text class="t0 end" x="${f(v0.line - 1.2)}" y="-21">all moments ${qt(`match.rows.${LI}.V0.mean`, fmt(v0.line) + m)}</text>
-      <text class="t1" x="${f(v1.line + 1.2)}" y="-21">seen whole ${qt(`match.rows.${LI}.V1.mean`, fmt(v1.line) + m)}</text>
-      <text class="t0" x="${f(GOAL - v0.len + 0.4)}" y="${f(v0.wid / 2 + 3.2)}">all moments ${qt(`match.rows.${BI}.V0.mean`, fmt(v0.len) + m)}</text>
-      <text class="t1" x="${f(GOAL - v1.len + 1.2)}" y="${f(-v1.wid / 2 + 3.4)}">seen whole ${qt(`match.rows.${BI}.V1.mean`, fmt(v1.len) + m)}</text>
+      ${label("t0 end", v0.line - 1.2, -wide - 6, "all moments", "line", `match.rows.${LI}.V0.mean`, v0.line)}
+      ${label("t1", v1.line + 1.2, -wide - 6, "seen whole", "line", `match.rows.${LI}.V1.mean`, v1.line)}
+      ${label("t0", GOAL - v0.len + 0.4, wide + 3.2, "all moments", "block", `match.rows.${BI}.V0.mean`, v0.len)}
+      ${label("t1", GOAL - v1.len + 0.6, wide + 3.2, "seen whole", "block", `match.rows.${BI}.V1.mean`, v1.len)}
       <text class="goalside end" x="56" y="-35">own goal</text>
     </g>
   </svg>`;
@@ -735,7 +749,7 @@ function renderSwitchText() {
   // the README's two definitions, one list item each
   at("moments").innerHTML = F.readme.moments.split("\n").map(l => `<li>${md(l.replace(/^- /, ""))}</li>`).join("");
   const row = (k, r, what, units) => `<tr><td>${esc(r.words)}<span class="n">${what}</span></td>`
-    + ["V0", "V1"].map(v => `<td class="${v.toLowerCase()}">${q(`match.rows.${k}.${v}.mean`, fmt(r[v].mean) + m)}<span class="n">${q(`match.rows.${k}.${v}.n`, thou(r[v].n))} ${units}</span></td>`).join("")
+    + ["v0", "v1"].map(w => [w, w.toUpperCase()]).map(([w, v]) => `<td class="${w}">${q(`match.rows.${k}.${v}.mean`, fmt(r[v].mean) + m)}<span class="n">${q(`match.rows.${k}.${v}.n`, thou(r[v].n))} ${units}</span></td>`).join("")
     + `<td>${q(`match.rows.${k}.diff`, signed(r.diff) + m)}</td></tr>`;
   at("panel-body").innerHTML = row(LI, LINE, "m from halfway toward own goal", "receptions")
     + row(BI, BLOCK, "deepest to furthest player, keeper in", "phases");
@@ -752,17 +766,20 @@ const num = name => F.numbers[name].value;
 const fq = (name, text) => q(`findings.numbers.${name}.value`, text);
 const sq = (name, text) => q(`findings.situation.${name}`, text);
 function controls() {
-  const m = `${NB}m`, SI = F.situation, n = fq("situation_matches", thou(num("situation_matches")));
-  const r = name => fq(name, num(name).toFixed(2)), k = fq("rank_matches", thou(num("rank_matches")));
+  const m = `${NB}m`, SI = F.situation, r = name => fq(name, num(name).toFixed(2));
+  const n = fq("situation_matches", thou(num("situation_matches"))), nb = sq("block_matches", thou(SI.block_matches));
+  const k = fq("rank_matches", thou(num("rank_matches"))), kb = fq("rank_block_matches", thou(num("rank_block_matches")));
   return {
     line_height_m: `With ball zone and set plays matched (exploratory, ${n} working matches), its shift reverses and falls under`
-      + ` ${sq("line_under_m", SI.line_under_m + m)}, beyond the fill check's error in ${fq("line_within_outside", num("line_within_outside"))} of ${n};`
-      + ` across ${fq("rank_teams", fmt(num("rank_teams"), 0))} teams its order mostly holds (Spearman ${r("rank_line")}, interval ${r("rank_line_low")}`
-      + ` to ${r("rank_line_high")}; ${fq("rank_line_confirms", num("rank_line_confirms"))} of ${k} matches confirm it).`,
-    block_length_m: `With ball zone and set plays matched, it stays ${sq("block_least_m", fmt(SI.block_least_m, 0))} to`
-      + ` ${sq("block_most_m", fmt(SI.block_most_m, 0) + m)} shorter, beyond the fill check's error in ${fq("block_within_outside", num("block_within_outside"))}`
-      + ` of ${n} working matches; seen whole, it reorders the teams (Spearman ${r("rank_block")};`
-      + ` ${fq("rank_block_confirms", num("rank_block_confirms"))} of ${k} matches confirm it).`,
+      + ` ${sq("line_under_m", SI.line_under_m + m)}, beyond the fill check's error in ${fq("line_within_outside", num("line_within_outside"))} of ${n}.`
+      + ` To compare teams (exploratory, same matches), across ${fq("rank_teams", fmt(num("rank_teams"), 0))} teams its order mostly holds`
+      + ` (Spearman ${r("rank_line")}, interval ${r("rank_line_low")} to ${r("rank_line_high")}; ${fq("rank_line_confirms", num("rank_line_confirms"))}`
+      + ` of ${k} matches confirm it).`,
+    block_length_m: `With ball zone and set plays matched (exploratory, ${nb} working matches), it stays`
+      + ` ${sq("block_least_m", fmt(SI.block_least_m, 0))} to ${sq("block_most_m", fmt(SI.block_most_m, 0) + m)} shorter, beyond the fill check's error in`
+      + ` ${fq("block_within_outside", num("block_within_outside"))} of ${nb}. To compare teams (exploratory, same matches), seen whole reorders them`
+      + ` (Spearman ${r("rank_block")}) and confirms which of a match's two teams has the shorter block on all moments in`
+      + ` ${fq("rank_block_confirms", num("rank_block_confirms"))} of ${kb} matches.`,
   };
 }
 /** An axis label that would run past its axis is anchored to the end it runs past; the nought
@@ -786,14 +803,14 @@ function fitTicks() {
   }
 }
 function renderVerdict() {
-  const cl = D.strips.claim, nums = name => F.numbers[name].value, fq = (name, text) => q(`findings.numbers.${name}.value`, text);
+  const cl = D.strips.claim;
   at("verdict-eyebrow").innerHTML = `The verdict, ${q("strips.claim.line_height_m.matches", cl.line_height_m.matches)} matches`;
   at("verdict-lead").innerHTML = `Seen whole minus all moments, match by match: the back four sit ${q("strips.claim.line_height_m.least", cl.line_height_m.least.toFixed(0))} to`
     + ` ${q("strips.claim.line_height_m.most", cl.line_height_m.most.toFixed(0))}${NB}m deeper and block length`
     + ` ${q("strips.claim.block_length_m.least", cl.block_length_m.least.toFixed(0))} to ${q("strips.claim.block_length_m.most", cl.block_length_m.most.toFixed(0))}${NB}m`
     + ` shorter in every one of the ${q("strips.claim.block_length_m.matches", cl.block_length_m.matches)} matches.`
-    + ` Every defender of the block was detected in ${fq("block_whole_cal", pct(nums("block_whole_cal")))} to ${fq("block_whole_held", pct(nums("block_whole_held")))} of phases,`
-    + ` the back four in ${fq("line_whole_cal", pct(nums("line_whole_cal")))} and ${fq("line_whole_held", pct(nums("line_whole_held")))} of receptions (per-match medians).`;
+    + ` Every defender of the block was detected in ${fq("block_whole_cal", pct(num("block_whole_cal")))} to ${fq("block_whole_held", pct(num("block_whole_held")))} of phases,`
+    + ` the back four in ${fq("line_whole_cal", pct(num("line_whole_cal")))} and ${fq("line_whole_held", pct(num("line_whole_held")))} of receptions (per-match medians).`;
   const first = STRIPS.line_height_m;
   at("legend").innerHTML = `<span><i></i><span>working, ${q("findings.signs.line_height_m.of", first.calibration.points.length)} matches</span></span>`
     + `<span><i class="o"></i><span>held out, ${q("findings.signs.line_height_m.of", first["held-out"].points.length)} matches</span></span>`
@@ -890,7 +907,7 @@ function renderDetails() {
   const [hd, , ...rows] = R.table.split("\n").map(r => r.replace(/^\||\|$/g, "").split("|"));
   at("verdict-body").innerHTML = `<p>${md(R.table_note)}</p><div class="tscroll"><table class="mtab rtab" id="rtab">`
     + `<thead><tr>${hd.map(c => `<th scope="col">${md(c)}</th>`).join("")}</tr></thead><tbody>`
-    + rows.map(r => `<tr>${r.map((c, j) => (j ? `<td>${md(c)}</td>` : `<th scope="row">${md(c)}</th>`)).join("")}</tr>`).join("")
+    + rows.map(r => `<tr>${r.map((c, j) => (j ? `<td><span class="rh">${md(hd[j])}</span>${md(c)}</td>` : `<th scope="row">${md(c)}</th>`)).join("")}</tr>`).join("")
     + `</tbody></table></div>` + [R.rule, R.situation, R.strict, R.means, R.ranking].map(p => `<p>${md(p)}</p>`).join("");
   at("fill-body").innerHTML = `<p>${md(R.fill)}</p>`;
   at("layer3-body").innerHTML = `<p>${md(R.layer3)}</p>`;
@@ -951,14 +968,15 @@ function renderStatic() {
   // the finding on the twenty matches with what the README adds to it, in its words
   at("intro").innerHTML = md(F.readme.intro);
   const n = fq("situation_matches", thou(num("situation_matches"))), r = name => fq(name, num(name).toFixed(2));
+  const nb = sq("block_matches", thou(SI.block_matches));
   at("finding").innerHTML = `Seen whole, the back four sit ${q("strips.claim.line_height_m.least", cl.line_height_m.least.toFixed(0))} to`
     + ` ${q("strips.claim.line_height_m.most", cl.line_height_m.most.toFixed(0))}${m} deeper than on all moments and the block is`
     + ` ${q("strips.claim.block_length_m.least", cl.block_length_m.least.toFixed(0))} to ${q("strips.claim.block_length_m.most", cl.block_length_m.most.toFixed(0))}${m}`
     + ` shorter, in all ${q("strips.claim.block_length_m.matches", cl.block_length_m.matches)} matches. With ball zone and set plays matched (exploratory,`
     + ` ${n} working matches), line depth's shift reverses and falls under ${sq("line_under_m", SI.line_under_m + m)}, beyond the fill check's error in`
     + ` ${fq("line_within_outside", num("line_within_outside"))} of ${n}; block length stays ${sq("block_least_m", fmt(SI.block_least_m, 0))} to`
-    + ` ${sq("block_most_m", fmt(SI.block_most_m, 0) + m)} shorter, beyond it in ${fq("block_within_outside", num("block_within_outside"))} of ${n}.`
-    + ` To compare teams, line depth mostly keeps its order (Spearman ${r("rank_line")}); seen whole, block length reorders them (Spearman ${r("rank_block")}).`;
+    + ` ${sq("block_most_m", fmt(SI.block_most_m, 0) + m)} shorter, beyond it in ${fq("block_within_outside", num("block_within_outside"))} of ${nb}.`
+    + ` To compare teams (exploratory, same matches), line depth mostly keeps its order (Spearman ${r("rank_line")}); seen whole, block length reorders them (Spearman ${r("rank_block")}).`;
   at("thesis").innerHTML = `In these ${q("strips.claim.line_height_m.matches", cl.line_height_m.matches)} A-League matches of SkillCorner's open data`
     + ` the camera saw ${fq("seen_cal", pct(num("seen_cal")))} of the player positions in the working matches and ${fq("seen_held", pct(num("seen_held")))}`
     + ` in the held-out ones (per-match medians); in this match, ${q("context.player_detected", pct(D.context.player_detected))}.`;

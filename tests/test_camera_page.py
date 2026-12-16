@@ -493,8 +493,11 @@ def _situation(reports: dict[str, bytes], metric: str, change: Any) -> dict[str,
         ("line_height_m", lambda m: m.update(within=0.4), "'reverses' would be false"),
         ("line_height_m", lambda m: m.update(gap=-3.0), "'reverses' would be false"),
         ("line_height_m", lambda m: m.update(within=-2.4), "does not say 'falls under 3 m'"),
+        # exactly 2 m is not under 2 m: the least whole metres above it are 3, not its ceiling
+        ("line_height_m", lambda m: m.update(within=-2.0), "does not say 'falls under 3 m'"),
         ("block_length_m", lambda m: m.update(within=1.5), "'stays shorter' would be false"),
         ("block_length_m", lambda m: m.update(within=-12.0), "least and most are not its"),
+        ("block_length_m", lambda m: m.update(within=-1.0), "least and most are not its"),
     ],
 )
 def test_findings_refuse_a_situation_the_readme_words_would_misstate(
@@ -504,6 +507,47 @@ def test_findings_refuse_a_situation_the_readme_words_would_misstate(
     _, reports = committed
     bad = _situation(reports, metric, change)
     with pytest.raises(SystemExit, match=named):
+        cp.findings(bad, cp.strips(bad), cp.readme_keys(), cp.readme_text())
+
+
+def _block_without_a_match(reports: dict[str, bytes], count: bool) -> dict[str, bytes]:
+    """The reports with a match of block length that is neither its least nor its most
+    dropped from situation.json, its count of matches lowered too or not, and with
+    ranking.json's count of block length's matches lowered."""
+    doc = json.loads(reports["situation.json"])
+    block = doc["metrics"]["block_length_m"]
+    sizes = sorted(block["matches"].items(), key=lambda kv: abs(kv[1]["within"]))
+    del block["matches"][sizes[len(sizes) // 2][0]]
+    if count:
+        block["summary"]["matches"] -= 1
+    ranking = json.loads(reports["ranking.json"])
+    ranking["metrics"]["block_length_m"]["summary"]["matches"] -= 1
+    return {
+        **reports,
+        "situation.json": json.dumps(doc).encode(),
+        "ranking.json": json.dumps(ranking).encode(),
+    }
+
+
+def test_block_lengths_count_of_matches_is_its_own(committed: Any) -> None:
+    # nine matches of block length, ten of line depth: the page's 'of 9' follows block length
+    doc, reports = committed
+    nine = _block_without_a_match(reports, count=True)
+    found = cp.findings(nine, cp.strips(nine), cp.readme_keys(), cp.readme_text())
+    assert found["situation"]["block_matches"] == 9
+    assert found["numbers"]["rank_block_matches"]["value"] == 9
+    assert found["numbers"]["situation_matches"]["value"] == 10
+    assert found["numbers"]["rank_matches"]["value"] == 10
+    problems = cp.cross_check(doc, nine)
+    assert any("findings.situation.block_matches is" in p for p in problems), problems
+    assert any("findings.numbers.rank_block_matches.value is" in p for p in problems)
+    assert doc["findings"]["situation"]["block_matches"] == 10
+
+
+def test_a_situation_whose_matches_are_not_its_count_is_refused(committed: Any) -> None:
+    _, reports = committed
+    bad = _block_without_a_match(reports, count=False)
+    with pytest.raises(SystemExit, match="block length lists another number of matches"):
         cp.findings(bad, cp.strips(bad), cp.readme_keys(), cp.readme_text())
 
 
@@ -733,6 +777,25 @@ def test_the_static_check_holds_the_sidecar_to_the_versioned_reports(
     assert any(named in p for p in problems), problems
 
 
+def test_the_meta_description_opens_with_the_readmes_headline(page: Any) -> None:
+    text, side, template = page
+    head = "If you keep only what the camera saw, your block length describes the camera"
+    assert text.count(f'<meta name="description" content="{head}') == 1
+    assert cp.description_problems(text, side) == []
+    named = [f"{cp.PAGE}: its meta description does not open with the README's headline"]
+    for was, now in (
+        ("your block length describes", "your line depth describes"),
+        ('<meta name="description"', '<meta name="summary"'),
+    ):
+        assert cp.static_problems(text.replace(was, now, 1), side, template) == named
+    moved = _mutated(
+        json.loads(side), "findings.readme.intro", lambda v: v.replace("team.**", "side.**")
+    )
+    assert cp.description_problems(text, cp.canonical(moved)) == [
+        "its meta description does not open with the README's headline"
+    ]
+
+
 def test_a_page_whose_payload_is_not_the_sidecar_is_named(page: Any) -> None:
     text, side, template = page
     bad = text.replace('"fps":10,', '"fps":11,', 1)
@@ -775,7 +838,6 @@ VIDEO_COLOURS = {
     "--ink": "TEXT",
     "--ink-2": "MUTED",
     "--muted": "FAINT",
-    "--axes": "AXES",
     "--grass-line": "AXES",
     "--green": "GREEN",
     "--orange": "ORANGE",
@@ -855,6 +917,13 @@ def test_a_byte_of_the_page_is_named(page: Any) -> None:
         ('<script>at("x").textContent = "in V1 only";</script>', "script names the variant 'V1'"),
         ("<script>el.innerHTML = `${n} V0 readings`;</script>", "script names the variant 'V0'"),
         ("<script>const t = `V1 minus V0`;</script>", "script names the variant 'V0'"),
+        ("<script>row.innerHTML = `<th>V1</th>`;</script>", "script names the variant 'V1'"),
+        ("<script>t.textContent = `mean (V1)`;</script>", "script names the variant 'V1'"),
+        ('<script>t.textContent = "V1: seen whole";</script>', "script names the variant 'V1'"),
+        ('<script>const name = "V1";</script>', "script names the variant 'V1'"),
+        ('<script>at("x").innerHTML = "<b>V0</b>";</script>', "script names the variant 'V0'"),
+        # a sentence's end is a dot on one side only: not a member or a path segment
+        ('<script>t.textContent = "it counts in V1.";</script>', "script names the variant 'V1'"),
     ],
 )
 def test_the_template_may_not_type_a_number(page: Any, typed: str, found: str) -> None:
@@ -866,11 +935,11 @@ def test_the_template_may_not_type_a_number(page: Any, typed: str, found: str) -
 
 
 def test_the_variants_keys_and_comments_are_not_words_a_reader_meets(page: Any) -> None:
-    # V0 and V1 stay the sidecar's keys and the script's code; its comments are not shown
+    # V0 and V1 stay the sidecar's keys, as a member or a path segment; comments are not shown
     template = page[2]
     assert "V1" in template and cp.template_rules(template) == []
     allowed = (
-        '<script>const w = ROWS[0].V1.n, v = ["V0", "V1"], p = `rows.${k}.V0.mean`;\n'
+        "<script>const w = ROWS[0].V1.n, p = `rows.${k}.V0.mean`, o = outOfV1(u);\n"
         "// the V1 readings\n/* V0 every moment */</script>"
     )
     assert cp.template_rules(template.replace("</main>", allowed + "</main>")) == []

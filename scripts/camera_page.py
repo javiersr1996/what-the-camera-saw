@@ -38,9 +38,9 @@ ones, holds the committed sidecar to the reports again, holds the payload inline
 page to the sidecar, and checks the template; exit 0 when it all holds, 1 when it does not, 2 when
 the data are missing or the match is held out. ``--check-static`` runs what needs no data: the
 payload against the sidecar, the inlined fonts against the vendored files by their hashes, the
-template's rules (no number with a unit typed in it, no V0 or V1 for a reader) and a page that
-loads nothing from the
-network; and the second reception against its rule as far as the sidecar shows it (its words,
+template's rules (no number with a unit typed in it, no V0 or V1 for a reader), a page that
+loads nothing from the network and whose meta description opens with the README's headline; and
+the second reception against its rule as far as the sidecar shows it (its words,
 window, key, candidate tests, corners, and every unit in V1): choosing it needs the data.
 
 Copied, with a declaration, from the author's basketball entry
@@ -62,6 +62,7 @@ import statistics
 import sys
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
+from html import unescape
 from pathlib import Path
 from typing import Any
 
@@ -144,9 +145,9 @@ FINDINGS = (
         "reports/figures/fig1_layer2.json:series.55.points.0.of.*(count below zero)",
         "value",
     ),
-    # the same ball zone and set plays (``ac2fb situation``, exploratory, the working matches)
+    # the same ball zone and set plays (``ac2fb situation``, exploratory, the working matches; the
+    # README cites line depth's count of matches, block length's is ``situation_claim``'s)
     ("situation_matches", "reports/situation.json:metrics.line_height_m.summary.matches", "value"),
-    ("line_within", "reports/situation.json:metrics.line_height_m.summary.within_min", "value"),
     (
         "line_within_outside",
         "reports/situation.json:metrics.line_height_m.summary.outside_fill_error",
@@ -179,6 +180,11 @@ FINDINGS = (
     ),
     ("rank_matches", "reports/ranking.json:metrics.line_height_m.summary.matches", "value"),
     ("rank_block", "reports/ranking.json:metrics.block_length_m.summary.spearman", "value"),
+    (
+        "rank_block_matches",
+        "reports/ranking.json:metrics.block_length_m.summary.matches",
+        "value",
+    ),
     (
         "rank_block_confirms",
         "reports/ranking.json:metrics.block_length_m.summary.v1_confirms_v0",
@@ -698,8 +704,8 @@ def situation_claim(
     the README says it: line depth's shift reverses (above zero over all moments, below it at the
     same situation, in every match) and falls under the whole metres the page prints, the least
     above its largest size, which must be the README's; block length's stays shorter (below zero
-    both ways in every match), by the sizes of the README's two keys. Refused if a match breaks
-    it."""
+    both ways in every match), by the sizes of the README's two keys, over its own count of
+    matches (the README cites line depth's). Refused if a match breaks it."""
     doc = json.loads(reports["situation.json"])["metrics"]
     line, block = doc["line_height_m"], doc["block_length_m"]
     for name, metric, gap, word in (
@@ -722,7 +728,12 @@ def situation_claim(
     least, most = (abs(numbers[k]["value"]) for k in ("block_within_least", "block_within_most"))
     if (round(sizes[0], 6), round(sizes[-1], 6)) != (least, most):
         raise Refused("situation.json: block length's least and most are not its matches'")
-    return {"line_under_m": under, "block_least_m": least, "block_most_m": most}
+    return {
+        "line_under_m": under,
+        "block_least_m": least,
+        "block_most_m": most,
+        "block_matches": len(sizes),
+    }
 
 
 def findings(
@@ -1392,11 +1403,11 @@ UNIT_WHOLE = re.compile(r"(?<![\w.#-])[0-9]+(?:\.[0-9]+)? ?(?:m²|m|s|%)(?![\w²
 COUNT = re.compile(r"\b[0-9]+ of [0-9]+\b")
 ALLOWED_DIGITS = re.compile(r"\bh[1-6]\b|\bdata-[a-z0-9-]+")
 #: The variants are named as the README and the video name them, all moments and seen whole: V0
-#: and V1 stay keys of the sidecar and the script, never words a reader meets. None in the HTML
-#: outside the script and the style (its text, attributes and comments), and none in the script
-#: beside a space, its comments aside: prose has one, a key or a path ("V1", rows.2.V1.n) none.
+#: and V1 stay keys of the sidecar, never words a reader meets. None in the HTML outside the
+#: script and the style (its text, attributes and comments), and in the script, its comments
+#: aside, none but a member or a path segment between two dots (LINE.V1.n, rows.${k}.V0.mean):
+#: a string "V1", "(V1)", "V1:", "<th>V1</th>" or "<b>V0</b>" is refused.
 VARIANT = re.compile(r"\bV[01]\b")
-PROSE_VARIANT = re.compile(r"(?<=\s)V[01]\b|\bV[01](?=\s)")
 
 
 def template_rules(template: str) -> list[str]:
@@ -1417,7 +1428,9 @@ def template_rules(template: str) -> list[str]:
         problems.append(f"the template's HTML names the variant {m.group(0)!r}")
     for script in re.findall(r"<script\b[^>]*>(.*?)</script>", template, flags=re.DOTALL):
         code = re.sub(r"/\*.*?\*/|//[^\n]*", "", script, flags=re.DOTALL)
-        for m in PROSE_VARIANT.finditer(code):
+        for m in VARIANT.finditer(code):
+            if code[m.start() - 1 : m.start()] == "." == code[m.end() : m.end() + 1]:
+                continue  # a member or a path segment: LINE.V1.n, rows.${k}.V0.mean
             line = code[code.rfind("\n", 0, m.start()) + 1 : code.find("\n", m.end())].strip()
             problems.append(
                 f"the template's script names the variant {m.group(0)!r}: {line[:60]!r}"
@@ -1490,6 +1503,20 @@ NETWORK = re.compile(
 )
 
 
+def description_problems(page: str, sidecar_bytes: bytes) -> list[str]:
+    """The page's meta description, what a search result shows, opens with the README's headline
+    as the sidecar quotes it (the bold first sentence of ``findings.readme.intro``)."""
+    found = re.search(r'<meta name="description" content="([^"]*)">', page)
+    try:
+        intro = json.loads(sidecar_bytes)["findings"]["readme"]["intro"]
+    except (KeyError, TypeError, ValueError):
+        return ["the sidecar quotes no README opening to hold the meta description to"]
+    head = re.match(r"\*\*(.+?)\*\*", intro)
+    if found is None or head is None or not unescape(found.group(1)).startswith(head.group(1)):
+        return ["its meta description does not open with the README's headline"]
+    return []
+
+
 def network_rules(page: str) -> list[str]:
     """The page loads nothing from the network (its links are <a> and load nothing)."""
     return [f"the page would load something: {m.group(0)!r}" for m in NETWORK.finditer(page)]
@@ -1523,6 +1550,7 @@ def static_problems(
         problems.append(f"fonts: {exc}")
     problems += [f"camera_template.html: {p}" for p in template_rules(template)]
     problems += [f"{PAGE}: {p}" for p in network_rules(page)]
+    problems += [f"{PAGE}: {p}" for p in description_problems(page, sidecar_bytes)]
     return problems
 
 
@@ -1666,7 +1694,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             "rule (its words, window, key, candidate tests, corners, units in V1; choosing it "
             "needs the data: --check), the payload against the sidecar, "
             f"the {len(FACES)} inlined fonts against vendor/fonts by their hashes, the template's "
-            "rules, a page that loads nothing"
+            "rules, a page that loads nothing, the meta description's headline"
         )
         for problem in problems:
             print(f"  - {problem}")

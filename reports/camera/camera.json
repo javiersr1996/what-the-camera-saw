@@ -16358,10 +16358,6 @@
     "src": "reports/heldout/layer2.json:summary.line.all_detected.median",
     "value": 0.356476
    },
-   "line_within": {
-    "src": "reports/situation.json:metrics.line_height_m.summary.within_min",
-    "value": -1.958173
-   },
    "line_within_outside": {
     "src": "reports/situation.json:metrics.line_height_m.summary.outside_fill_error",
     "value": 4.0
@@ -16389,6 +16385,10 @@
    "rank_block_confirms": {
     "src": "reports/ranking.json:metrics.block_length_m.summary.v1_confirms_v0",
     "value": 2.0
+   },
+   "rank_block_matches": {
+    "src": "reports/ranking.json:metrics.block_length_m.summary.matches",
+    "value": 10.0
    },
    "rank_line": {
     "src": "reports/ranking.json:metrics.line_height_m.summary.spearman",
@@ -16494,6 +16494,7 @@
   },
   "situation": {
    "block_least_m": 2.119982,
+   "block_matches": 10,
    "block_most_m": 9.081905,
    "line_under_m": 2
   },
